@@ -1,88 +1,98 @@
-<?php 
-require_once ("../../config/conexion.php");
-
+<?php
+require_once("../../config/conexion.php");
 session_start();
-$usuario=$_SESSION['usuario'];
 
-if(isset($_GET['id'])){
+// ✅ Validar sesión
+if (!isset($_SESSION['usuario'], $_SESSION['id_usuario'])) {
+    http_response_code(403);
+    echo '<script>alert("Sesión expirada."); window.location="../../index.php";</script>';
+    exit;
+}
 
-    // elimina pago
+$u       = (int)$_SESSION['id_usuario'];
+$usuario = $_SESSION['usuario'];
 
-    $id = $_GET['id'];
-    $id_cuenta = isset($_GET['id']) ? mysqli_real_escape_string($conexion, $_GET['id']) : '';
+if (!isset($_GET['id'])) {
+    echo '<script>alert("ID de pago no proporcionado."); window.location="../../views/clients/datos_personales.php";</script>';
+    exit;
+}
 
-    $prueba = mysqli_query($conexion, "SELECT id_cuenta FROM HISTORICO_PAGOS_SEGAC WHERE id_pago='$id_cuenta'");
-    $id_cuenta_real = mysqli_fetch_assoc($prueba);
+$id = (int)$_GET['id'];
+if ($id <= 0) {
+    echo '<script>alert("ID de pago inválido."); window.location="../../views/clients/datos_personales.php";</script>';
+    exit;
+}
 
-    // Verificar si $id_cuenta es un valor válido antes de ejecutar la consulta
-    if ($id_cuenta === '') {
-        die('ID de cuenta no proporcionado o no válido.');
+// 1. ✅ Prepared Statement: Obtener id_cuenta del pago
+$stmtPrueba = $conexion->prepare(
+    "SELECT id_cuenta, fecha_ps, monto_ps, folio_ps FROM HISTORICO_PAGOS_SEGAC WHERE id_pago = ? LIMIT 1"
+);
+$stmtPrueba->bind_param("i", $id);
+$stmtPrueba->execute();
+$pagoRow = $stmtPrueba->get_result()->fetch_assoc();
+$stmtPrueba->close();
+
+if (!$pagoRow) {
+    die('<script>alert("El pago no existe."); window.location="../../views/clients/datos_personales.php";</script>');
+}
+
+$id_cuenta_value = (int)$pagoRow['id_cuenta'];
+$fecha_ps        = $pagoRow['fecha_ps'] ?? '';
+$folio_ps        = $pagoRow['folio_ps'] ?? '';
+// ✅ Cast a float ANTES de number_format (corrige el TypeError)
+$monto_ps        = (float)($pagoRow['monto_ps'] ?? 0);
+
+// 2. ✅ Prepared Statement: Obtener expediente
+$stmtExp = $conexion->prepare("SELECT expediente_cu FROM CUENTAS WHERE id_cuenta = ? LIMIT 1");
+$stmtExp->bind_param("i", $id_cuenta_value);
+$stmtExp->execute();
+$expRow  = $stmtExp->get_result()->fetch_assoc();
+$stmtExp->close();
+$expediente = $expRow['expediente_cu'] ?? '';
+
+// Variables para gestión
+$accion   = 11;
+$resultado = 44;
+// ✅ Ahora sí es seguro (float garantizado)
+$monto_ps_formato = '$' . number_format($monto_ps, 2, '.', ',');
+$comentario = "Se elimina pago del dia: $fecha_ps, por la cantidad de: $monto_ps_formato, Folio: $folio_ps";
+
+$Object = new DateTime();
+$Object->setTimezone(new DateTimeZone('America/Mexico_City'));
+$DateAndTime = $Object->format("Y-m-d H:i:s");
+
+// 3. ✅ Prepared Statement: Insertar gestión de eliminación
+$stmtGes = $conexion->prepare("CALL SP_GESTION(?, ?, ?, ?, ?, ?)");
+if ($stmtGes) {
+    $stmtGes->bind_param("iiisss", $u, $id_cuenta_value, $accion, $resultado, $DateAndTime, $comentario);
+    $stmtGes->execute();
+    $stmtGes->close();
+    while ($conexion->more_results()) {
+        $conexion->next_result();
     }
+}
 
-    if(isset($id_cuenta_real['id_cuenta'])) {
-        $id_cuenta_value = $id_cuenta_real['id_cuenta'];
-        $red = mysqli_query($conexion, "SELECT expediente_cu FROM CUENTAS WHERE id_cuenta='$id_cuenta_value'");
+// 4. ✅ Prepared Statement: Eliminar el pago
+$stmtDel = $conexion->prepare("CALL SP_ELIMINAR_PAGO(?)");
+if (!$stmtDel) {
+    error_log('[del_pag.php] Prepare SP_ELIMINAR_PAGO falló: ' . $conexion->error);
+    echo '<script>alert("Error interno al eliminar el pago."); window.location="../../views/clients/datos_personales.php";</script>';
+    exit;
+}
+$stmtDel->bind_param("i", $id);
+$actualizar = $stmtDel->execute();
+$stmtDel->close();
+while ($conexion->more_results()) {
+    $conexion->next_result();
+}
+
+if ($actualizar) {
+    if ($expediente !== '') {
+        echo '<script>alert("El pago se eliminó correctamente."); window.location="../../views/clients/datos_personales.php?expediente=' . urlencode($expediente) . '&buscar=Buscar";</script>';
     } else {
-        die('Error al obtener el ID de cuenta real.');
+        echo '<script>alert("Pago eliminado. No se pudo obtener el expediente."); window.location="../../views/clients/datos_personales.php";</script>';
     }
-
-    // comentario al eliminar pago
-
-    $fecha = mysqli_query($conexion,"SELECT fecha_ps FROM HISTORICO_PAGOS_SEGAC WHERE id_pago='$id'");
-    $fecha_us=mysqli_fetch_assoc($fecha);
-    
-    $fecha_ps =  $fecha_us['fecha_ps'];
-
-    $monto = mysqli_query($conexion,"SELECT monto_ps FROM HISTORICO_PAGOS_SEGAC WHERE id_pago='$id'");
-    $monto_us=mysqli_fetch_assoc($monto);
-    
-    $monto_ps =  $monto_us['monto_ps'];
-
-
-    $folio = mysqli_query($conexion,"SELECT folio_ps FROM HISTORICO_PAGOS_SEGAC WHERE id_pago='$id'");
-    $folio_us=mysqli_fetch_assoc($folio);
-    
-    $folio_ps =  $folio_us['folio_ps'];
-
-    $accion = 11;
-    $resultado = 44;
-    $monto_ps_formato = '$' . number_format($monto_ps, 2, '.', ',');
-    $comentario = "Se elimina pago del dia: " . $fecha_ps  . ", por la cantidad de: " . $monto_ps_formato . ", Folio: " . $folio_ps;
-    $date = date('Y-m-d H:i:s');
-    $Object = new DateTime();
-    $Object->setTimezone(new DateTimeZone('America/Mexico_City'));
-    $DateAndTime = $Object->format("Y-m-d H:i:s a");
-    
-    $query=mysqli_query($conexion,"SELECT * FROM USUARIOS WHERE usuario='$usuario'");
-    $us=mysqli_fetch_assoc($query);
-    
-    $u =  $us['id_usuario'];
-
-    $inserta = mysqli_query($conexion,"CALL SP_GESTION('$u','$id_cuenta_value','$accion','$resultado','$DateAndTime','$comentario')");
-
-    $actualizar = mysqli_query($conexion,"CALL SP_ELIMINAR_PAGO('$id')");
-    // valida y retorno a datos personales "expediente"
-        
-        if ($actualizar) {
-          $expediente = '';
-          if ($red && mysqli_num_rows($red) > 0) {
-              $exp = mysqli_fetch_assoc($red);
-              $expediente = $exp['expediente_cu'];
-          }
-  
-          if ($expediente !== '') {
-              echo '<script>alert("El pago se registró correctamente"); window.location="../../views/clients/datos_personales.php?expediente=' . $expediente . '&buscar=Buscar"; </script>';
-          } else {
-              echo '<script>alert("Error al obtener el expediente"); </script>';
-          }
-      } else {
-          // Mensaje de error en caso de fallo en la inserción en GESTIONES
-          echo '<script>alert("Error al registrar la gestión"); window.location="../../views/clients/datos_personales.php"; </script>';
-      }
-
-  }else{
-
-    echo '<script> alert("no existe el id");
-    window.location="../../views/clients/datos_personales.php"; </script>';
-  }
-?>
+} else {
+    error_log('[del_pag.php] SP_ELIMINAR_PAGO falló para id=' . $id . ': ' . $conexion->error);
+    echo '<script>alert("Error al eliminar el pago."); window.location="../../views/clients/datos_personales.php";</script>';
+}

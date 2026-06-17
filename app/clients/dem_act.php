@@ -2,141 +2,153 @@
 require_once("../../config/conexion.php");
 session_start();
 
-// --- 1. RECEPCIÓN Y LIMPIEZA DE DATOS ---
-$id_cuenta = isset($_GET['id']) ? mysqli_real_escape_string($conexion, $_GET['id']) : '';
-$usuario = $_SESSION['usuario'];
+// ✅ Validar sesión
+if (!isset($_SESSION['usuario'], $_SESSION['id_usuario'])) {
+    http_response_code(403);
+    echo '<script>alert("Sesión expirada."); window.location="../../index.php";</script>';
+    exit;
+}
 
-// Obtener ID de usuario
-$query = mysqli_query($conexion, "SELECT * FROM USUARIOS WHERE usuario='$usuario'");
-$us = mysqli_fetch_assoc($query);
-$u = $us['id_usuario'];
-$usuario_nombre = $us['usuario'];
+$u              = (int)$_SESSION['id_usuario'];
+$usuario_nombre = $_SESSION['usuario'];
 
-// Datos específicos de este formulario (DEM ACT)
-$nombre_actu = isset($_POST['NOMBRE_ACTUARIO']) ? mysqli_real_escape_string($conexion, $_POST['NOMBRE_ACTUARIO']) : '';
-$tel_actu = isset($_POST['TELEFONO_ACTUARIO']) ? mysqli_real_escape_string($conexion, $_POST['TELEFONO_ACTUARIO']) : '';
-$fecha_cita = isset($_POST['FECHA_CITA']) ? mysqli_real_escape_string($conexion, $_POST['FECHA_CITA']) : '';
-$hora_cita = isset($_POST['HORA']) ? mysqli_real_escape_string($conexion, $_POST['HORA']) : '';
-$fecha_rev_pact = isset($_POST['FECHA_PROX_REVISION_PACT']) ? mysqli_real_escape_string($conexion, $_POST['FECHA_PROX_REVISION_PACT']) : '';
-$fecha_resp_cita = isset($_POST['FECHA_RESPUESTA_CITA']) ? mysqli_real_escape_string($conexion, $_POST['FECHA_RESPUESTA_CITA']) : '';
-$comentarios_demaact = isset($_POST['COMENTARIOS_DEMACT']) ? mysqli_real_escape_string($conexion, $_POST['COMENTARIOS_DEMACT']) : '';
+// --- 1. RECEPCIÓN Y VALIDACIÓN ---
+$id_cuenta = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+if ($id_cuenta === 0) {
+    echo '<script>alert("ID de cuenta inválido."); history.back();</script>';
+    exit;
+}
 
-// DATOS DE LA TAREA
-$nombre_juzgado_tarea = isset($_POST['juzgado_tarea']) ? mysqli_real_escape_string($conexion, $_POST['juzgado_tarea']) : '';
+// Datos específicos (DEM ACT — Actuario)
+$nombre_actu         = isset($_POST['NOMBRE_ACTUARIO'])         ? trim($_POST['NOMBRE_ACTUARIO'])         : '';
+$tel_actu            = isset($_POST['TELEFONO_ACTUARIO'])        ? trim($_POST['TELEFONO_ACTUARIO'])        : '';
+$fecha_cita          = isset($_POST['FECHA_CITA'])               ? trim($_POST['FECHA_CITA'])               : '';
+$hora_cita           = isset($_POST['HORA'])                     ? trim($_POST['HORA'])                     : '';
+$fecha_rev_pact      = isset($_POST['FECHA_PROX_REVISION_PACT']) ? trim($_POST['FECHA_PROX_REVISION_PACT']) : '';
+$fecha_resp_cita     = isset($_POST['FECHA_RESPUESTA_CITA'])     ? trim($_POST['FECHA_RESPUESTA_CITA'])     : '';
+$comentarios_demaact = isset($_POST['COMENTARIOS_DEMACT'])       ? trim($_POST['COMENTARIOS_DEMACT'])       : '';
 
-// NUEVO: Recibimos el ID del Juzgado
-$id_juzgado_fk_raw = isset($_POST['id_juzgado_fk']) ? $_POST['id_juzgado_fk'] : '';
-$sql_id_juzgado = (is_numeric($id_juzgado_fk_raw)) ? $id_juzgado_fk_raw : "NULL";
+// Datos de tarea y juzgado
+$nombre_juzgado_tarea     = isset($_POST['juzgado_tarea'])            ? trim($_POST['juzgado_tarea'])            : '';
+$id_juzgado_fk_raw        = isset($_POST['id_juzgado_fk'])            ? $_POST['id_juzgado_fk']                 : null;
+$id_juzgado_fk            = (is_numeric($id_juzgado_fk_raw) && (int)$id_juzgado_fk_raw > 0)
+                                ? (int)$id_juzgado_fk_raw : null;
+$municipio_juzgado        = isset($_POST['municipio_juzgado'])        ? trim($_POST['municipio_juzgado'])        : '';
+$expediente_tarea         = isset($_POST['expediente_juzgado'])       ? trim($_POST['expediente_juzgado'])       : '';
+$tipo_tarea               = isset($_POST['tipo_tarea'])               ? trim($_POST['tipo_tarea'])               : '';
+$usuario_asignado_a_tarea = isset($_POST['usuario_asignado_a_tarea']) ? trim($_POST['usuario_asignado_a_tarea']) : '';
 
-$municipio_juzgado = isset($_POST['municipio_juzgado']) ? mysqli_real_escape_string($conexion, $_POST['municipio_juzgado']) : '';
-$expediente_tarea = isset($_POST['expediente_juzgado']) ? mysqli_real_escape_string($conexion, $_POST['expediente_juzgado']) : '';
-$tipo_tarea = isset($_POST['tipo_tarea']) ? mysqli_real_escape_string($conexion, $_POST['tipo_tarea']) : '';
-$usuario_asignado_a_tarea = isset($_POST['usuario_asignado_a_tarea']) ? mysqli_real_escape_string($conexion, $_POST['usuario_asignado_a_tarea']) : '';
-
-// Valores por defecto
-$flag_one = "En proceso";
-$estatus_tarea = 'Pendiente';
+$flag_one          = "En proceso";
+$estatus_tarea     = 'Pendiente';
 $comentarios_tarea = '';
+$descripcion_tarea = $comentarios_demaact;
 
-// Fechas
+// ✅ Formato de fecha correcto (sin "a" am/pm)
 $Object = new DateTime();
 $Object->setTimezone(new DateTimeZone('America/Mexico_City'));
-$DateAndTime = $Object->format("Y-m-d H:i:s a");
+$DateAndTime = $Object->format("Y-m-d H:i:s");
 
-// Obtener expediente de la cuenta
-$red_cu = mysqli_query($conexion, "SELECT expediente_cu FROM CUENTAS WHERE id_cuenta='$id_cuenta'");
-$exp_cu = mysqli_fetch_assoc($red_cu);
-$expediente_cu = $exp_cu['expediente_cu'] ?? '';
+// Obtener expediente
+$stmtCu = $conexion->prepare("SELECT expediente_cu FROM CUENTAS WHERE id_cuenta = ? LIMIT 1");
+$stmtCu->bind_param("i", $id_cuenta);
+$stmtCu->execute();
+$exp_cu_row  = $stmtCu->get_result()->fetch_assoc();
+$stmtCu->close();
+$expediente_cu = $exp_cu_row['expediente_cu'] ?? '';
 
-// Validar usuario asignado
 if (empty($usuario_asignado_a_tarea)) {
     $usuario_asignado_a_tarea = $usuario_nombre;
 }
 
-// Descripción base para la tarea
-$descripcion_tarea = $comentarios_demaact;
-
-// --- 2. INSERCIÓN EN TAREAS ---
-$insert_query = "INSERT INTO TAREAS (
-    id_cuenta,
-    expediente_cu,
-    descripcion_tarea,
-    estatus_tarea,
-    tipo_tarea,
-    juzgado_tarea,   -- Nombre Texto
-    id_juzgado_fk,   -- ID Entero (NUEVO)
-    expediente_juzgado,
-    fecha_tarea,
-    usuario_asignado_a_tarea,
-    comentarios_tarea,
-    fecha_inp_usuario,
-    usuario_ingreso
-) VALUES (
-    '$id_cuenta',
-    '$expediente_cu',
-    '$descripcion_tarea',
-    '$estatus_tarea',
-    '$tipo_tarea',
-    '$nombre_juzgado_tarea',
-    $sql_id_juzgado, -- Variable procesada
-    '$expediente_tarea',
-    '$fecha_rev_pact',
-    '$usuario_asignado_a_tarea',
-    '$comentarios_tarea',
-    '$DateAndTime',
-    '$usuario_nombre'
-)";
-
-$insert = mysqli_query($conexion, $insert_query);
-if (!$insert) {
-    die("Error al registrar la tarea: " . mysqli_error($conexion));
+// --- 2. INSERCIÓN EN TAREAS (Prepared Statement) ---
+$stmtTarea = $conexion->prepare(
+    "INSERT INTO TAREAS (
+        id_cuenta, expediente_cu, descripcion_tarea, estatus_tarea,
+        tipo_tarea, juzgado_tarea, id_juzgado_fk, expediente_juzgado,
+        fecha_tarea, usuario_asignado_a_tarea, comentarios_tarea,
+        fecha_inp_usuario, usuario_ingreso
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+);
+if (!$stmtTarea) {
+    error_log('[dem_act.php] Prepare INSERT TAREAS falló: ' . $conexion->error);
+    die('<script>alert("Error al registrar la tarea."); history.back();</script>');
 }
+$stmtTarea->bind_param(
+    "issssssssssss",
+    $id_cuenta, $expediente_cu, $descripcion_tarea, $estatus_tarea,
+    $tipo_tarea, $nombre_juzgado_tarea, $id_juzgado_fk, $expediente_tarea,
+    $fecha_rev_pact, $usuario_asignado_a_tarea, $comentarios_tarea,
+    $DateAndTime, $usuario_nombre
+);
+if (!$stmtTarea->execute()) {
+    error_log('[dem_act.php] INSERT TAREAS falló: ' . $conexion->error);
+    die('<script>alert("Error al registrar la tarea."); history.back();</script>');
+}
+$stmtTarea->close();
 
-// --- 3. CONSTRUCCIÓN DEL COMENTARIO PARA GESTIÓN ---
-function addFieldIfNotEmpty($label, $value)
-{
+// --- 3. COMENTARIO PARA GESTIÓN ---
+function addFieldIfNotEmpty_da(string $label, string $value): string {
     return !empty($value) ? "$label $value" : "";
 }
-
 $comentario_parts = array_filter([
-    addFieldIfNotEmpty("Actuario:", $nombre_actu),
-    addFieldIfNotEmpty("Teléfono:", $tel_actu),
-    addFieldIfNotEmpty("Fecha cita:", $fecha_cita),
-    addFieldIfNotEmpty("Hora:", $hora_cita),
-    addFieldIfNotEmpty("Fecha respuesta:", $fecha_resp_cita),
-    addFieldIfNotEmpty("Fecha prox revisión:", $fecha_rev_pact),
-    addFieldIfNotEmpty("Comentarios Actuario:", $comentarios_demaact),
-    // Agregamos info de tarea
-    addFieldIfNotEmpty("Juzgado Tarea:", $nombre_juzgado_tarea),
-    addFieldIfNotEmpty("Municipio Tarea:", $municipio_juzgado),
-    addFieldIfNotEmpty("Tipo Tarea:", $tipo_tarea),
-    addFieldIfNotEmpty("Usuario Asignado:", $usuario_asignado_a_tarea)
+    addFieldIfNotEmpty_da("Actuario:",              $nombre_actu),
+    addFieldIfNotEmpty_da("Teléfono:",              $tel_actu),
+    addFieldIfNotEmpty_da("Fecha cita:",            $fecha_cita),
+    addFieldIfNotEmpty_da("Hora:",                  $hora_cita),
+    addFieldIfNotEmpty_da("Fecha respuesta:",       $fecha_resp_cita),
+    addFieldIfNotEmpty_da("Fecha prox revisión:",   $fecha_rev_pact),
+    addFieldIfNotEmpty_da("Comentarios Actuario:",  $comentarios_demaact),
+    addFieldIfNotEmpty_da("Juzgado Tarea:",         $nombre_juzgado_tarea),
+    addFieldIfNotEmpty_da("Municipio Tarea:",       $municipio_juzgado),
+    addFieldIfNotEmpty_da("Tipo Tarea:",            $tipo_tarea),
+    addFieldIfNotEmpty_da("Usuario Asignado:",      $usuario_asignado_a_tarea),
 ]);
-
 $comentario = implode(", ", $comentario_parts);
 
-// --- 4. PROCEDIMIENTOS ALMACENADOS ---
-// Insertar Demanda Pact
-$insert_pact = mysqli_query($conexion, "CALL Insertar_Demanda_pact(
-    '$id_cuenta', '$nombre_actu', '$tel_actu', '$fecha_cita', '$hora_cita', 
-    '$u', '$DateAndTime', '$fecha_rev_pact', '$fecha_resp_cita', '$flag_one', '$comentarios_demaact'
-)");
+// --- 4. STORED PROCEDURE: Insertar Demanda Pact ---
+$stmtPact = $conexion->prepare(
+    "CALL Insertar_Demanda_pact(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+);
+if ($stmtPact) {
+    $stmtPact->bind_param(
+        "sssssssssss",
+        $id_cuenta, $nombre_actu, $tel_actu, $fecha_cita, $hora_cita,
+        $u, $DateAndTime, $fecha_rev_pact, $fecha_resp_cita, $flag_one, $comentarios_demaact
+    );
+    $stmtPact->execute();
+    $stmtPact->close();
+    while ($conexion->more_results()) {
+        $conexion->next_result();
+    }
+}
 
-// Insertar Gestión
-$accion = 9;
+// --- 5. INSERTAR GESTIÓN ---
+$accion    = 9;
 $resultado = 48;
-$check_action_query = mysqli_query($conexion, "SELECT id_accion FROM ACCIONES WHERE id_accion = '$accion'");
 
-if (mysqli_num_rows($check_action_query) > 0) {
-    $inserta_gestion = mysqli_query($conexion, "CALL SP_GESTION('$u','$id_cuenta','$accion','$resultado','$DateAndTime','$comentario')");
+$stmtCheck = $conexion->prepare("SELECT id_accion FROM ACCIONES WHERE id_accion = ? LIMIT 1");
+$stmtCheck->bind_param("i", $accion);
+$stmtCheck->execute();
+$exists = $stmtCheck->get_result()->num_rows;
+$stmtCheck->close();
 
-    if ($inserta_gestion) {
-        echo '<script>alert("Se registró correctamente"); window.location="../../views/clients/datos_personales.php?expediente=' . $expediente_cu . '&buscar=Buscar"; </script>';
+if ($exists > 0) {
+    $stmtGes = $conexion->prepare("CALL SP_GESTION(?, ?, ?, ?, ?, ?)");
+    $stmtGes->bind_param("iiisss", $u, $id_cuenta, $accion, $resultado, $DateAndTime, $comentario);
+    $inserta = $stmtGes->execute();
+    $stmtGes->close();
+    while ($conexion->more_results()) {
+        $conexion->next_result();
+    }
+
+    if ($inserta) {
+        echo '<script>alert("Se registró correctamente."); window.location="../../views/clients/datos_personales.php?expediente=' . urlencode($expediente_cu) . '&buscar=Buscar";</script>';
     } else {
-        echo '<script>alert("Error al registrar gestión"); window.location="../../views/clients/datos_personales.php?expediente=' . $expediente_cu . '"; </script>';
+        error_log('[dem_act.php] SP_GESTION falló: ' . $conexion->error);
+        echo '<script>alert("Error al registrar gestión."); window.location="../../views/clients/datos_personales.php?expediente=' . urlencode($expediente_cu) . '";</script>';
     }
 } else {
-    echo '<script>alert("La acción especificada no existe"); window.location="../../views/clients/datos_personales.php?expediente=' . $expediente_cu . '"; </script>';
+    echo '<script>alert("La acción especificada no existe."); window.location="../../views/clients/datos_personales.php?expediente=' . urlencode($expediente_cu) . '";</script>';
 }
 
 mysqli_close($conexion);

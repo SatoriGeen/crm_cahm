@@ -1,95 +1,133 @@
 <?php
 require_once("../../config/conexion.php");
-
 session_start();
 
-// Validar y sanear las entradas del usuario UPDATE `CATALOGO_JUZGADOS` SET `num_juzgado` = 7, `num_piso` = 7 WHERE `id_juzgado` = 27;
-$id_cuenta = isset($_GET['id']) ? mysqli_real_escape_string($conexion, $_GET['id']) : '';
-$fecha_ps = isset($_POST['fecha_ps']) ? mysqli_real_escape_string($conexion, $_POST['fecha_ps']) : '';
-$hora_pago_ps = isset($_POST['hora_pago_ps']) ? mysqli_real_escape_string($conexion, $_POST['hora_pago_ps']) : '';
-$monto_ps = isset($_POST['monto_ps']) ? mysqli_real_escape_string($conexion, $_POST['monto_ps']) : '';
-$folio_ps = isset($_POST['folio_ps']) ? mysqli_real_escape_string($conexion, $_POST['folio_ps']) : '';
-$cuenta_pago_ps = isset($_POST['cuenta_pago_ps']) ? mysqli_real_escape_string($conexion, $_POST['cuenta_pago_ps']) : '';
-$tipo_pago = isset($_POST['tipo_pago']) ? mysqli_real_escape_string($conexion, $_POST['tipo_pago']) : '';
-$usuario = $_SESSION['usuario'];
+// ✅ Validar sesión
+if (!isset($_SESSION['usuario'], $_SESSION['id_usuario'])) {
+    http_response_code(403);
+    echo '<script>alert("Sesión expirada. Inicia sesión de nuevo."); window.location="../../index.php";</script>';
+    exit;
+}
 
-$monto_pendiente_ps = isset($_POST['monto_pendiente_ps']) ? mysqli_real_escape_string($conexion, $_POST['monto_pendiente_ps']) : '';
-$fecha_pendiente_ps = isset($_POST['fecha_pendiente_ps']) ? mysqli_real_escape_string($conexion, $_POST['fecha_pendiente_ps']) : '';
+// ✅ Leer y validar entradas
+$id_cuenta          = isset($_GET['id'])                 ? (int)$_GET['id']                                        : 0;
+$fecha_ps           = isset($_POST['fecha_ps'])          ? trim($_POST['fecha_ps'])                                 : '';
+$hora_pago_ps       = isset($_POST['hora_pago_ps'])      ? trim($_POST['hora_pago_ps'])                             : '';
+$folio_ps           = isset($_POST['folio_ps'])          ? trim($_POST['folio_ps'])                                 : '';
+$cuenta_pago_ps     = isset($_POST['cuenta_pago_ps'])    ? trim($_POST['cuenta_pago_ps'])                           : '';
+$tipo_pago          = isset($_POST['tipo_pago'])         ? trim($_POST['tipo_pago'])                                : '';
+$fecha_pendiente_ps = isset($_POST['fecha_pendiente_ps'])? trim($_POST['fecha_pendiente_ps'])                       : '';
 
-$accion = 11;
-$resultado = 42;
-$monto_ps_formato = '$' . number_format($monto_ps, 2, '.', ',');
+// ✅ Convertir montos a float ANTES de usarlos (corrige el TypeError de number_format con string vacío)
+$monto_ps_raw        = isset($_POST['monto_ps'])          ? str_replace(',', '', trim($_POST['monto_ps']))          : '0';
+$monto_pendiente_raw = isset($_POST['monto_pendiente_ps'])? str_replace(',', '', trim($_POST['monto_pendiente_ps'])): '0';
+
+$monto_ps           = (float)$monto_ps_raw;
+$monto_pendiente_ps = (float)$monto_pendiente_raw;
+
+// ✅ Validación de negocio: el monto principal debe ser mayor a cero
+if ($monto_ps <= 0) {
+    echo '<script>alert("El monto del pago no puede ser cero o vacío."); history.back();</script>';
+    exit;
+}
+
+// ✅ Ahora sí es seguro llamar a number_format (son float garantizados)
+$monto_ps_formato          = '$' . number_format($monto_ps, 2, '.', ',');
 $monto_pendiente_ps_formato = '$' . number_format($monto_pendiente_ps, 2, '.', ',');
-$comentario = "Se registra pago, fecha: " . $fecha_ps  . ", por la cantidad de: " . $monto_ps_formato .
-    "<br>Siguiente pago, fecha: " . $fecha_pendiente_ps  . ", por la cantidad de: " . $monto_pendiente_ps_formato . ", En cuenta: " . $cuenta_pago_ps;
 
+$usuario  = $_SESSION['usuario'];
+$u        = (int)$_SESSION['id_usuario'];
+
+$accion   = 11;
+$resultado = 42;
+
+$comentario = "Se registra pago, fecha: " . $fecha_ps . ", por la cantidad de: " . $monto_ps_formato .
+    "<br>Siguiente pago, fecha: " . $fecha_pendiente_ps . ", por la cantidad de: " . $monto_pendiente_ps_formato .
+    ", En cuenta: " . $cuenta_pago_ps;
+
+// ✅ Formato correcto para MySQL DATETIME (sin "a" am/pm)
 $Object = new DateTime();
 $Object->setTimezone(new DateTimeZone('America/Mexico_City'));
-$DateAndTime = $Object->format("Y-m-d H:i:s"); // Formato estándar para DB PDATE `CATALOGO_JUZGADOS` SET `num_juzgado` = 3, `num_piso` = 6 WHERE `id_juzgado` = 32;
+$DateAndTime = $Object->format("Y-m-d H:i:s");
 
+// ✅ Obtener expediente ANTES de la lógica condicional (evita variable fuera de scope)
+$stmtExp = $conexion->prepare("SELECT expediente_cu FROM CUENTAS WHERE id_cuenta = ? LIMIT 1");
+$stmtExp->bind_param("i", $id_cuenta);
+$stmtExp->execute();
+$expRow           = $stmtExp->get_result()->fetch_assoc();
+$stmtExp->close();
+$expediente_numero = $expRow['expediente_cu'] ?? '';
 
-$query = mysqli_query($conexion, "SELECT * FROM USUARIOS WHERE usuario='$usuario'");
-$us = mysqli_fetch_assoc($query);
-$u =  $us['id_usuario'];
+// 1. ✅ Prepared Statement: Llamada al stored procedure de pago
+$stmtPago = $conexion->prepare(
+    "CALL SP_PAGOSEG(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+);
+if (!$stmtPago) {
+    error_log('[in_reg_pag.php] Prepare SP_PAGOSEG falló: ' . $conexion->error);
+    echo '<script>alert("Error interno al registrar el pago."); history.back();</script>';
+    exit;
+}
+$stmtPago->bind_param(
+    "issdsssisd",
+    $id_cuenta, $fecha_ps, $hora_pago_ps, $monto_ps, $folio_ps,
+    $cuenta_pago_ps, $tipo_pago, $u, $monto_pendiente_ps, $fecha_pendiente_ps
+);
+$insert = $stmtPago->execute();
+$stmtPago->close();
+while ($conexion->more_results()) {
+    $conexion->next_result();
+}
 
-// 1. Llamada al procedimiento almacenado para inse UPDATE `CATALOGO_JUZGADOS` SET `num_juzgado` = 2, `num_piso` = 6 WHERE `id_juzgado` = 26;
-$insert = mysqli_query($conexion, "CALL SP_PAGOSEG('$id_cuenta', '$fecha_ps', '$hora_pago_ps', '$monto_ps', '$folio_ps', '$cuenta_pago_ps', '$tipo_pago', '$u', '$monto_pendiente_ps', '$fecha_pendiente_ps')");
+// 2. ✅ Verificar que la acción existe
+$stmtCheck = $conexion->prepare("SELECT id_accion FROM ACCIONES WHERE id_accion = ? LIMIT 1");
+$stmtCheck->bind_param("i", $accion);
+$stmtCheck->execute();
+$exists = $stmtCheck->get_result()->num_rows;
+$stmtCheck->close();
 
-// Verificar si la acción existe
-$check_action_query = mysqli_query($conexion, "SELECT id_accion FROM ACCIONES WHERE id_accion = '$accion'");
-$exists = mysqli_num_rows($check_action_query);
-
-if ($exists) {
-    // 2. Insertar en la tabla GESTIONES UPDATE `CATALOGO_JUZGADOS` SET `num_juzgado` = 1, `num_piso` = 6 WHERE `id_juzgado` = 24;
-    $inserta = mysqli_query($conexion, "CALL SP_GESTION('$u','$id_cuenta','$accion','$resultado','$DateAndTime','$comentario')");
+if ($exists > 0) {
+    // 3. ✅ Insertar en GESTIONES
+    $stmtGes = $conexion->prepare("CALL SP_GESTION(?, ?, ?, ?, ?, ?)");
+    $stmtGes->bind_param("iiisss", $u, $id_cuenta, $accion, $resultado, $DateAndTime, $comentario);
+    $inserta = $stmtGes->execute();
+    $stmtGes->close();
+    while ($conexion->more_results()) {
+        $conexion->next_result();
+    }
 
     if ($inserta) {
-        // Obtenemos alter table CATALOGO_JUZGADOS add column num_juzgado int;
-        $red = mysqli_query($conexion, "SELECT expediente_cu FROM CUENTAS WHERE id_cuenta='$id_cuenta'");
-        $exp = mysqli_fetch_assoc($red);
-        $expediente_numero = $exp['expediente_cu'];
-
-        // --- INICIO DE LÓGICA PARA AGREGAR TAREA AUTOMÁTICA alter table CATALOGO_JUZGADOSadd column num_piso int; alter table TAREASadd column secretaria varchar(255);---
+        // 4. Lógica para agregar tarea automática de seguimiento
         if (!empty($fecha_pendiente_ps)) {
             $usuario_asignado = 'HEMJ870304';
             $descripcion_tarea = "SEGUIMIENTO DE PAGO PENDIENTE: " . $monto_pendiente_ps_formato;
-            $estatus_tarea = 'PENDIENTE';
-            $tipo_tarea = 'Seguimiento de Pago';
+            $estatus_tarea     = 'PENDIENTE';
+            $tipo_tarea        = 'Seguimiento de Pago';
 
-
-            $sql_tarea = "INSERT INTO TAREAS (
-                id_cuenta, 
-                expediente_cu, 
-                descripcion_tarea, 
-                estatus_tarea, 
-                tipo_tarea, 
-                fecha_tarea, 
-                usuario_asignado_a_tarea, 
-                fecha_inp_usuario,
-                usuario_ingreso
-            ) VALUES (
-                '$id_cuenta', 
-                '$expediente_numero', 
-                '$descripcion_tarea', 
-                '$estatus_tarea', 
-                '$tipo_tarea', 
-                '$fecha_pendiente_ps', 
-                '$usuario_asignado', 
-                '$DateAndTime',
-                '$usuario'
-            )";
-
-            mysqli_query($conexion, $sql_tarea);
+            // ✅ Prepared Statement para INSERT en TAREAS
+            $stmtTarea = $conexion->prepare(
+                "INSERT INTO TAREAS (id_cuenta, expediente_cu, descripcion_tarea, estatus_tarea,
+                 tipo_tarea, fecha_tarea, usuario_asignado_a_tarea, fecha_inp_usuario, usuario_ingreso)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+            );
+            if ($stmtTarea) {
+                $stmtTarea->bind_param(
+                    "issssssss",
+                    $id_cuenta, $expediente_numero, $descripcion_tarea, $estatus_tarea,
+                    $tipo_tarea, $fecha_pendiente_ps, $usuario_asignado, $DateAndTime, $usuario
+                );
+                $stmtTarea->execute();
+                $stmtTarea->close();
+            }
         }
-        // --- FIN DE LÓGICA DE TAREA ---
 
-        // Redirección exitosa respetando tus parámetros
-        echo '<script>alert("El pago se registró correctamente y se asignó tarea de seguimiento"); window.location="../../views/clients/datos_personales.php?expediente=' . $expediente_numero . '&buscar=Buscar"; </script>';
+        echo '<script>alert("El pago se registró correctamente y se asignó tarea de seguimiento."); window.location="../../views/clients/datos_personales.php?expediente=' . urlencode($expediente_numero) . '&buscar=Buscar";</script>';
     } else {
-        echo '<script>alert("Error al registrar la gestión"); window.location="../../views/clients/datos_personales.php?expediente=' . $expediente_numero . '"; </script>';
+        error_log('[in_reg_pag.php] SP_GESTION falló para id_cuenta=' . $id_cuenta . ': ' . $conexion->error);
+        echo '<script>alert("Error al registrar la gestión del pago."); window.location="../../views/clients/datos_personales.php?expediente=' . urlencode($expediente_numero) . '";</script>';
     }
 } else {
-    echo '<script>alert("La acción especificada no existe"); window.location="../../views/clients/datos_personales.php?expediente=' . $id_cuenta . '"; </script>';
+    error_log('[in_reg_pag.php] Acción id=' . $accion . ' no encontrada en ACCIONES.');
+    echo '<script>alert("La acción especificada no existe."); window.location="../../views/clients/datos_personales.php?expediente=' . urlencode($expediente_numero) . '";</script>';
 }
 
 mysqli_close($conexion);

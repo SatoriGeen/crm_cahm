@@ -1,7 +1,16 @@
 <?php
+/**
+ * config/config.php
+ * Carga las constantes de configuración desde credentials.php (no versionado).
+ * Nunca colocar credenciales directamente en este archivo.
+ */
 
-const DB_HOST="162.241.61.215";
-const DB_USER="cahmcomm_admin";
-const DB_NAME="cahmcomm_db_cahm";
-const DB_PASSWORD="CAHMadmin2022";
-const DB_CHARSET="utf8";
+$credentialsFile = __DIR__ . '/credentials.php';
+
+if (!file_exists($credentialsFile)) {
+    error_log('[config.php] CRÍTICO: No existe el archivo credentials.php. Copiar credentials.example.php.');
+    http_response_code(503);
+    die('Error de configuración del servidor. Contacte al administrador.');
+}
+
+require_once $credentialsFile;

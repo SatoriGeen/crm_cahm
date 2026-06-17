@@ -1,65 +1,48 @@
 <?php
-// Verifica sesión de verificación
+// navbar.php — Verificar que la sesión esté activa
 if (!isset($_SESSION['usuario'])) {
-  die("No se ha definido el usuario en la sesión.");
+    die("Sesión no válida.");
 }
 
-$usuario = mysqli_real_escape_string($conexion, $_SESSION['usuario']);
+$usuario = $_SESSION['usuario'];
 
-// Consulta para contar tareas atrasadas (fecha anterior a hoy)
-$queryAtrasadas = mysqli_query($conexion, "
-    SELECT COUNT(*) AS TOTAL_ATRASADAS
+// ✅ Una sola query consolidada (4 queries reducidas a 1 roundtrip)
+//    Usa SUM(CASE WHEN...) para contar atrasadas, de hoy y pendientes en una sola pasada
+$stmtCount = $conexion->prepare("
+    SELECT
+        SUM(CASE WHEN fecha_tarea < CURDATE() THEN 1 ELSE 0 END) AS atrasadas,
+        SUM(CASE WHEN fecha_tarea = CURDATE() THEN 1 ELSE 0 END) AS hoy,
+        SUM(CASE WHEN fecha_tarea > CURDATE() THEN 1 ELSE 0 END) AS pendientes
     FROM TAREAS
     WHERE estatus_tarea = 'PENDIENTE'
-    AND usuario_asignado_a_tarea = '$usuario'
-    AND fecha_tarea < CURDATE()
+      AND usuario_asignado_a_tarea = ?
 ");
-if (!$queryAtrasadas) {
-  die("Error en la consulta de tareas atrasadas: " . mysqli_error($conexion));
+if (!$stmtCount) {
+    error_log('[navbar.php] Prepare query conteo tareas falló: ' . $conexion->error);
+    $totalAtrasadas = $totalHoy = $totalPendientes = 0;
+} else {
+    $stmtCount->bind_param("s", $usuario);
+    $stmtCount->execute();
+    $rowCount = $stmtCount->get_result()->fetch_assoc();
+    $stmtCount->close();
+    $totalAtrasadas  = (int)($rowCount['atrasadas']  ?? 0);
+    $totalHoy        = (int)($rowCount['hoy']        ?? 0);
+    $totalPendientes = (int)($rowCount['pendientes'] ?? 0);
 }
-$conteoAtrasadas = mysqli_fetch_assoc($queryAtrasadas);
-$totalAtrasadas = $conteoAtrasadas ? $conteoAtrasadas['TOTAL_ATRASADAS'] : 0;
-
-// Consulta para contar tareas para hoy (fecha igual a hoy)
-$queryHoy = mysqli_query($conexion, "
-    SELECT COUNT(*) AS TOTAL_HOY
-    FROM TAREAS
-    WHERE estatus_tarea = 'PENDIENTE'
-    AND usuario_asignado_a_tarea = '$usuario'
-    AND fecha_tarea = CURDATE()
-");
-if (!$queryHoy) {
-  die("Error en la consulta de tareas para hoy: " . mysqli_error($conexion));
-}
-$conteoHoy = mysqli_fetch_assoc($queryHoy);
-$totalHoy = $conteoHoy ? $conteoHoy['TOTAL_HOY'] : 0;
-
-// Consulta para contar tareas pendientes (fecha futura)
-$queryPendientes = mysqli_query($conexion, "
-    SELECT COUNT(*) AS TOTAL_PENDIENTES
-    FROM TAREAS
-    WHERE estatus_tarea = 'PENDIENTE'
-    AND usuario_asignado_a_tarea = '$usuario'
-    AND fecha_tarea > CURDATE()
-");
-if (!$queryPendientes) {
-  die("Error en la consulta de tareas pendientes: " . mysqli_error($conexion));
-}
-$conteoPendientes = mysqli_fetch_assoc($queryPendientes);
-$totalPendientes = $conteoPendientes ? $conteoPendientes['TOTAL_PENDIENTES'] : 0;
-
-// Calcular el total general para la alerta visual
 $totalGeneral = $totalAtrasadas + $totalHoy + $totalPendientes;
 
-// Consulta para obtener nombre de usuario
-$sqlNombre = "SELECT nom_u FROM USUARIOS WHERE usuario = '$usuario' LIMIT 1";
-$resultNombre = mysqli_query($conexion, $sqlNombre);
-
-if ($resultNombre && mysqli_num_rows($resultNombre) > 0) {
-  $rowNombre = mysqli_fetch_assoc($resultNombre);
-  $nombreUsuario = $rowNombre['nom_u'];
+// ✅ Prepared Statement para nombre del usuario
+$stmtN = $conexion->prepare("SELECT nom_u FROM USUARIOS WHERE usuario = ? LIMIT 1");
+if (!$stmtN) {
+    error_log('[navbar.php] Prepare query nombre falló: ' . $conexion->error);
+    $nombreUsuario = htmlspecialchars($usuario, ENT_QUOTES, 'UTF-8');
 } else {
-  $nombreUsuario = $usuario;
+    $stmtN->bind_param("s", $usuario);
+    $stmtN->execute();
+    $rowN = $stmtN->get_result()->fetch_assoc();
+    $stmtN->close();
+    // ✅ Escapar el nombre antes de emitir al HTML (previene XSS)
+    $nombreUsuario = htmlspecialchars($rowN['nom_u'] ?? $usuario, ENT_QUOTES, 'UTF-8');
 }
 ?>
 
@@ -70,20 +53,14 @@ if ($resultNombre && mysqli_num_rows($resultNombre) > 0) {
     <a class="navbar-brand <?php echo ($totalGeneral > 0) ? 'text-danger fw-bold' : ''; ?>" href="#">
       <?php
       if ($totalGeneral > 0) {
-        echo "⚠️ $nombreUsuario ";
-        $mensajes = [];
-        if ($totalAtrasadas > 0) {
-          $mensajes[] = "$totalAtrasadas " . ($totalAtrasadas == 1 ? " tarea atrasada" : "tareas atrasadas");
-        }
-        if ($totalHoy > 0) {
-          $mensajes[] = "$totalHoy para hoy";
-        }
-        if ($totalPendientes > 0) {
-          $mensajes[] = "$totalPendientes " . ($totalPendientes == 1 ? "pendiente" : "pendientes");
-        }
-        echo "tienes " . implode(", ", $mensajes);
+          $mensajes = [];
+          if ($totalAtrasadas  > 0) $mensajes[] = $totalAtrasadas  . ($totalAtrasadas  === 1 ? " tarea atrasada"  : " tareas atrasadas");
+          if ($totalHoy        > 0) $mensajes[] = $totalHoy        . " para hoy";
+          if ($totalPendientes > 0) $mensajes[] = $totalPendientes . ($totalPendientes === 1 ? " pendiente"       : " pendientes");
+          // ✅ $nombreUsuario ya viene escapado
+          echo "⚠️ " . $nombreUsuario . " — tienes " . htmlspecialchars(implode(", ", $mensajes), ENT_QUOTES, 'UTF-8');
       } else {
-        echo $nombreUsuario;
+          echo $nombreUsuario;
       }
       ?>
     </a>
@@ -104,7 +81,7 @@ if ($resultNombre && mysqli_num_rows($resultNombre) > 0) {
             <a class="nav-link active" aria-current="page" href="../users/home.php">Inicio</a>
           </li>
 
-          <?php if ($_SESSION['rol'] == 1) { ?>
+          <?php if ((int)$_SESSION['rol'] === 1) { ?>
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle" href="#" id="offcanvasNavbarDropdownUsuarios" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                 Usuarios
@@ -136,19 +113,26 @@ if ($resultNombre && mysqli_num_rows($resultNombre) > 0) {
             </ul>
           </li>
 
-          <?php if ($_SESSION['rol'] == 1 || $_SESSION['rol'] == 6 || $_SESSION['usuario'] == "PEOJ000414" || $_SESSION['usuario'] == "AASA940320") { ?>
+          <?php
+          $rol_sesion = (int)$_SESSION['rol'];
+          // ✅ Usar roles en lugar de usuarios hardcodeados
+          $es_historicos = in_array($rol_sesion, [1, 6]);
+          // Para secciones especiales se mantiene verificación por usuario como fallback
+          $usuario_sesion = $_SESSION['usuario'];
+          $tiene_historicos = $es_historicos || in_array($usuario_sesion, ["PEOJ000414", "AASA940320"]);
+          ?>
+          <?php if ($tiene_historicos) { ?>
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle" href="#" id="offcanvasNavbarDropdownHistoricos" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                 Históricos
               </a>
               <ul class="dropdown-menu" aria-labelledby="offcanvasNavbarDropdownHistoricos">
-
                 <li><a class="dropdown-item" href="../historicos/descargar_his.php">Descargas</a></li>
-                <?php if ($_SESSION['rol'] == 1 || $_SESSION['rol'] == 6) { ?>
+                <?php if ($es_historicos) { ?>
                   <li><a class="dropdown-item" href="../users/users_ges.php">Buscar Gestiones</a></li>
                   <li><a class="dropdown-item" href="../historicos/ges_his.php">Gestiones</a></li>
                 <?php } ?>
-                <?php if ($_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "HEMR890328") { ?>
+                <?php if ($rol_sesion === 1) { ?>
                   <li><a class="dropdown-item" href="../historicos/dat_pag.php">Pago a cuentas</a></li>
                   <li><a class="dropdown-item" href="../historicos/agregar_juzgados.php">Agregar nuevo juzgado</a></li>
                 <?php } ?>

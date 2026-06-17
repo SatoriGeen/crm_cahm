@@ -2,29 +2,32 @@
 require_once("../../config/conexion.php");
 
 session_start();
-if (!isset($_SESSION['rol'])) {
-    echo '<script> window.location="../../index.php"; </script>';
+
+// ✅ Orden correcto: limpiar sesión ANTES de redirigir, usar header()
+if (!isset($_SESSION['rol']) || (int)$_SESSION['estado'] !== 1) {
+    session_unset();
     session_destroy();
-    die();
-} else if ($_SESSION['estado'] != 1) {
-    echo '<script> window.location="../../index.php"; </script>';
-    session_destroy();
-    die();
+    header("Location: ../../index.php");
+    exit;
 }
+
 $usuario_actual = $_SESSION['usuario'];
 
-// 1. TAREAS DEL USUARIO (Actualizado para traer "Asignado por", direcciones y el nuevo campo numero_exhorto)
-$query_tareas = mysqli_query($conexion, "
-  SELECT 
-    t.id_tarea, t.expediente_cu, t.descripcion_tarea, t.estatus_tarea, 
-    t.tipo_tarea, t.juzgado_tarea, t.expediente_juzgado, t.numero_exhorto, t.fecha_tarea, 
+// ✅ Verificar reconexión MySQL (previene "MySQL server has gone away")
+db_verificar_conexion();
+
+// 1. TAREAS DEL USUARIO — Prepared Statement (elimina SQL Injection en WHERE)
+$stmt_tareas = $conexion->prepare("
+  SELECT
+    t.id_tarea, t.expediente_cu, t.descripcion_tarea, t.estatus_tarea,
+    t.tipo_tarea, t.juzgado_tarea, t.expediente_juzgado, t.numero_exhorto, t.fecha_tarea,
     t.usuario_asignado_a_tarea, t.comentarios_tarea, t.id_juzgado_fk,
     t.usuario_ingreso, CONCAT(ui.nom_u, ' ', ui.apellidop_u, ' ', ui.apellidom_u) AS nombre_usuario_ingreso,
     td.coordenadas, td.referencias, td.tipo_dir,
     cj.estado_juzgado, cj.municipio_juzgado, cj.num_juzgado, cj.num_piso,
-    td.calle, td.no_exterior, td.no_interior, td.colonia, td.cp, 
+    td.calle, td.no_exterior, td.no_interior, td.colonia, td.cp,
     td.municipio_alcaldia AS municipio_dir, td.estado AS estado_dir, td.entre_calles,
-    CONCAT_WS(', ', 
+    CONCAT_WS(', ',
       NULLIF(TRIM(CONCAT_WS(' ', td.calle, td.no_exterior, IF(td.no_interior != '', CONCAT('Int.', td.no_interior), NULL))), ''),
       NULLIF(TRIM(td.colonia), ''),
       IF(td.cp != '', CONCAT('C.P. ', td.cp), NULL),
@@ -35,12 +38,20 @@ $query_tareas = mysqli_query($conexion, "
   LEFT JOIN TAREAS_DIRECCIONES td ON t.id_tarea = td.id_tarea_fk
   LEFT JOIN USUARIOS ui ON t.usuario_ingreso = ui.usuario
   LEFT JOIN CATALOGO_JUZGADOS cj ON t.id_juzgado_fk = cj.id_juzgado
-  WHERE t.usuario_asignado_a_tarea = '$usuario_actual'
+  WHERE t.usuario_asignado_a_tarea = ?
 ");
 
 $tareas_bd = [];
-while ($row = mysqli_fetch_assoc($query_tareas)) {
-    $tareas_bd[] = $row;
+if ($stmt_tareas) {
+    $stmt_tareas->bind_param("s", $usuario_actual);
+    $stmt_tareas->execute();
+    $result_tareas = $stmt_tareas->get_result();
+    while ($row = $result_tareas->fetch_assoc()) {
+        $tareas_bd[] = $row;
+    }
+    $stmt_tareas->close();
+} else {
+    error_log('[mis_tareas.php] Prepare query tareas falló: ' . $conexion->error);
 }
 ?>
 

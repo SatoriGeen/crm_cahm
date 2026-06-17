@@ -1,22 +1,31 @@
 <?php
 require_once("../../config/conexion.php");
-
 session_start();
-if (!isset($_SESSION['rol']) || $_SESSION['estado'] != 1) {
-  echo '<script> window.location="../../index.php"; </script>';
-  session_destroy();
-  die();
+
+// ✅ Orden correcto: validar sesión PRIMERO, limpiar ANTES de redirigir
+if (!isset($_SESSION['rol']) || (int)$_SESSION['estado'] !== 1) {
+    session_unset();
+    session_destroy();
+    header("Location: ../../index.php");
+    exit;
 }
 
 $usuario = $_SESSION['usuario'];
 
-// Consultamos solo la info básica del usuario para el perfil si la necesitas
-$query = mysqli_query($conexion, "SELECT * FROM vistausuario WHERE usuario='$usuario'");
-$user = mysqli_fetch_assoc($query);
+// Consultamos info básica del usuario para el perfil
+// ✅ Prepared Statement (elimina SQL Injection)
+$stmt = $conexion->prepare("SELECT * FROM vistausuario WHERE usuario = ? LIMIT 1");
+if ($stmt) {
+    $stmt->bind_param("s", $usuario);
+    $stmt->execute();
+    $user = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+} else {
+    $user = [];
+}
 
-// Verificamos si es administrador
-$admins = ["HEMJ870304", "HEMR890328", "AASA940320", "PEOJ000414"];
-$es_admin = in_array($usuario, $admins);
+// ✅ Control de acceso por rol (en lugar de lista blanca hardcodeada)
+$es_admin = ((int)$_SESSION['rol'] === 1);
 ?>
 
 <?php
@@ -30,7 +39,7 @@ include("../inc/navbar.php");
 
     <div class="text-center mb-5">
       <img class="mb-4 shadow-sm rounded-circle p-2 bg-white" src="../../public/img/avatar.svg" alt="Perfil" width="90" height="90">
-      <h1 class="display-5 fw-bold text-dark">Bienvenido, <span class="text-warning"><?php echo htmlspecialchars($_SESSION['usuario']); ?></span></h1>
+      <h1 class="display-5 fw-bold text-dark">Bienvenido, <span class="text-warning"><?php echo htmlspecialchars($_SESSION['usuario'], ENT_QUOTES, 'UTF-8'); ?></span></h1>
       <p class="lead text-muted">¿Qué deseas gestionar hoy?</p>
     </div>
 

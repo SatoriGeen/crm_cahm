@@ -1,2 +1,3 @@
 error_log
 *.log
+config/credentials.php

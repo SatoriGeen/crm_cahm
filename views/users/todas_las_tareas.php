@@ -2,44 +2,52 @@
 require_once("../../config/conexion.php");
 
 session_start();
-// Validaciones de seguridad + Bloqueo si no es administrador
-$admins = ["HEMJ870304", "HEMR890328", "AASA940320", "PEOJ000414"];
-if (!isset($_SESSION['rol']) || $_SESSION['estado'] != 1 || !in_array($_SESSION['usuario'], $admins)) {
-    echo '<script> window.location="../../index.php"; </script>';
+
+// ✅ Control de acceso por ROL (en lugar de lista blanca hardcodeada)
+// Solo administradores (rol=1) acceden a esta vista
+if (!isset($_SESSION['rol'], $_SESSION['estado']) || (int)$_SESSION['estado'] !== 1 || (int)$_SESSION['rol'] !== 1) {
+    session_unset();
     session_destroy();
-    die();
+    header("Location: ../../index.php");
+    exit;
 }
+
+// ✅ Verificar reconexión MySQL (previene "MySQL server has gone away")
+db_verificar_conexion();
 
 // OBTENER USUARIOS ACTIVOS PARA EL FILTRO
 $usuarios = [];
-$sql = "SELECT usuario, CONCAT(nom_u, ' ', apellidop_u, ' ', apellidom_u) AS nombre_completo 
-        FROM USUARIOS WHERE activo_u ORDER BY nombre_completo ASC";
-$resultado = mysqli_query($conexion, $sql);
-
-if ($resultado && mysqli_num_rows($resultado) > 0) {
-    while ($fila = mysqli_fetch_assoc($resultado)) {
+$stmt_usu = $conexion->prepare(
+    "SELECT usuario, CONCAT(nom_u, ' ', apellidop_u, ' ', apellidom_u) AS nombre_completo
+     FROM USUARIOS WHERE activo_u = 1 ORDER BY nombre_completo ASC"
+);
+if ($stmt_usu) {
+    $stmt_usu->execute();
+    $res_usu = $stmt_usu->get_result();
+    while ($fila = $res_usu->fetch_assoc()) {
         $usuarios[] = [
             'usuario' => $fila['usuario'],
-            'nombre' => $fila['nombre_completo']
+            'nombre'  => $fila['nombre_completo']
         ];
     }
+    $stmt_usu->close();
 }
 
 // CONTAR SOLICITUDES PENDIENTES PARA EL BOTÓN (UX)
-$query_count = mysqli_query($conexion, "SELECT COUNT(*) as total FROM SOLICITUDES_POSPONER_TAREA WHERE estado = 'pendiente'");
-$count_pendientes = ($query_count) ? mysqli_fetch_assoc($query_count)['total'] : 0;
+$query_count = $conexion->query("SELECT COUNT(*) as total FROM SOLICITUDES_POSPONER_TAREA WHERE estado = 'pendiente'");
+$count_pendientes = $query_count ? (int)$query_count->fetch_assoc()['total'] : 0;
 
-// TODAS LAS TAREAS DEL SISTEMA (Con Join a Catálogo de Juzgados y nuevo campo)
-$query_todas_tareas = mysqli_query($conexion, "
-  SELECT 
-    t.id_tarea, t.expediente_cu, t.descripcion_tarea, t.estatus_tarea, 
-    t.tipo_tarea, t.juzgado_tarea, t.expediente_juzgado, t.numero_exhorto, t.fecha_tarea, 
+// TODAS LAS TAREAS DEL SISTEMA
+$query_todas_tareas = $conexion->query("
+  SELECT
+    t.id_tarea, t.expediente_cu, t.descripcion_tarea, t.estatus_tarea,
+    t.tipo_tarea, t.juzgado_tarea, t.expediente_juzgado, t.numero_exhorto, t.fecha_tarea,
     t.usuario_ingreso, CONCAT(ui.nom_u, ' ', ui.apellidop_u, ' ', ui.apellidom_u) AS nombre_usuario_ingreso,
     t.usuario_asignado_a_tarea, CONCAT(ua.nom_u, ' ', ua.apellidop_u, ' ', ua.apellidom_u) AS nombre_asignado,
     t.comentarios_tarea, t.id_juzgado_fk,
     td.coordenadas, td.referencias, td.tipo_dir,
     cj.estado_juzgado, cj.municipio_juzgado, cj.num_juzgado, cj.num_piso,
-    CONCAT_WS(', ', 
+    CONCAT_WS(', ',
       NULLIF(TRIM(CONCAT_WS(' ', td.calle, td.no_exterior, IF(td.no_interior != '', CONCAT('Int.', td.no_interior), NULL))), ''),
       NULLIF(TRIM(td.colonia), ''),
       IF(td.cp != '', CONCAT('C.P. ', td.cp), NULL),
@@ -55,8 +63,12 @@ $query_todas_tareas = mysqli_query($conexion, "
 ");
 
 $todas_las_tareas = [];
-while ($row = mysqli_fetch_assoc($query_todas_tareas)) {
-    $todas_las_tareas[] = $row;
+if ($query_todas_tareas) {
+    while ($row = $query_todas_tareas->fetch_assoc()) {
+        $todas_las_tareas[] = $row;
+    }
+} else {
+    error_log('[todas_las_tareas.php] Query principal falló: ' . $conexion->error);
 }
 ?>
 
