@@ -86,7 +86,7 @@ if ($resultado_u && mysqli_num_rows($resultado_u) > 0) {
 ?>
 
 <div class="modal fade modal-xl" id="tareas" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-scrollable">
         <div class="modal-content">
 
             <div class="modal-header">

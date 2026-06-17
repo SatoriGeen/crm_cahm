@@ -285,7 +285,7 @@ $juzgados = mysqli_query($conexion, $query_juzgados);
     </div>
 
     <div class="modal fade" id="modalAgregar" tabindex="-1">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-dialog-scrollable">
             <form method="post" class="modal-content">
                 <input type="hidden" name="accion" value="agregar">
                 <div class="modal-header bg-azul">
@@ -319,7 +319,7 @@ $juzgados = mysqli_query($conexion, $query_juzgados);
     </div>
 
     <div class="modal fade" id="modalEditar" tabindex="-1">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-dialog-scrollable">
             <form method="post" class="modal-content">
                 <input type="hidden" name="accion" value="editar">
                 <input type="hidden" name="id_juzgado" id="edit_id">

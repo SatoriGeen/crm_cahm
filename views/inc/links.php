@@ -33,6 +33,26 @@
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-Zenh87qX5JnK2Jl0vWa8Ck2rdkQ2Bzep5IDxbcnCeuOxjzrPF/et3URy9Bv1WTRi" crossorigin="anonymous">
 
+    <style>
+        body {
+            padding-top: 80px; /* Espacio para el navbar fixed-top */
+            overflow-x: hidden; /* Previene scroll horizontal accidental */
+        }
+        
+        /* Ajuste para que los botones largos en móviles no se salgan de su grid */
+        .btn {
+            white-space: normal;
+            word-wrap: break-word;
+        }
+        
+        /* En pantallas pequeñas, forzamos que ciertos elementos tomen todo el ancho */
+        @media (max-width: 768px) {
+            .container {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+        }
+    </style>
     <title>CAHM</title>
 </head>
 <body class="text-center container">

@@ -35,8 +35,8 @@ if (isset($_POST['limpiar_datos_proceso_uno'])) {
 
 
 
-<div class="modal fade modal-xl" id="actualizarProcesoUno<?php echo $demandamOne['ID_DEMANDA'];  ?>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-    <div class="modal-dialog">
+<div class="modal fade modal-xl" id="actualizarProcesoUno<?php echo $demandamOne['ID_DEMANDA'] ?? '';  ?>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <h1 class="modal-title fs-5" id="staticBackdropLabel">Actualizar Proceso 1</h1>
@@ -48,7 +48,7 @@ if (isset($_POST['limpiar_datos_proceso_uno'])) {
                 $id_p_one = $demandamOne['ID_DEMANDA'];
                 ?>
                 <!-- formulario para guardar cambios -->
-                <form action="../../app/clients/act_demanda_one.php?id=<?= $demandamOne['ID_DEMANDA']; ?>" method="post">
+                <form action="../../app/clients/act_demanda_one.php?id=<?= $demandamOne['ID_DEMANDA'] ?? ''; ?>" method="post">
                     <?php
                     $query = mysqli_query($conexion, "SELECT * FROM VISTA_DEMANDAS_P WHERE ID_DEMANDA='$id_p_one' AND FLAG_ONE = 'En proceso' ORDER BY FECHA_INP_USUARIO DESC ");
                     $proceso_uno = mysqli_fetch_assoc($query);
@@ -238,7 +238,7 @@ if (isset($_POST['limpiar_datos_proceso_uno'])) {
                 <input type="submit" class="btn btn-success" value="Guardar">
                 <button type="button"
                     class="btn btn-danger"
-                    onclick="cerrarModalYabrirOffcanvas('actualizarProcesoUno<?= $demandamOne['ID_DEMANDA']; ?>', 'elimDatProceso<?= $demandamOne['ID_DEMANDA']; ?>')">
+                    onclick="cerrarModalYabrirOffcanvas('actualizarProcesoUno<?= $demandamOne['ID_DEMANDA'] ?? ''; ?>', 'elimDatProceso<?= $demandamOne['ID_DEMANDA'] ?? ''; ?>')">
                     Eliminar datos
                 </button>
             </div>
@@ -249,7 +249,7 @@ if (isset($_POST['limpiar_datos_proceso_uno'])) {
 </div>
 
 <!-- Offcanvas para eliminar datos -->
-<div class="offcanvas offcanvas-bottom" tabindex="-1" id="elimDatProceso<?= $demandamOne['ID_DEMANDA']; ?>" aria-labelledby="elimDatProcesoLabel">
+<div class="offcanvas offcanvas-bottom" tabindex="-1" id="elimDatProceso<?= $demandamOne['ID_DEMANDA'] ?? ''; ?>" aria-labelledby="elimDatProcesoLabel">
     <div class="offcanvas-body d-flex justify-content-center align-items-center" style="min-height: 40vh; background-color: #f8f9fa;">
         <div class="p-4 rounded shadow" style="max-width: 500px; width: 100%; background-color: #ffffff;">
             <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">

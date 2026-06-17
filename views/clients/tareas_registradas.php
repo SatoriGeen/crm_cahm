@@ -102,7 +102,7 @@ require_once("../../config/conexion.php");
 </div>
 
 <div class="modal fade" id="modalCompletarDireccion" tabindex="-1" aria-hidden="true" style="z-index: 1060;">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content shadow-lg border-0">
             <div class="modal-header bg-success text-white">
                 <h5 class="modal-title"><i class="bi bi-check-circle"></i> Validar y Completar Tarea de Dirección</h5>

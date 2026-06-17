@@ -33,8 +33,8 @@ if (isset($_POST['limpiar_datos_proceso_ACT'])) {
 }
 ?>
 
-<div class="modal fade modal-xl" id="actualizarProcesoTres<?php echo $demandamACT['ID_DEMANDA'];  ?>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-  <div class="modal-dialog">
+<div class="modal fade modal-xl" id="actualizarProcesoTres<?php echo $demandamACT['ID_DEMANDA'] ?? '';  ?>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
         <h1 class="modal-title fs-5" id="staticBackdropLabel">Actualizar Proceso 3</h1>
@@ -46,7 +46,7 @@ if (isset($_POST['limpiar_datos_proceso_ACT'])) {
         $id_p_three = $demandamACT['ID_DEMANDA'];
         ?>
         <!-- formulario para guardar cambios -->
-        <form action="../../app/clients/act_demanda_actu.php?id=<?= $demandamACT['ID_DEMANDA']; ?>" method="post">
+        <form action="../../app/clients/act_demanda_actu.php?id=<?= $demandamACT['ID_DEMANDA'] ?? ''; ?>" method="post">
           <?php
           $query = mysqli_query($conexion, "SELECT * FROM VISTA_DEMANDAS_PACT WHERE ID_DEMANDA='$id_p_three'");
           $proceso_tres = mysqli_fetch_assoc($query);
@@ -104,7 +104,7 @@ if (isset($_POST['limpiar_datos_proceso_ACT'])) {
             <input type="submit" class="btn btn-success" value="Guardar">
             <button type="button"
               class="btn btn-danger"
-              onclick="cerrarModalYabrirOffcanvas('actualizarProcesoUno<?= $demandamACT['ID_DEMANDA']; ?>', 'elimDatProceso<?= $demandamACT['ID_DEMANDA']; ?>')">
+              onclick="cerrarModalYabrirOffcanvas('actualizarProcesoUno<?= $demandamACT['ID_DEMANDA'] ?? ''; ?>', 'elimDatProceso<?= $demandamACT['ID_DEMANDA'] ?? ''; ?>')">
               Eliminar datos
             </button>
 
@@ -116,7 +116,7 @@ if (isset($_POST['limpiar_datos_proceso_ACT'])) {
 
 
   <!-- Offcanvas para eliminar datos -->
-  <div class="offcanvas offcanvas-bottom" tabindex="-1" id="elimDatProceso<?= $demandamACT['ID_DEMANDA']; ?>" aria-labelledby="elimDatProcesoLabel">
+  <div class="offcanvas offcanvas-bottom" tabindex="-1" id="elimDatProceso<?= $demandamACT['ID_DEMANDA'] ?? ''; ?>" aria-labelledby="elimDatProcesoLabel">
     <div class="offcanvas-body d-flex justify-content-center align-items-center" style="min-height: 40vh; background-color: #f8f9fa;">
       <div class="p-4 rounded shadow" style="max-width: 500px; width: 100%; background-color: #ffffff;">
         <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
@@ -127,7 +127,7 @@ if (isset($_POST['limpiar_datos_proceso_ACT'])) {
         </div>
         <p class="fs-5 text-center">¿Estás seguro de que deseas <strong class="text-danger">"Limpiar estos datos?"</strong>?</p>
         <form method="POST" action="" class="text-center mt-4">
-          <input type="hidden" name="id_demanda_limpiar" value="<?= $demandamACT['ID_DEMANDA']; ?>">
+          <input type="hidden" name="id_demanda_limpiar" value="<?= $demandamACT['ID_DEMANDA'] ?? ''; ?>">
           <div class="d-flex justify-content-center gap-3">
             <button type="submit" name="limpiar_datos_proceso_ACT" class="btn btn-danger px-4">
               <i class="bi bi-trash3-fill me-1"></i> Sí, limpiar

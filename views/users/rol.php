@@ -54,7 +54,8 @@ include ("../inc/navbar.php");
   </div>
   <div class="card-body">
 
-  <table id="roltable" class="table  table-bordered">
+  <div class="table-responsive">
+<table id="roltable" class="table  table-bordered">
     <thead>
         <tr>
             <th>Acciones</th>
@@ -93,7 +94,7 @@ include ("../inc/navbar.php");
         <!-- modal de elimiar rol -->
            <!-- Modal -->
            <div class="modal" tabindex="-1" id="eliminar<?php echo $rol['id_rol']?>">
-     <div class="modal-dialog">
+     <div class="modal-dialog modal-dialog-scrollable">
      <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="exampleModalLabel">Desea eliminar este usuario?</h5>
@@ -122,6 +123,7 @@ include ("../inc/navbar.php");
         <?php  } ?>
     </tbody>
   </table>
+</div>
 
   <script src="../../public/js/tables.js" onload="rolesTables()"></script>
     

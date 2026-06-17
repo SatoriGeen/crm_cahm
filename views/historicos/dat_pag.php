@@ -66,7 +66,8 @@ $abogadoSeleccionado = isset($_GET['usuario']) ? $_GET['usuario'] : '';
     $result = mysqli_query($conexion, $query);
 
     if (mysqli_num_rows($result) > 0) {
-      echo "<table class='table table-bordered'>";
+      echo "<div class="table-responsive">
+<table class='table table-bordered'>";
       echo "<thead><tr>
                   <th>FECHA INGRESO</th>
                   <th>ABOGADO ASIGNADO</th>
@@ -111,7 +112,8 @@ $abogadoSeleccionado = isset($_GET['usuario']) ? $_GET['usuario'] : '';
   <?php
         }
       }
-      echo "</tbody></table>";
+      echo "</tbody></table>
+</div>";
     } else {
       echo "<p>No se encontraron cuentas.</p>";
     }

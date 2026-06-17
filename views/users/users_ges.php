@@ -60,7 +60,8 @@ if(isset($_POST['buscar'])){
      </div>
     </div> <br>
 
-  <table id="ges-us">
+  <div class="table-responsive">
+<table id="ges-us">
     <thead>
       <tr>
         <th>Usuario</th>
@@ -84,6 +85,7 @@ if(isset($_POST['buscar'])){
     ?>
     </tbody>
   </table>
+</div>
 
 
 <?php 

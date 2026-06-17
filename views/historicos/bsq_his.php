@@ -43,7 +43,7 @@ include ("../inc/navbar.php");
     </div> <br>
 
 
-    <div clas="table-responsive">
+    <div class="table-responsive">
     <table class=""  id="bsq-table">
         <thead>
             <tr class="">
@@ -107,7 +107,7 @@ include ("../inc/navbar.php");
  <!-- modal de elimiar busqueda -->
            <!-- Modal -->
            <div class="modal" tabindex="-1" id="eliminar<?php echo $busqueda['id_busqueda'];?>">
-     <div class="modal-dialog">
+     <div class="modal-dialog modal-dialog-scrollable">
      <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="exampleModalLabel">Desea eliminar este busqueda?</h5>

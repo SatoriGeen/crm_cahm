@@ -1,20 +1,36 @@
-<?php 
-require_once ("../../config/conexion.php");
+<?php
+require_once("../../config/conexion.php");
+session_start();
 
-if(isset($_GET['id'])){
-    $id=$_GET['id'];
+// ✅ Validar sesión
+if (!isset($_SESSION['usuario'], $_SESSION['id_usuario'])) {
+    http_response_code(403);
+    echo '<script>alert("Sesión expirada."); window.location="../../index.php";</script>';
+    exit;
+}
 
-        $delete = mysqli_query($conexion,"CALL SP_DEL_BSQ('$id')");
-        if($delete==true){
-            echo '<script> alert("datos borrados con exito");
-window.location="../../views/historicos/bsq_his.php"; </script>';
-        }else{
-            echo '<script> alert("ocurrio un error");
-            window.location="../../views/historicos/bsq_his.php"; </script>';
-        }
-  }else{
+// ✅ Validar Rol para borrado
+if (!isset($_SESSION['rol']) || (int)$_SESSION['rol'] !== 1) {
+    echo '<script>alert("No tienes permisos suficientes para borrar búsquedas."); history.back();</script>';
+    exit;
+}
 
-    echo '<script> alert("no existe el id");
-    window.location="../../views/historicos/bsq_his.php"; </script>';
-  }
-?>
+$id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+
+if ($id <= 0) {
+    echo '<script>alert("ID inválido."); window.location="../../views/historicos/bsq_his.php";</script>';
+    exit;
+}
+
+$stmtDel = $conexion->prepare("CALL SP_DEL_BSQ(?)");
+$stmtDel->bind_param("i", $id);
+$ok = $stmtDel->execute();
+$stmtDel->close();
+
+if ($ok) {
+    echo '<script>alert("Datos borrados con éxito."); window.location="../../views/historicos/bsq_his.php";</script>';
+} else {
+    echo '<script>alert("Ocurrió un error."); window.location="../../views/historicos/bsq_his.php";</script>';
+}
+
+mysqli_close($conexion);

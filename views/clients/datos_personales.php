@@ -295,108 +295,108 @@ include("../inc/navbar.php");
                 <div class="tab-pane fade active show" id="datos" role="tabpanel">
                     <div class="row">
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>NOMBRE: </strong> <?php echo $datos['nombre_cu']; ?> </p> <br>
                         </div>
 
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>DATOS BANCARIOS: </strong> <?php echo $datos['datos_bancarios_cu']; ?></p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>CARTERA: </strong> <?php echo $datos['nom_car']; ?></p> <br>
                         </div>
 
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>ID OPERACIÓN: </strong><?php echo $datos['id_operacion']; ?> </p> <br>
                         </div>
 
 
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>EXPEDIENTE: </strong><?php echo $datos['expediente_cu']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>VENCIMIENTO </strong><?php echo $datos['vencimiento_cu']; ?> </p> <br>
                         </div>
 
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>RFC: </strong> <?php echo $datos['rfc_cu']; ?></p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>CURP: </strong> <?php echo $datos['curp_cu']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>NSS: </strong> <?php echo $datos['nss_cu']; ?></p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>FECHA DE NACIMIENTO: </strong> <?php echo $datos['fecha_nacimiento_cu'];  ?></p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>EDAD: </strong> <?php echo $datos['edad_cu']; ?></p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>DIRECCIÓN: </strong> <?php echo $datos['direccion_cu']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>TELEFONO 1: </strong> <?php echo $datos['tel1_cu']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>TELEFONO 2: </strong> <?php echo $datos['tel2_cu']; ?></p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>CELULAR: </strong> <?php echo $datos['cel_cu'];  ?></p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>COMPAÑIA: </strong> <?php echo $datos['compania_cu']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>DIRECCIÓN DEL TRABAJO: </strong><?php echo $datos['dir_trab_cu']; ?></p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>JEFE: </strong> <?php echo $datos['jefe_cu']; ?></p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>PUESTO: </strong> <?php echo $datos['puesto_cu']; ?></p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>TELEFONO DEL TRABAJO 1: </strong> <?php echo $datos['tel_trab1_cu']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>TELEFONO DEL TRABAJO 2: </strong> <?php echo $datos['tel_trab2_cu'];  ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>EXTENSIÓN DEL TRABAJO: </strong> <?php echo $datos['extencion_trabajo']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>CONTACTO DE SUCURSAL: </strong> <?php echo $datos['contacto_suc']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>CORREO DE SUCURSAL: </strong> <?php echo $datos['correo_suc']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>DIRECCIÓN DE SUCURSAL: </strong> <?php echo $datos['direccion_suc']; ?> </p> <br>
                         </div>
                     </div>
@@ -406,91 +406,91 @@ include("../inc/navbar.php");
                 <div class="tab-pane fade " id="aval" role="tabpanel">
                     <div class="row">
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>NOMBRE: </strong><?php echo $datos['nom_av'];  ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>RFC: </strong><?php echo $datos['rfc_av']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>PARENTESCO: </strong><?php echo $datos['parentesco_av'];  ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>CALLE: </strong><?php echo $datos['calle_av']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>NUMERO EXTERIOR: </strong><?php echo $datos['num_ext_av']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>NUMERO INTERIOR: </strong><?php echo $datos['num_int_av']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>COLONIA: </strong><?php echo $datos['colonia_av']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>MUNICIPIO: </strong><?php echo $datos['municipio_av']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>ESTADO: </strong><?php echo $datos['estado_av']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>CÓDIGO POSTAL: </strong><?php echo $datos['cp_av'];  ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>COMENTARIO: </strong><?php echo $datos['comentario_av']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>TELEFONO 1: </strong><?php echo $datos['tel1_av']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>TELEFONO 2: </strong><?php echo $datos['tel2_av']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>CELULAR: </strong><?php echo $datos['cel_av']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>RAZON SOCIAL: </strong><?php echo $datos['razon_social_av']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>COMPANIA: </strong><?php echo $datos['compania_av']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>DIRECCION DEL TRABAJO: </strong><?php echo $datos['dir_trab_av']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>JEFE: </strong><?php echo $datos['jefe_av']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>PUESTO: </strong><?php echo $datos['puesto_av']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>TELEFONO 1 DEL TRABAJO: </strong><?php echo $datos['tel_trab1_av'];  ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>TELEFONO 2 DEL TRABAJO: </strong><?php echo $datos['tel_trab2_av']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>EXTENSIÓN DEL TRABAJO: </strong><?php echo $datos['ext_trab_av']; ?> </p> <br>
                         </div>
 
@@ -500,7 +500,8 @@ include("../inc/navbar.php");
                 <!-- Datos referencia-->
                 <div class="tab-pane fade " id="referencia" role="tabpanel">
 
-                    <table id="reftable" class="table  table-bordered table-sm">
+                    <div class="table-responsive">
+<table id="reftable" class="table  table-bordered table-sm">
                         <thead>
                             <tr>
                                 <th>NOMBRE</th>
@@ -540,6 +541,7 @@ include("../inc/navbar.php");
                         </tbody>
 
                     </table>
+</div>
                 </div>
 
                 <script>
@@ -559,7 +561,8 @@ include("../inc/navbar.php");
                         </div>
                     <?php } ?>
 
-                    <table class="table table-sm">
+                    <div class="table-responsive">
+<table class="table table-sm">
                         <thead>
                             <tr class="table-light">
                                 <th>NUM. PAGO</th>
@@ -603,7 +606,7 @@ include("../inc/navbar.php");
                                 if ($_SESSION['usuario'] == "HEMJ870304") {
                                     $modales .= '
                     <div class="modal fade" tabindex="-1" id="eliminarpagonorm' . $pag['id_hispago'] . '">
-                        <div class="modal-dialog">
+                        <div class="modal-dialog modal-dialog-scrollable">
                             <div class="modal-content">
                                 <div class="modal-header">
                                     <h5 class="modal-title">¿Desea eliminar este pago?</h5>
@@ -632,6 +635,7 @@ include("../inc/navbar.php");
                             </tr>
                         </tbody>
                     </table>
+</div>
 
                     <!-- Mostrar modales después de la tabla -->
                     <?php echo $modales; ?>
@@ -645,83 +649,83 @@ include("../inc/navbar.php");
 
                     <div class="row">
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>NOMBRE: </strong><?php echo $datos['nom_col']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>RFC: </strong><?php echo $datos['rfc_col']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>PARENTESCO: </strong><?php echo $datos['parentesco_col']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>CALLE: </strong><?php echo $datos['calle_col']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>NUMERO EXTERIOR: </strong><?php echo $datos['num_ext_col']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>NUMERO INTERIOR: </strong><?php echo $datos['num_int_col']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>COLONIA: </strong><?php echo $datos['colonia_col']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>MUNICIPIO: </strong><?php echo $datos['municipio_col']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>ESTADO: </strong><?php echo $datos['estado_col'];  ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>CODIGO POSTAL: </strong><?php echo $datos['cp_col']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>COMENTARIO: </strong><?php echo $datos['comentario_col']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>TELEFONO 1: </strong><?php echo $datos['tel1_col']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>TELEFONO 2: </strong><?php echo $datos['tel2_col']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>CELULAR: </strong><?php echo $datos['cel_col']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>RAZON SOCIAL: </strong><?php echo $datos['razon_social_col'];  ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>COMPAÑIA: </strong><?php echo $datos['compania_col']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>DIRECCION_TRABAJO: </strong><?php echo $datos['dir_trab_col']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>TELEFONO 1 DEL TRABAJO: </strong><?php echo $datos['tel_trab1_col'];  ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>TELEFONO 2 DEL TRABAJO: </strong><?php echo $datos['tel_trab2_col']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>EXTENSIÓN DEL TRABAJO: </strong><?php echo $datos['ext_trab_col']; ?> </p> <br>
                         </div>
 
@@ -744,117 +748,117 @@ include("../inc/navbar.php");
                             </div>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>TOTAL ADEUDO: </strong><?php echo '$' . number_format($datos['total_adeudo_cre'], 2, '.', ','); ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>CAPITAL INSOLUTO: </strong><?php echo '$' . number_format($datos['capital_insoluto_cre'], 2, '.', ','); ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>BUCKET: </strong><?php echo $datos['bucket_cre']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>DIAS SIN MOVIMIENTOS: </strong><?php echo $datos['dias_sin_movimiento_cre']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>PAGOS VENCIDOS: </strong><?php echo $datos['dias_vencidos_cre']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>PAGOS REALIZADOS: </strong><?php echo $datos['pagos_realizados_cre']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>TIPO DE CREDITO: </strong><?php echo $datos['tipo_credito_cre']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>FECHA ASIGNACIÓN: </strong><?php echo $datos['fecha_asignacion_cre'];  ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>VENCIMIENTO: </strong><?php echo $datos['vencimiento_cre']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p class=" bg-primary">
                             <h3><strong>PAYOFF: </strong><?php echo '$' . number_format($datos['pago_actual_cre'], 2, '.', ','); ?></h3> <br>
                             </p>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>CAPITAL VENCIDO: </strong><?php echo '$' . number_format($datos['capital_vencido_cre'], 2, '.', ','); ?> </p>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>MONTO VENCIDO: </strong><?php echo '$' . number_format($datos['monto_vencido_cre'], 2, '.', ','); ?> </p>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>PRODUCTO: </strong><?php echo $datos['producto_cre']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>PLAZO PAGO: </strong><?php echo $datos['plazo_pago_cre']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>PERIODO: </strong><?php echo $datos['periodo_cre']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>MONTO: </strong><?php echo '$' . number_format($datos['monto_cre'], 2, '.', ','); ?> </p>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>PAGO PERIODO: </strong><?php echo $datos['pago_mensual_cre']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>FECHA DISPOSICION: </strong><?php echo $datos['fecha_disposicion']; ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>GASTOS DE COBRANZA: </strong><?php echo '$' . number_format($datos['gastos_cobranza_cre'], 2, '.', ','); ?> </p>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>IVA GASTOS COBRANZA: </strong><?php echo '$' . number_format($datos['iva_gastos_cobranza_cre'], 2, '.', ','); ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>CAPITAL CONTABLE: </strong><?php echo '$' . number_format($datos['capital_contable_cre'], 2, '.', ','); ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>MORATORIOS: </strong><?php echo '$' . number_format($datos['moratorios_cre'], 2, '.', ','); ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>INTERES ORDINARIO: </strong><?php echo '$' . number_format($datos['interes_ordinario_cre'], 2, '.', ','); ?> </p> <br>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>IVA INTERES ORDINARIO: </strong><?php echo '$' . number_format($datos['iva_interes_ordinario_cre'], 2, '.', ','); ?> </p>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>IVA INTERES MORATORIO: </strong><?php echo '$' . number_format($datos['iva_interes_moratorio_cre'], 2, '.', ','); ?> </p>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>MONTO ABATIR: </strong><?php echo '$' . number_format($datos['monto_batir_cre'], 2, '.', ','); ?> </p>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>MONTO CORRIENTE: </strong><?php echo '$' . number_format($datos['monto_corrient_cre'], 2, '.', ','); ?> </p>
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-12 col-md-4">
                             <p><strong>MONTO A CONTENER: </strong><?php echo '$' . number_format($datos['monto_contener_cre'], 2, '.', ','); ?> </p>
                         </div>
 
@@ -903,7 +907,8 @@ include("../inc/navbar.php");
                         </div>
                     </div>
 
-                    <table class="table table-sm" id="ges-tab">
+                    <div class="table-responsive">
+<table class="table table-sm" id="ges-tab">
                         <thead>
                             <tr class="table-light">
                                 <th>OPCIONES</th>
@@ -937,7 +942,7 @@ include("../inc/navbar.php");
                                 </tr>
 
                                 <div class="modal fade" tabindex="-1" id="eliminar<?php echo $gestiones['id_gestion']; ?>">
-                                    <div class="modal-dialog">
+                                    <div class="modal-dialog modal-dialog-scrollable">
                                         <div class="modal-content">
                                             <div class="modal-header">
                                                 <h5 class="modal-title">¿Desea eliminar esta gestión?</h5>
@@ -958,6 +963,7 @@ include("../inc/navbar.php");
                             <?php } ?>
                         </tbody>
                     </table>
+</div>
 
 
                     <script>
@@ -1081,7 +1087,8 @@ include("../inc/navbar.php");
                 <!-- Pagos registrados SEGAC -->
 
                 <div class="tab-pane fade" id="pagseg" role="tabpanel">
-                    <table class="table table-sm">
+                    <div class="table-responsive">
+<table class="table table-sm">
                         <thead>
                             <tr class="table-light">
                                 <th></th>
@@ -1137,7 +1144,7 @@ include("../inc/navbar.php");
                                     </tr>
                                     <!-- Modal de eliminar pago -->
                                     <div class="modal" tabindex="-1" id="eliminarpago<?php echo $pagseg['id_pago']; ?>">
-                                        <div class="modal-dialog">
+                                        <div class="modal-dialog modal-dialog-scrollable">
                                             <div class="modal-content">
                                                 <div class="modal-header">
                                                     <h5 class="modal-title" id="exampleModalLabel">¿Desea eliminar este pago?</h5>
@@ -1180,7 +1187,7 @@ include("../inc/navbar.php");
                                     </tr>
                                     <!-- Modal de eliminar pago -->
                                     <div class="modal" tabindex="-1" id="eliminarpago<?php echo $pagseg['id_pago']; ?>">
-                                        <div class="modal-dialog">
+                                        <div class="modal-dialog modal-dialog-scrollable">
                                             <div class="modal-content">
                                                 <div class="modal-header">
                                                     <h5 class="modal-title" id="exampleModalLabel">¿Desea eliminar este pago?</h5>
@@ -1208,6 +1215,7 @@ include("../inc/navbar.php");
                             ?>
                         </tbody>
                     </table>
+</div>
                 </div>
 
                 <!-- fin de PAGOS REGISTRADOS SEGAC-->
@@ -1218,9 +1226,15 @@ include("../inc/navbar.php");
 
                 <div id="myTabContent" class="tab-content">
                     <div class="tab-pane fade" id="demandas" role="tabpanel">
-                        <table class="table table-sm" id="ges-tab">
+                        <div class="table-responsive">
+<table class="table table-sm" id="ges-tab">
                             <tbody>
                                 <?php
+                                $demandamOne = [];
+                                $demandamTwo = [];
+                                $demandamThree = [];
+                                $demandamFour = [];
+                                $demandamACT = [];
 
                                 $valida_one = mysqli_query($conexion, "SELECT * FROM VISTA_DEMANDAS_P WHERE expediente_cu='$expediente' ORDER BY FECHA_INP_USUARIO DESC");
                                 $flag_one = mysqli_fetch_assoc($valida_one);
@@ -1278,7 +1292,7 @@ include("../inc/navbar.php");
 
                                 <div class="mt-3 col-auto">
                                     <?php if ($_SESSION['usuario'] == "HEMJ870304") { ?>
-                                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoUno<?php echo $demandamOne['ID_DEMANDA']; ?>">
+                                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoUno<?php echo $demandamOne['ID_DEMANDA'] ?? ''; ?>">
                                             Actualizar Proceso 1
                                         </button>
                                     <?php } ?>
@@ -1287,27 +1301,27 @@ include("../inc/navbar.php");
 
                                 <div class="row mt-3">
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>TIPO PROCEDIMIENTO: </strong><?php echo $demandamOne['TIPO_PROCEDIMIENTO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>PROCESO: </strong><?php echo $demandamOne['PROCESO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FECHA DE INGRESO: </strong><?php echo $demandamOne['FECHA_DE_INGRESO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>JUZGADO DE INGRESO: </strong><?php echo $demandamOne['JUZGADO_DE_INGRESO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>ACTOR: </strong><?php echo $demandamOne['ACTOR_DEM'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p class="text-danger">
                                             <strong>No. EXPEDIENTE: </strong><?php echo $demandamOne['EXPEDIENTE'] ?? ''; ?>
                                         </p>
@@ -1318,11 +1332,11 @@ include("../inc/navbar.php");
                                         <p><strong>LUGAR DE INGRESO: </strong><?php echo $demandamOne['LUGAR_DE_INGRESO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>LICENCIADO A CARGO: </strong><?php echo $demandamOne['LIC_A_CARGO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p class="text-danger">
                                             <strong>No. EXHORTO: </strong><?php echo $demandamTwo['EXPEDIENTE_EXHORTO'] ?? ''; ?>
                                         </p>
@@ -1330,67 +1344,67 @@ include("../inc/navbar.php");
                                     </div>
 
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FECHA DE AUDICENCIA: </strong><?php echo $demandamOne['FECHA_AUDICENCIA'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>HORA DE AUDICENCIA: </strong><?php echo $demandamOne['HORA_JA'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>ABOGADO ASIGNADO: </strong><?php echo $demandamOne['ABOGADO_ASIGNADO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>DIRECCION DEL ESCRITO: </strong><?php echo $demandamOne['DIRECCION_ESCRITO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>VALOR DEL PAGARE: </strong><?php echo $demandamOne['VALOR_PAGARE'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FECHA VENCIMIENTO DEL PAGARE: </strong><?php echo $demandamOne['FECHA_VENC_PAGARE'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>PERSONA AUTORIZADA: </strong><?php echo $demandamOne['P_AUT'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FECHA FIRMA DEL PAGARE: </strong><?php echo $demandamOne['FECHA_FIRMA_PAGARE'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>INTERES MORATORIO: </strong><?php echo $demandamOne['INTERES_MORATORIO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>INTERES ORDINARIO: </strong><?php echo $demandamOne['INTERES_ORDINARIO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FECHA ENDOSO DEL PAGARE: </strong><?php echo $demandamOne['FECHA_ENDOSO_PAG'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FECHA ENDOSO DEL PROPIETARIO: </strong><?php echo $demandamOne['FECHA_ENDOSO_PROP'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>BENEFICIARIO DEL ENDOSO: </strong><?php echo $demandamOne['BENEFICIARIO_ENDOSO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>TIPO ENDOSO: </strong><?php echo $demandamOne['TIPO_ENDOSO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FECHA DE PROXIMA REVISION PROCESO 1: </strong><?php echo $demandamOne['FECHA_PROX_REVISION_P1'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>COMENTARIOS: </strong><?php echo $demandamOne['COMENTARIOS_DEM1'] ?? ''; ?></p><br>
                                     </div>
 
@@ -1400,7 +1414,7 @@ include("../inc/navbar.php");
 
                                 <div class="col-auto">
                                     <?php if ($_SESSION['usuario'] == "HEMJ870304") { ?>
-                                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoDos<?php echo $demandamTwo['ID_DEMANDA']; ?>">
+                                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoDos<?php echo $demandamTwo['ID_DEMANDA'] ?? ''; ?>">
                                             Actualizar Proceso 2
                                         </button>
                                     <?php } ?>
@@ -1411,63 +1425,63 @@ include("../inc/navbar.php");
                                 <!-- Datos de demandamTwo -->
                                 <div class="row mt-3">
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>PREVIENE: </strong><?php echo $demandamTwo['PREVIENE'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>CAUSA: </strong><?php echo $demandamTwo['CAUSA'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>EXHORTO: </strong><?php echo $demandamTwo['EXHORTO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>No. EXHORTO: </strong><?php echo $demandamTwo['EXPEDIENTE_EXHORTO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>LUGAR: </strong><?php echo $demandamTwo['LUGAR'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>JUZGADO: </strong><?php echo $demandamTwo['JUZGADO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FECHA INGRESO EXHORTO: </strong><?php echo $demandamTwo['FECHA_IN_EXHORTO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FECHA FIN EXHORTO: </strong><?php echo $demandamTwo['FIN_EXHORTO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FECHA RESPUESTA CAUSA: </strong><?php echo $demandamTwo['FECHA_RESPUESTA_CAUSA'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>COMENTARIOS: </strong><?php echo $demandamTwo['COMENTARIO_DEM'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FECHA CEDULA: </strong><?php echo $demandamTwo['FECHA_CEDULA'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FECHA CITA FOLIO: </strong><?php echo $demandamTwo['FECHA_CITA_FOLIO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FOLIO CITA: </strong><?php echo $demandamTwo['FOLIO_CITA'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FECHA DE PROXIMA REVISION PROCESO 2: </strong><?php echo $demandamTwo['FECHA_PROX_REVISION_P2'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>COMENTARIOS: </strong><?php echo $demandamTwo['COMENTARIOS_DEM2'] ?? ''; ?></p><br>
                                     </div>
 
@@ -1482,7 +1496,7 @@ include("../inc/navbar.php");
 
                                     <div class="col-auto">
                                         <?php if ($_SESSION['usuario'] == "HEMJ870304") { ?>
-                                            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoTres<?php echo $demandamACT['ID_DEMANDA']; ?>">
+                                            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoTres<?php echo $demandamACT['ID_DEMANDA'] ?? ''; ?>">
                                                 Actualizar Proceso 3
                                             </button>
                                         <?php } ?>
@@ -1491,27 +1505,27 @@ include("../inc/navbar.php");
 
                                     <div class="row mt-3">
 
-                                        <div class="col-sm-4">
+                                        <div class="col-12 col-md-4">
                                             <p><strong>NOMBRE ACTUARIO: </strong><?php echo $demandamACT['NOMBRE_ACTUARIO'] ?? ''; ?></p><br>
                                         </div>
 
-                                        <div class="col-sm-4">
+                                        <div class="col-12 col-md-4">
                                             <p><strong>TELEFONO ACTUARIO: </strong><?php echo $demandamACT['TELEFONO_ACTUARIO'] ?? ''; ?></p><br>
                                         </div>
 
-                                        <div class="col-sm-4">
+                                        <div class="col-12 col-md-4">
                                             <p><strong>FECHA CITA: </strong><?php echo $demandamACT['FECHA_CITA'] ?? ''; ?></p><br>
                                         </div>
 
-                                        <div class="col-sm-4">
+                                        <div class="col-12 col-md-4">
                                             <p><strong>HORA: </strong><?php echo $demandamACT['HORA'] ?? ''; ?></p><br>
                                         </div>
 
-                                        <div class="col-sm-4">
+                                        <div class="col-12 col-md-4">
                                             <p><strong>FECHA RESPUESTA CITA: </strong><?php echo $demandamACT['FECHA_RESPUESTA_CITA'] ?? ''; ?></p><br>
                                         </div>
 
-                                        <div class="col-sm-4">
+                                        <div class="col-12 col-md-4">
                                             <p><strong>FECHA DE PROXIMA REVISION PROCESO 3: </strong><?php echo $demandamACT['FECHA_PROX_REVISION_PACT'] ?? ''; ?></p><br>
                                         </div>
                                     </div>
@@ -1522,7 +1536,7 @@ include("../inc/navbar.php");
 
                                 <div class="col-auto">
                                     <?php if ($_SESSION['usuario'] == "HEMJ870304") { ?>
-                                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoCuatro<?php echo $demandamThree['ID_DEMANDA']; ?>">
+                                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoCuatro<?php echo $demandamThree['ID_DEMANDA'] ?? ''; ?>">
                                             Actualizar Proceso 4
                                         </button>
                                     <?php } ?>
@@ -1534,23 +1548,23 @@ include("../inc/navbar.php");
                                 <!-- Datos de demandamThree -->
                                 <div class="row mt-3">
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>NOTIFICADO: </strong><?php echo $demandamThree['NOTIFICADO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>CAUSA: </strong><?php echo $demandamThree['CAUSA'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>CARTA CONTACTO: </strong><?php echo $demandamThree['CARTA_CONTACTO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>ACUERDO CON EL ACTUARIO: </strong><?php echo $demandamThree['ACUERDO_ACTUARIO'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FECHA DE PROXIMA REVISION PROCESO 4: </strong><?php echo $demandamThree['FECHA_PROX_REVISION_P3'] ?? ''; ?></p><br>
                                     </div>
 
@@ -1561,7 +1575,7 @@ include("../inc/navbar.php");
 
                                 <div class="col-auto">
                                     <?php if ($_SESSION['usuario'] == "HEMJ870304") { ?>
-                                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoCinco<?php echo $demandamFour['ID_DEMANDA']; ?>">
+                                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoCinco<?php echo $demandamFour['ID_DEMANDA'] ?? ''; ?>">
                                             Actualizar Proceso 5
                                         </button>
                                     <?php } ?>
@@ -1573,23 +1587,23 @@ include("../inc/navbar.php");
                                 <!-- Datos de demandamFour -->
                                 <div class="row mt-3">
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>CONTESTA EN 8 DIAS: </strong><?php echo $demandamFour['CONTESTA_EN_8_DIAS'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>ACCION: </strong><?php echo $demandamFour['ACCION'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FECHA DE PUBLICACION: </strong><?php echo $demandamFour['FECHA_PUBLICACION'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FECHA PROMOCION POR REBELDIA: </strong><?php echo $demandamFour['FECHA_PROM_REB'] ?? ''; ?></p><br>
                                     </div>
 
-                                    <div class="col-sm-4">
+                                    <div class="col-12 col-md-4">
                                         <p><strong>FECHA DE PROXIMA REVISION PROCESO 5: </strong><?php echo $demandamFour['FECHA_PROX_REVISION_P4'] ?? ''; ?></p><br>
                                     </div>
 
@@ -1597,6 +1611,7 @@ include("../inc/navbar.php");
 
                             </tbody>
                         </table>
+</div>
                     </div>
                 </div>
 
@@ -1610,7 +1625,8 @@ include("../inc/navbar.php");
 
 
                     <div class="">
-                        <table class="table  table-bordered" id="bsq-tab">
+                        <div class="table-responsive">
+<table class="table  table-bordered" id="bsq-tab">
                             <thead>
                                 <tr>
                                     <th>Acciones</th>
@@ -1705,6 +1721,7 @@ include("../inc/navbar.php");
                     </div>
 
                     </table>
+</div>
                     <script>
                         var myTable = document.querySelector("#bsq-tab");
                         var dataTable = new DataTable(myTable, {

@@ -45,6 +45,7 @@ include ("../inc/navbar.php");
 
 
 
+    <div class="table-responsive">
     <table class="ml-10" id="retable">
     <thead>
         <tr>
@@ -87,6 +88,7 @@ include ("../inc/navbar.php");
         <?php } ?>
     </tbody>
 </table>
+</div>
 
 <script>
   var myTable = document.querySelector("#retable");

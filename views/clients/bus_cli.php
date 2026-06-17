@@ -100,6 +100,7 @@ include("../inc/navbar.php");
   <!-- fin nuevo filtro de búsqueda -->
 
   <?php if (isset($_POST['busnom'])) { ?>
+    <div class="table-responsive">
     <table class="table" id="table">
       <thead class="table-light">
         <tr>
@@ -132,6 +133,7 @@ include("../inc/navbar.php");
           <?php } ?>
       </tbody>
     </table>
+    </div>
 
     <script>
       var myTable = document.querySelector("#table");
@@ -143,6 +145,7 @@ include("../inc/navbar.php");
 
 
 <?php if (isset($_POST['opbus'])) { ?>
+  <div class="table-responsive">
   <table class="table">
     <thead class="table-light">
       <tr>
@@ -175,6 +178,7 @@ include("../inc/navbar.php");
         <?php } ?>
     </tbody>
   </table>
+  </div>
 
 <?php }
     } ?>
@@ -182,6 +186,7 @@ include("../inc/navbar.php");
 
 <!-- Nuevos Resultados de Búsqueda por Juzgado y Expediente -->
 <?php if (isset($_POST['busdemanda'])) { ?>
+  <div class="table-responsive">
   <table class="table">
     <thead class="table-light">
       <tr>
@@ -268,11 +273,13 @@ include("../inc/navbar.php");
         <?php } ?>
     </tbody>
   </table>
+  </div>
 <?php }
     } ?>
 
 <!-- Nuevos Resultados de Búsqueda por Juzgado (EXHORTO) y Expediente EXHORTO -->
 <?php if (isset($_POST['busdemanda_exhorto'])) { ?>
+  <div class="table-responsive">
   <table class="table">
     <thead class="table-light">
       <tr>
@@ -333,6 +340,7 @@ include("../inc/navbar.php");
         <?php } ?>
     </tbody>
   </table>
+  </div>
 <?php }
     } ?>
 
