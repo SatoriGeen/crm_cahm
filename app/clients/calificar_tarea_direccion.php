@@ -46,9 +46,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["id_tarea"]) && $_POST
     $tipo_dir = mysqli_real_escape_string($conexion, $_POST['tipo_dir'] ?? '');
     $ref = mysqli_real_escape_string($conexion, $_POST['referencias'] ?? '');
 
-    // 3. ACTUALIZAR O INSERTAR EN LA TABLA DE DIRECCIONES
-    $check_dir = mysqli_query($conexion, "SELECT id_tarea_fk FROM TAREAS_DIRECCIONES WHERE id_tarea_fk = $id_tarea");
+    // 3. OBTENER DIRECCIÓN ANTERIOR
+    $check_dir = mysqli_query($conexion, "SELECT * FROM TAREAS_DIRECCIONES WHERE id_tarea_fk = $id_tarea");
+    $dir_old = mysqli_fetch_assoc($check_dir);
 
+    // 4. ACTUALIZAR O INSERTAR EN LA TABLA DE DIRECCIONES
     if ($check_dir && mysqli_num_rows($check_dir) > 0) {
         // Ya existía, actualizamos
         mysqli_query($conexion, "UPDATE TAREAS_DIRECCIONES SET 
@@ -64,9 +66,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["id_tarea"]) && $_POST
             ($id_tarea, '$calle', '$no_ext', '$no_int', '$colonia', '$cp', '$mun_dir', '$est_dir', '$entre', '$coord', '$tipo_dir', '$ref')");
     }
 
-    // 4. GUARDAR EN EL HISTORIAL (LOG)
-    $comentario = "Se marca tarea de Confirmación de Dirección como HECHA.\n\n"
-        . "**Comentarios:**\n$comentarios\n\n";
+    // 5. GUARDAR EN EL HISTORIAL (LOG)
+    $cambios = [];
+    if ($tarea['estatus_tarea'] != 'HECHA') $cambios[] = "Estatus: '{$tarea['estatus_tarea']}' -> 'HECHA'";
+    if ($tarea['comentarios_tarea'] != $comentarios) $cambios[] = "Comentarios: '{$tarea['comentarios_tarea']}' -> '$comentarios'";
+    
+    if (!$dir_old) {
+        $cambios[] = "Dirección: [No existía] -> Guardada";
+    } else {
+        if (($dir_old['calle'] ?? '') != $calle) $cambios[] = "Calle: '{$dir_old['calle']}' -> '$calle'";
+        if (($dir_old['no_exterior'] ?? '') != $no_ext) $cambios[] = "No Ext: '{$dir_old['no_exterior']}' -> '$no_ext'";
+        if (($dir_old['colonia'] ?? '') != $colonia) $cambios[] = "Colonia: '{$dir_old['colonia']}' -> '$colonia'";
+        if (($dir_old['municipio_alcaldia'] ?? '') != $mun_dir) $cambios[] = "Municipio: '{$dir_old['municipio_alcaldia']}' -> '$mun_dir'";
+        if (($dir_old['estado'] ?? '') != $est_dir) $cambios[] = "Estado: '{$dir_old['estado']}' -> '$est_dir'";
+        if (($dir_old['tipo_dir'] ?? '') != $tipo_dir) $cambios[] = "Tipo: '{$dir_old['tipo_dir']}' -> '$tipo_dir'";
+    }
+
+    $comentario = "Actualización Tarea Dir ID $id_tarea | " . implode(" | ", $cambios);
 
     $accion_gestion = 12;
     $resultado_gestion = 53;

@@ -110,6 +110,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // --- NUEVO CAMPO CAPTURADO ---
     $numero_exhorto = mysqli_real_escape_string($conexion, $_POST['numero_exhorto'] ?? '');
+    $secretaria = mysqli_real_escape_string($conexion, $_POST['secretaria'] ?? '');
+    $fecha_ultima_publicacion = mysqli_real_escape_string($conexion, $_POST['fecha_ultima_publicacion'] ?? '');
 
     $fecha = $_POST['fecha_tarea'];
     $usuario_asig = mysqli_real_escape_string($conexion, $_POST['usuario_asignado_a_tarea']);
@@ -141,6 +143,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // --- LÓGICA DE CAMBIO PARA EL NUEVO CAMPO ---
     if (($tarea['numero_exhorto'] ?? '') != ($_POST['numero_exhorto'] ?? '')) $cambios[] = "Exhorto: '" . ($tarea['numero_exhorto'] ?? '') . "' -> '{$_POST['numero_exhorto']}'";
+    if (($tarea['secretaria'] ?? '') != ($_POST['secretaria'] ?? '')) $cambios[] = "Secretaría: '" . ($tarea['secretaria'] ?? '') . "' -> '{$_POST['secretaria']}'";
+    if (($tarea['fecha_ultima_publicacion'] ?? '') != ($_POST['fecha_ultima_publicacion'] ?? '')) $cambios[] = "Últ. Pub: '" . ($tarea['fecha_ultima_publicacion'] ?? '') . "' -> '{$_POST['fecha_ultima_publicacion']}'";
 
     if ($tarea['fecha_tarea'] != $_POST['fecha_tarea']) $cambios[] = "Fecha: '{$tarea['fecha_tarea']}' -> '{$_POST['fecha_tarea']}'";
     if ($tarea['usuario_asignado_a_tarea'] != $_POST['usuario_asignado_a_tarea']) $cambios[] = "Asignado a: '{$tarea['usuario_asignado_a_tarea']}' -> '{$_POST['usuario_asignado_a_tarea']}'";
@@ -168,11 +172,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // --------------------------------------------------------
 
     // 4. ACTUALIZAR TAREA PRINCIPAL (NUEVO CAMPO AGREGADO A LA CONSULTA)
+    $fecha_pub_val = !empty($fecha_ultima_publicacion) ? "'$fecha_ultima_publicacion'" : "NULL";
     $sql_update = "UPDATE TAREAS SET 
         descripcion_tarea = '$descripcion', tipo_tarea = '$tipo',
         juzgado_tarea = '$nombre_juzgado_nuevo', id_juzgado_fk = $id_juzgado_nuevo, 
         expediente_juzgado = '$exp_juzgado', 
         numero_exhorto = '$numero_exhorto', 
+        secretaria = '$secretaria',
+        fecha_ultima_publicacion = $fecha_pub_val,
         fecha_tarea = '$fecha',
         usuario_asignado_a_tarea = '$usuario_asig', comentarios_tarea = '$comentarios',
         estatus_tarea = '$estatus' WHERE id_tarea = $id_tarea";
@@ -333,6 +340,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             <label class="form-label small">Referencias Extras</label>
                             <input type="text" class="form-control form-control-sm" name="referencias_dir" value="<?= htmlspecialchars($pre_ref) ?>">
                         </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <label class="form-label">Secretaría</label>
+                        <input type="text" name="secretaria" class="form-control" value="<?php echo htmlspecialchars($tarea['secretaria'] ?? ''); ?>" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Fecha Última Publicación</label>
+                        <input type="date" name="fecha_ultima_publicacion" class="form-control" value="<?php echo htmlspecialchars($tarea['fecha_ultima_publicacion'] ?? ''); ?>" />
                     </div>
                 </div>
 

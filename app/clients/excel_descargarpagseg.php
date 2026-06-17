@@ -12,11 +12,11 @@ $archivo = fopen("php://output", "w,ccs=UTF-8");
 
 // Escribe los encabezados de la tabla en el archivo CSV
 fputcsv($archivo, array(
-    'ID_PAGO', 'ID_CAHM', 'CONTRATO', 'MONTO', 'FECHA DE PAGO', 'FOLIO', 'CUENTA_PAGO', 'TIPO_PAGO', 'ESTATUS',  'FECHA DE VALIDACION', 'EXPEDIENTE'
+    'ID_PAGO', 'ID_CAHM', 'CONTRATO', 'MONTO', 'FECHA DE PAGO', 'FOLIO', 'CUENTA_PAGO', 'TIPO_PAGO', 'ESTATUS',  'FECHA DE VALIDACION', 'EXPEDIENTE', 'NOMBRE CLIENTE'
 ));
 
 // Consulta la base de datos y escribe los datos en el archivo CSV
-$consulta = "SELECT HPS.id_pago, HPS.id_cuenta, C.id_operacion, HPS.monto_ps, HPS.fecha_ps, HPS.folio_ps, HPS.cuenta_pago_ps, HPS.tipo_pago, HPS.estatus_ps, HPS.fecha_validacion_ps, C.expediente_cu
+$consulta = "SELECT HPS.id_pago, HPS.id_cuenta, C.id_operacion, HPS.monto_ps, HPS.fecha_ps, HPS.folio_ps, HPS.cuenta_pago_ps, HPS.tipo_pago, HPS.estatus_ps, HPS.fecha_validacion_ps, C.expediente_cu, C.nombre_cu
             FROM HISTORICO_PAGOS_SEGAC HPS
             JOIN CUENTAS C ON HPS.id_cuenta = C.id_cuenta";
 $historicosPagos = mysqli_query($conexion, $consulta);
@@ -38,7 +38,8 @@ while ($pago = mysqli_fetch_assoc($historicosPagos)) {
         $pago['tipo_pago'],
         $pago['estatus_ps'],
         $pago['fecha_validacion_ps'],
-        $pago['expediente_cu']
+        $pago['expediente_cu'],
+        $pago['nombre_cu']
     )));
 }
 

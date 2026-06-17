@@ -116,26 +116,38 @@ $stmtTarea->close();
 
 // --- 4. COMENTARIO PARA GESTIÓN ---
 $campos = [
-    "Tipo procedimiento"      => $tipo_procedimiento,
+    "Tipo proc."              => $tipo_procedimiento,
     "Proceso"                 => $proceso,
-    "Fecha de ingreso"        => $fecha_de_ingreso,
+    "Fecha ingreso"           => $fecha_de_ingreso,
     "Juzgado"                 => $nombre_juzgado,
     "Expediente"              => $expediente,
-    "Lugar ingreso"           => $lugar_in,
+    "Lugar"                   => $lugar_in,
     "Actor"                   => $actor,
-    "Fecha audiencia"         => $fecha_audiencia,
-    "Hora de audiencia"       => $hora_ja,
-    "Lic a cargo"             => $lic_cargo,
-    "Abogado encargado"       => $abogado_encargado,
-    "Fecha vencimiento pagare"=> $fecha_venc_pag,
+    "Fecha aud."              => $fecha_audiencia,
+    "Hora"                    => $hora_ja,
+    "Lic cargo"               => $lic_cargo,
+    "Abogado"                 => $abogado_encargado,
+    "Dirección"               => $direccion_esc,
+    "Valor pagaré"            => $val_pag,
+    "Venc. pagaré"            => $fecha_venc_pag,
+    "P. aut."                 => $p_aut,
+    "Prox. revisión"          => $fecha_rev_p1,
+    "Firma pagaré"            => $fecha_firma_pagare,
+    "Int. morat."             => $interes_moratorio,
+    "Int. ordin."             => $interes_ordinario,
+    "F. endoso pag."          => $fecha_endoso_pag,
+    "F. endoso prop."         => $fecha_endoso_prop,
+    "Benef. endoso"           => $beneficiario_endoso,
+    "Tipo endoso"             => $tipo_endoso,
+    "Notas"                   => $comentarios_dem1,
 ];
 $comentario_parts = [];
 foreach ($campos as $etiqueta => $valor) {
     if (!empty($valor)) {
-        $comentario_parts[] = "$etiqueta: $valor";
+        $comentario_parts[] = "$etiqueta: '$valor'";
     }
 }
-$comentario = implode(", ", $comentario_parts);
+$comentario = "Nuevo registro Demanda 1 | " . implode(" | ", $comentario_parts);
 
 // --- 5. STORED PROCEDURE: Insertar Demanda 1 ---
 $stmtDem = $conexion->prepare(

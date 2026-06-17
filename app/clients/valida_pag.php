@@ -55,7 +55,13 @@ $accion    = 11;
 $resultado = 43;
 // ✅ Ahora sí es seguro (float garantizado)
 $monto_ps_formato = '$' . number_format($monto_ps, 2, '.', ',');
-$comentario = "Se valida pago del dia: $fecha_ps, por la cantidad de: $monto_ps_formato, Folio: $folio_ps";
+$comentario_parts = [
+    "Fecha: '$fecha_ps'",
+    "Monto: '$monto_ps_formato'",
+    "Folio: '$folio_ps'",
+    "Estatus: 'Pendiente' -> 'Validado'"
+];
+$comentario = "Validación de Pago | " . implode(" | ", $comentario_parts);
 
 $Object = new DateTime();
 $Object->setTimezone(new DateTimeZone('America/Mexico_City'));

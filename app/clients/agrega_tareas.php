@@ -131,14 +131,14 @@ if ($tipo_tarea === 'Confirmar Dirección') {
     $detalles_adicionales = " | Dirección ($tipo_dir): $calle No. $no_exterior, Col. $colonia, C.P. $cp, $municipio_alcaldia, $estado.";
 }
 
-$comentario_gestion = "Tarea registrada: " .
-    (!empty($descripcion) ? $descripcion : "Sin información") . ", " .
-    "Fecha tarea: " . (!empty($fecha_tarea) ? $fecha_tarea : "Sin información") . ", " .
-    "Tipo tarea: " . (!empty($tipo_tarea) ? $tipo_tarea : "Sin información") . ", " .
-    "Juzgado tarea: " . (!empty($nombre_juzgado) ? $nombre_juzgado : "Sin información") . ", " .
-    "Expediente: " . (!empty($expediente_juzgado) ? $expediente_juzgado : "Sin información") . ", " .
-    "Exhorto: " . (!empty($numero_exhorto) ? $numero_exhorto : "Sin información") . ", " . // <-- SE AGREGÓ ESTO
-    "Asignado a: " . (!empty($usuario_asignado_a_tarea) ? $usuario_asignado_a_tarea : "Sin información") .
+$comentario_gestion = "Nueva Tarea registrada | " .
+    "Desc: " . (!empty($descripcion) ? $descripcion : "N/A") . " | " .
+    "Fecha: " . (!empty($fecha_tarea) ? $fecha_tarea : "N/A") . " | " .
+    "Tipo: " . (!empty($tipo_tarea) ? $tipo_tarea : "N/A") . " | " .
+    "Juzgado: " . (!empty($nombre_juzgado) ? $nombre_juzgado : "N/A") . " | " .
+    "Exp: " . (!empty($expediente_juzgado) ? $expediente_juzgado : "N/A") . " | " .
+    "Exhorto: " . (!empty($numero_exhorto) ? $numero_exhorto : "N/A") . " | " .
+    "Asignado a: " . (!empty($usuario_asignado_a_tarea) ? $usuario_asignado_a_tarea : "N/A") .
     $detalles_adicionales;
 
 $sp_gestion_sql = "CALL SP_GESTION('$id_usuario','$id_cuenta','$accion','$resultado','$DateAndTime','$comentario_gestion')";

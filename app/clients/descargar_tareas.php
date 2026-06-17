@@ -27,20 +27,22 @@ fputs($archivo, chr(0xEF) . chr(0xBB) . chr(0xBF));
 fputcsv($archivo, array(
     'ID Tarea',
     'ID Cuenta',
-    'Nombre Cliente',
     'Expediente CAHM',
+    'Nombre Cliente',
+    'Exp. Juzgado',
+    'No. Exhorto',
     'Descripción',
-    'Estatus',
     'Tipo',
+    'Estatus',
+    'Fecha de la Tarea',
+    'Fecha Última Publicación',
     'Juzgado Tarea',
+    'Secretaría',
     'Juzgado Principal',
     'Municipio del Juzgado',
     'Estado del Juzgado',
     'No. de Juzgado',
     'No. de Piso',
-    'Exp. Juzgado',
-    'No. Exhorto', /* <-- NUEVO ENCABEZADO AGREGADO */
-    'Fecha de la Tarea',
     'Asignado a',
     'Comentarios',
     'Fecha de Ingreso',
@@ -52,32 +54,26 @@ $consulta = "
     SELECT 
         t.id_tarea,
         t.id_cuenta,
-
-        -- Nombre del cliente desde CUENTAS
-        c.nombre_cu,
-
         t.expediente_cu,
-        t.descripcion_tarea,
-        t.estatus_tarea,
-        t.tipo_tarea,
-
-        -- Lógica de reemplazo si existe en el catálogo
-        IFNULL(cj.juzgado_asignado, t.juzgado_tarea) AS nombre_juzgado_final,
-
+        c.nombre_cu,
         t.expediente_juzgado,
-        t.numero_exhorto, /* <-- NUEVO CAMPO SOLICITADO A LA BD */
+        t.numero_exhorto,
+        t.descripcion_tarea,
+        t.tipo_tarea,
+        t.estatus_tarea,
         t.fecha_tarea,
-        t.usuario_asignado_a_tarea,
-        t.comentarios_tarea,
-        t.fecha_inp_usuario,
-        t.usuario_ingreso,
-
-        -- Columnas traídas del catálogo
+        t.fecha_ultima_publicacion,
+        IFNULL(cj.juzgado_asignado, t.juzgado_tarea) AS nombre_juzgado_final,
+        t.secretaria,
         cj.juzgado_principal,
         cj.municipio_juzgado,
         cj.estado_juzgado,
         cj.num_juzgado,
-        cj.num_piso
+        cj.num_piso,
+        t.usuario_asignado_a_tarea,
+        t.comentarios_tarea,
+        t.fecha_inp_usuario,
+        t.usuario_ingreso
 
     FROM TAREAS t
 
@@ -106,20 +102,22 @@ while ($fila = mysqli_fetch_assoc($resultado)) {
     fputcsv($archivo, array(
         $fila['id_tarea'],
         $fila['id_cuenta'],
-        $fila['nombre_cu'],
         $fila['expediente_cu'],
+        $fila['nombre_cu'],
+        $fila['expediente_juzgado'],
+        $fila['numero_exhorto'],
         $fila['descripcion_tarea'],
-        $fila['estatus_tarea'],
         $fila['tipo_tarea'],
+        $fila['estatus_tarea'],
+        $fila['fecha_tarea'],
+        $fila['fecha_ultima_publicacion'],
         $fila['nombre_juzgado_final'],
+        $fila['secretaria'],
         $fila['juzgado_principal'],
         $fila['municipio_juzgado'],
         $fila['estado_juzgado'],
         $fila['num_juzgado'],
         $fila['num_piso'],
-        $fila['expediente_juzgado'],
-        $fila['numero_exhorto'], /* <-- NUEVO DATO ESCRITO EN EL CSV */
-        $fila['fecha_tarea'],
         $fila['usuario_asignado_a_tarea'],
         $fila['comentarios_tarea'],
         $fila['fecha_inp_usuario'],

@@ -33,13 +33,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["id_tarea"])) {
         $stmt->execute();
         $stmt->close();
 
-        $comentario = "Se marca tarea como completada.\n\n"
-            . "**Datos anteriores:**\n"
-            . "- Estatus: " . $tarea['estatus_tarea'] . "\n"
-            . "- Comentarios: " . $tarea['comentarios_tarea'] . "\n\n"
-            . "**Nuevos datos:**\n"
-            . "- Estatus: HECHA\n"
-            . "- Comentarios: $comentarios";
+        $cambios = [];
+        if ($tarea['estatus_tarea'] != 'HECHA') $cambios[] = "Estatus: '{$tarea['estatus_tarea']}' -> 'HECHA'";
+        if ($tarea['comentarios_tarea'] != $comentarios) $cambios[] = "Comentarios: '{$tarea['comentarios_tarea']}' -> '$comentarios'";
+        $comentario = "Actualización en Tarea ID $id_tarea (Completada) | " . implode(" | ", $cambios);
     } elseif ($accion === "posponer") {
         $nueva_fecha = $_POST["nueva_fecha"];
         $motivo = trim($_POST["motivo_aplazo"]);
@@ -49,14 +46,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["id_tarea"])) {
         $stmt->execute();
         $stmt->close();
 
-        $comentario = "Se pospone tarea.\n\n"
-            . "**Datos anteriores:**\n"
-            . "- Fecha: " . $tarea['fecha_tarea'] . "\n"
-            . "- Comentarios: " . $tarea['comentarios_tarea'] . "\n\n"
-            . "**Nuevos datos:**\n"
-            . "- Nueva fecha: $nueva_fecha\n"
-            . "- Motivo del aplazo: $motivo\n"
-            . "- Estatus: Pendiente";
+        $cambios = [];
+        if ($tarea['fecha_tarea'] != $nueva_fecha) $cambios[] = "Fecha: '{$tarea['fecha_tarea']}' -> '$nueva_fecha'";
+        if ($tarea['comentarios_tarea'] != $motivo) $cambios[] = "Comentarios: '{$tarea['comentarios_tarea']}' -> '$motivo'";
+        if ($tarea['estatus_tarea'] != 'Pendiente') $cambios[] = "Estatus: '{$tarea['estatus_tarea']}' -> 'Pendiente'";
+        $comentario = "Actualización en Tarea ID $id_tarea (Posponer) | " . implode(" | ", $cambios);
     }
 
     $accion_gestion = 12;

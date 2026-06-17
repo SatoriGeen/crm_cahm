@@ -55,7 +55,12 @@ $accion   = 11;
 $resultado = 44;
 // ✅ Ahora sí es seguro (float garantizado)
 $monto_ps_formato = '$' . number_format($monto_ps, 2, '.', ',');
-$comentario = "Se elimina pago del dia: $fecha_ps, por la cantidad de: $monto_ps_formato, Folio: $folio_ps";
+$comentario_parts = [
+    "Fecha: '$fecha_ps'",
+    "Monto: '$monto_ps_formato'",
+    "Folio: '$folio_ps'"
+];
+$comentario = "Eliminación de Pago | " . implode(" | ", $comentario_parts);
 
 $Object = new DateTime();
 $Object->setTimezone(new DateTimeZone('America/Mexico_City'));

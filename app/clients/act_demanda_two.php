@@ -67,30 +67,47 @@ if (!$rowCu) {
 }
 $expediente_cu = $rowCu['expediente_cu'];
 
-// --- 3. COMENTARIO PARA GESTIÓN ---
+// --- 3. OBTENER DATOS ANTERIORES PARA COMPARACIÓN ---
+$stmtOld = $conexion->prepare("SELECT * FROM DEMANDAS_P2 WHERE ID_DEMANDA = ? LIMIT 1");
+$stmtOld->bind_param("i", $id_demanda);
+$stmtOld->execute();
+$rowOld = $stmtOld->get_result()->fetch_assoc();
+$stmtOld->close();
+
 $campos = [
-    "Previene" => $previene,
-    "Causa" => $causa,
-    "Fecha respuesta" => $fecha_resp_causa,
-    "Comentario acerca de la demanda" => $comentario_dem,
-    "Exhorto" => $exhorto,
-    "Expediente exhorto" => $exp_exhorto,
-    "Fecha cédula" => $ced,
-    "Fecha cita folio" => $fecha_cita_folio,
-    "Folio cita" => $folio_cita,
-    "Lugar" => $lugar,
-    "Juzgado" => $juzgado,
-    "Fecha de próxima revisión" => $fecha_rev_p2,
-    "Comentarios" => $comentarios_dem2
+    "Previene" => ['old' => $rowOld['PREVIENE'], 'new' => $previene],
+    "Causa" => ['old' => $rowOld['CAUSA'], 'new' => $causa],
+    "Fecha respuesta" => ['old' => $rowOld['FECHA_RESPUESTA_CAUSA'], 'new' => $fecha_resp_causa],
+    "Comentario demanda" => ['old' => $rowOld['COMENTARIO_DEM'], 'new' => $comentario_dem],
+    "Exhorto" => ['old' => $rowOld['EXHORTO'], 'new' => $exhorto],
+    "Expediente exhorto" => ['old' => $rowOld['EXPEDIENTE_EXHORTO'], 'new' => $exp_exhorto],
+    "Fecha in exhorto" => ['old' => $rowOld['FECHA_IN_EXHORTO'], 'new' => $fecha_in_exhorto],
+    "Fin exhorto" => ['old' => $rowOld['FIN_EXHORTO'], 'new' => $fin_exhorto],
+    "Fecha cédula" => ['old' => $rowOld['FECHA_CEDULA'], 'new' => $ced],
+    "Fecha cita folio" => ['old' => $rowOld['FECHA_CITA_FOLIO'], 'new' => $fecha_cita_folio],
+    "Folio cita" => ['old' => $rowOld['FOLIO_CITA'], 'new' => $folio_cita],
+    "Lugar exhorto" => ['old' => $rowOld['LUGAR'], 'new' => $lugar],
+    "Juzgado exhorto" => ['old' => $rowOld['JUZGADO'], 'new' => $juzgado],
+    "Prox. revisión" => ['old' => $rowOld['FECHA_PROX_REVISION_P2'], 'new' => $fecha_rev_p2],
+    "Notas" => ['old' => $rowOld['COMENTARIOS_DEM2'], 'new' => $comentarios_dem2]
 ];
 
 $comentario_parts = [];
-foreach ($campos as $etiqueta => $valor) {
-    if (!empty($valor)) {
-        $comentario_parts[] = "$etiqueta: $valor";
+foreach ($campos as $etiqueta => $valores) {
+    $old_val = trim((string)($valores['old'] ?? ''));
+    $new_val = trim((string)$valores['new']);
+    if ($old_val !== $new_val) {
+        $old_val_str = $old_val === '' ? 'N/A' : $old_val;
+        $new_val_str = $new_val === '' ? 'N/A' : $new_val;
+        $comentario_parts[] = "$etiqueta: '$old_val_str' -> '$new_val_str'";
     }
 }
-$comentario = implode(", ", $comentario_parts);
+
+if (empty($comentario_parts)) {
+    $comentario = "Actualización Demanda 2 | Sin cambios detectados";
+} else {
+    $comentario = "Actualización Demanda 2 | " . implode(" | ", $comentario_parts);
+}
 
 $accion = 9;
 $resultado = 47;

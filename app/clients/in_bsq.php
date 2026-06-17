@@ -83,7 +83,30 @@ $comentario = isset($_POST['comentario']) ? trim($_POST['comentario']) : '';
 $entidad = isset($_POST['entidad']) ? trim($_POST['entidad']) : '';
 $link = isset($_POST['link']) ? trim($_POST['link']) : '';
 
-$comentario_compuesto = "Compañia: $compania, Institución: $institucion, CURP: $curp, NSS: $nss, Fecha de alta: $fecha_alta, Salario diario: $salario_diario, Salario mensual: $salario_mensual, Comentarios: $comentario";
+function addFieldIfNotEmpty_bsq(string $label, string $value): string {
+    return !empty(trim($value)) ? "$label: '$value'" : "";
+}
+
+$comentario_parts = array_filter([
+    addFieldIfNotEmpty_bsq("Institución", $institucion),
+    addFieldIfNotEmpty_bsq("CURP", $curp),
+    addFieldIfNotEmpty_bsq("NSS", $nss),
+    addFieldIfNotEmpty_bsq("Fecha alta", $fecha_alta),
+    addFieldIfNotEmpty_bsq("Fecha baja", $fecha_baja),
+    addFieldIfNotEmpty_bsq("Salario diario", $salario_diario),
+    addFieldIfNotEmpty_bsq("Salario mensual", $salario_mensual),
+    addFieldIfNotEmpty_bsq("Compañia", $compania),
+    addFieldIfNotEmpty_bsq("Calle", $calle),
+    addFieldIfNotEmpty_bsq("Colonia", $colonia),
+    addFieldIfNotEmpty_bsq("Municipio", $municipio),
+    addFieldIfNotEmpty_bsq("Estado", $estado),
+    addFieldIfNotEmpty_bsq("Teléfono 1", $telefono1),
+    addFieldIfNotEmpty_bsq("Correo", $correo),
+    addFieldIfNotEmpty_bsq("Entidad", $entidad),
+    addFieldIfNotEmpty_bsq("Notas", $comentario),
+]);
+
+$comentario_compuesto = "Nueva Búsqueda | " . implode(" | ", $comentario_parts);
 
 $Object = new DateTime();
 $Object->setTimezone(new DateTimeZone('America/Mexico_City'));

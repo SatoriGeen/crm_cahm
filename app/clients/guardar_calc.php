@@ -32,7 +32,16 @@ $u = $us['id_usuario'];
 // Definir la acción y el comentario
 $accion = 11; // Número de acción (puede ser un valor fijo o depender de algún criterio)
 $resultado = 8; // Resultado (puede depender de la lógica que quieras)
-$comentario = "Calculo intereses: Fecha inicial: $fecha_inicial, Fecha final: $fecha_final, Meses considerados: $consi, Suerte principal: $monto_b, Porcentaje moratorio: $monto_a%, Porcentaje ordinario: $monto_o%, Total: $total";
+$comentario_parts = [
+    "Fecha inicial: '$fecha_inicial'",
+    "Fecha final: '$fecha_final'",
+    "Meses: '$consi'",
+    "Suerte principal: '$monto_b'",
+    "Porcentaje moratorio: '$monto_a%'",
+    "Porcentaje ordinario: '$monto_o%'",
+    "Total: '$total'"
+];
+$comentario = "Calculo intereses | " . implode(" | ", $comentario_parts);
 
 // Verificar si la acción existe en la base de datos
 $check_action_query = mysqli_query($conexion, "SELECT id_accion FROM ACCIONES WHERE id_accion = '$accion'");

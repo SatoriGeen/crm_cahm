@@ -130,7 +130,53 @@ try{
     
     }
  
-    $actComent = "SE ACTUALIZA BUSQUEDA: " . $comentario;
+    $oldQuery = mysqli_query($conexion, "SELECT * FROM BUSQUEDAS WHERE id_busqueda='$id'");
+    $oldRow = mysqli_fetch_assoc($oldQuery);
+
+    $campos = [
+        "Resultado" => ['old' => $oldRow['id_resultado'], 'new' => $resultado],
+        "Institución" => ['old' => $oldRow['institucion_bsq'], 'new' => $institucion],
+        "CURP" => ['old' => $oldRow['curp_bsq'], 'new' => $curp],
+        "NSS" => ['old' => $oldRow['nss_bsq'], 'new' => $nss],
+        "Fecha alta" => ['old' => $oldRow['fecha_alta_bsq'], 'new' => $fecha_alta],
+        "Fecha baja" => ['old' => $oldRow['fecha_baja_bsq'], 'new' => $fecha_baja],
+        "Salario diario" => ['old' => $oldRow['salario_diario_bsq'], 'new' => $salario_diario],
+        "Salario mensual" => ['old' => $oldRow['salario_mensual_bsq'], 'new' => $salario_mensual],
+        "Compañia" => ['old' => $oldRow['compania_bsq'], 'new' => $compania],
+        "Calle" => ['old' => $oldRow['calle_bsq'], 'new' => $calle],
+        "Núm. Ext." => ['old' => $oldRow['num_ext_bsq'], 'new' => $num_ext],
+        "Núm. Int." => ['old' => $oldRow['num_int_bsq'], 'new' => $num_int],
+        "Colonia" => ['old' => $oldRow['colonia_bsq'], 'new' => $colonia],
+        "C.P." => ['old' => $oldRow['cp_bsq'], 'new' => $cp],
+        "Municipio" => ['old' => $oldRow['municipio_bsq'], 'new' => $municipio],
+        "Estado" => ['old' => $oldRow['estado_bsq'], 'new' => $estado],
+        "Teléfono 1" => ['old' => $oldRow['telefono1_bsq'], 'new' => $telefono1],
+        "Correo" => ['old' => $oldRow['correo_bsq'], 'new' => $correo],
+        "Notas" => ['old' => $oldRow['comentario_bsq'], 'new' => $comentario],
+        "Entidad" => ['old' => $oldRow['entidad'], 'new' => $entidad],
+        "Link" => ['old' => $oldRow['link'], 'new' => $link],
+    ];
+
+    if (!empty($horario)) {
+        $campos["Horario"] = ['old' => $oldRow['horario_bsq'], 'new' => $horario];
+    }
+
+    $comentario_parts = [];
+    foreach ($campos as $etiqueta => $valores) {
+        $old_val = trim((string)($valores['old'] ?? ''));
+        $new_val = trim((string)$valores['new']);
+        if ($old_val !== $new_val) {
+            $old_val_str = $old_val === '' ? 'N/A' : $old_val;
+            $new_val_str = $new_val === '' ? 'N/A' : $new_val;
+            $comentario_parts[] = "$etiqueta: '$old_val_str' -> '$new_val_str'";
+        }
+    }
+
+    if (empty($comentario_parts)) {
+        $actComent = "Actualización Búsqueda | Sin cambios detectados";
+    } else {
+        $actComent = "Actualización Búsqueda | " . implode(" | ", $comentario_parts);
+    }
 
 
     $prueba = mysqli_query($conexion, "SELECT id_cuenta FROM BUSQUEDAS WHERE id_busqueda='$id'");

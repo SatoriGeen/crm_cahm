@@ -58,6 +58,19 @@ mysqli_stmt_bind_param($stmt, "isss", $id_tarea, $usuario, $nueva_fecha, $motivo
 mysqli_stmt_execute($stmt);
 
 if (mysqli_stmt_affected_rows($stmt) > 0) {
+    // Log
+    $res_u = mysqli_query($conexion, "SELECT id_usuario FROM USUARIOS WHERE usuario='$usuario'");
+    $id_usuario = ($res_u && $ru = mysqli_fetch_assoc($res_u)) ? $ru['id_usuario'] : '0';
+    $res_c = mysqli_query($conexion, "SELECT id_cuenta FROM TAREAS WHERE id_tarea=$id_tarea");
+    $id_cuenta = ($res_c && $rc = mysqli_fetch_assoc($res_c)) ? $rc['id_cuenta'] : '0';
+    
+    $Object = new DateTime();
+    $Object->setTimezone(new DateTimeZone('America/Mexico_City'));
+    $DateAndTime = $Object->format("Y-m-d H:i:s a");
+
+    $coment = mysqli_real_escape_string($conexion, "Nueva solicitud para posponer Tarea ID $id_tarea | Fecha solicitada: $nueva_fecha | Motivo: $motivo");
+    mysqli_query($conexion, "CALL SP_GESTION('$id_usuario', '$id_cuenta', '12', '52', '$DateAndTime', '$coment')");
+
     // Redirección si se guardó con éxito
     header("Location: " . $url_base . $caracter_union . "mensaje=solicitud_enviada");
     exit();

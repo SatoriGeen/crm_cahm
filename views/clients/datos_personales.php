@@ -874,31 +874,45 @@ include("../inc/navbar.php");
                             <h6 class="card-title text-primary">
                                 <span class="material-symbols-outlined align-middle" style="font-size: 18px;">filter_alt</span> Filtros de Búsqueda
                             </h6>
-                            <div class="row g-2">
-                                <div class="col-md-3">
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-2">
+                                    <label class="form-label small text-muted mb-0">Tipo:</label>
+                                    <select id="filtroTipo" class="form-select form-select-sm">
+                                        <option value="">Todos</option>
+                                        <option value="manual">Manuales</option>
+                                        <option value="automatico">Sistema</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
                                     <label class="form-label small text-muted mb-0">Usuario:</label>
                                     <select id="filtroUsuario" class="form-select form-select-sm">
                                         <option value="">Todos</option>
                                     </select>
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-md-2">
                                     <label class="form-label small text-muted mb-0">Acción:</label>
                                     <select id="filtroAccion" class="form-select form-select-sm">
                                         <option value="">Todas</option>
                                     </select>
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-md-2">
                                     <label class="form-label small text-muted mb-0">Resultado:</label>
                                     <select id="filtroResultado" class="form-select form-select-sm">
                                         <option value="">Todos</option>
                                     </select>
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-md-4">
                                     <label class="form-label small text-muted mb-0">Rango de Fechas:</label>
                                     <div class="input-group input-group-sm">
                                         <input type="date" id="fechaInicio" class="form-control" placeholder="Desde">
                                         <input type="date" id="fechaFin" class="form-control" placeholder="Hasta">
                                     </div>
+                                </div>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-md-12">
+                                    <label class="form-label small text-muted mb-0">Buscar en comentario:</label>
+                                    <input type="text" id="filtroTexto" class="form-control form-control-sm" placeholder="Escribe para buscar por palabras clave, folios o detalles...">
                                 </div>
                             </div>
                             <div class="mt-2 text-end">
@@ -924,8 +938,12 @@ include("../inc/navbar.php");
                             // Tu consulta original
                             $ges = mysqli_query($conexion, "SELECT * FROM vistagestiones WHERE expediente_cu='$expediente' ORDER BY fecha_ges DESC");
                             while ($gestiones = mysqli_fetch_assoc($ges)) {
+                                $comentario_texto = $gestiones['comentario_ges'];
+                                $is_automatic = strpos($comentario_texto, ' | ') !== false;
+                                $data_tipo = $is_automatic ? 'automatico' : 'manual';
+                                $badge_html = $is_automatic ? '<span class="badge bg-secondary mb-1">Sistema</span><br>' : '<span class="badge bg-success mb-1">Gestor</span><br>';
                             ?>
-                                <tr>
+                                <tr data-tipo="<?php echo $data_tipo; ?>">
                                     <td>
                                         <?php if ($_SESSION['rol'] == 1) { ?>
                                             <button class="btn btn-danger" data-bs-toggle="modal"
@@ -938,7 +956,10 @@ include("../inc/navbar.php");
                                     <td><?php echo $gestiones['clave_ac']; ?></td>
                                     <td><?php echo $gestiones['clave_re']; ?></td>
                                     <td><?php echo $gestiones['fecha_ges']; ?></td>
-                                    <td><?php echo $gestiones['comentario_ges']; ?></td>
+                                    <td>
+                                        <?php echo $badge_html; ?>
+                                        <?php echo $comentario_texto; ?>
+                                    </td>
                                 </tr>
 
                                 <div class="modal fade" tabindex="-1" id="eliminar<?php echo $gestiones['id_gestion']; ?>">
@@ -1013,30 +1034,36 @@ include("../inc/navbar.php");
 
                             // 4. FUNCIÓN MAESTRA DE FILTRADO
                             function filterData() {
+                                const fTipo = document.getElementById('filtroTipo').value;
                                 const fUser = document.getElementById('filtroUsuario').value.toLowerCase();
                                 const fAcc = document.getElementById('filtroAccion').value.toLowerCase();
                                 const fRes = document.getElementById('filtroResultado').value.toLowerCase();
                                 const fStart = document.getElementById('fechaInicio').value;
                                 const fEnd = document.getElementById('fechaFin').value;
+                                const fText = document.getElementById('filtroTexto').value.toLowerCase();
 
                                 // Filtrar el array original
                                 const filtered = originalRows.filter(row => {
                                     const cells = row.cells;
+                                    const rTipo = row.getAttribute('data-tipo');
                                     const tUser = cells[1].innerText.toLowerCase();
                                     const tAcc = cells[2].innerText.toLowerCase();
                                     const tRes = cells[3].innerText.toLowerCase();
                                     const tDate = cells[4].innerText.split(' ')[0]; // Solo fecha, ignorar hora si existe
+                                    const tComentario = cells[5].innerText.toLowerCase();
 
                                     // Lógica de validación
+                                    const matchTipo = !fTipo || rTipo === fTipo;
                                     const matchUser = !fUser || tUser === fUser;
                                     const matchAcc = !fAcc || tAcc === fAcc;
                                     const matchRes = !fRes || tRes === fRes;
+                                    const matchText = !fText || tComentario.includes(fText);
 
                                     let matchDate = true;
                                     if (fStart && tDate < fStart) matchDate = false;
                                     if (fEnd && tDate > fEnd) matchDate = false;
 
-                                    return matchUser && matchAcc && matchRes && matchDate;
+                                    return matchTipo && matchUser && matchAcc && matchRes && matchDate && matchText;
                                 });
 
                                 // RE-RENDERIZADO
@@ -1058,14 +1085,16 @@ include("../inc/navbar.php");
                             }
 
                             // 5. ESCUCHADORES DE EVENTOS
-                            const inputs = ['filtroUsuario', 'filtroAccion', 'filtroResultado', 'fechaInicio', 'fechaFin'];
+                            const inputs = ['filtroTipo', 'filtroUsuario', 'filtroAccion', 'filtroResultado', 'fechaInicio', 'fechaFin'];
                             inputs.forEach(id => {
                                 document.getElementById(id).addEventListener('change', filterData);
                             });
+                            document.getElementById('filtroTexto').addEventListener('input', filterData);
 
                             // Botón Limpiar
                             document.getElementById('btnLimpiarFiltros').addEventListener('click', function() {
                                 inputs.forEach(id => document.getElementById(id).value = "");
+                                document.getElementById('filtroTexto').value = "";
 
                                 dataTable.destroy();
                                 const tbody = myTable.querySelector("tbody");

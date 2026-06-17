@@ -88,7 +88,7 @@ $stmtTarea->close();
 
 // --- 3. COMENTARIO PARA GESTIÓN ---
 function addFieldIfNotEmpty_da(string $label, string $value): string {
-    return !empty($value) ? "$label $value" : "";
+    return !empty($value) ? "$label '$value'" : "";
 }
 $comentario_parts = array_filter([
     addFieldIfNotEmpty_da("Actuario:",              $nombre_actu),
@@ -103,7 +103,7 @@ $comentario_parts = array_filter([
     addFieldIfNotEmpty_da("Tipo Tarea:",            $tipo_tarea),
     addFieldIfNotEmpty_da("Usuario Asignado:",      $usuario_asignado_a_tarea),
 ]);
-$comentario = implode(", ", $comentario_parts);
+$comentario = "Nuevo registro Demanda Actuario | " . implode(" | ", $comentario_parts);
 
 // --- 4. STORED PROCEDURE: Insertar Demanda Pact ---
 $stmtPact = $conexion->prepare(

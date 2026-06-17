@@ -59,24 +59,39 @@ if (!$rowCu) {
 }
 $expediente_cu = $rowCu['expediente_cu'];
 
-// --- 3. COMENTARIO PARA GESTIÓN ---
+// --- 3. OBTENER DATOS ANTERIORES PARA COMPARACIÓN ---
+$stmtOld = $conexion->prepare("SELECT * FROM DEMANDAS_P4 WHERE ID_DEMANDA = ? LIMIT 1");
+$stmtOld->bind_param("i", $id_demanda);
+$stmtOld->execute();
+$rowOld = $stmtOld->get_result()->fetch_assoc();
+$stmtOld->close();
+
 $campos = [
-    "Contestó en 8 días" => $contesta,
-    "Acción" => $accionDemanda,
-    "Fecha de publicación" => $fecha_publi,
-    "Fecha promoción por rebeldía" => $fecha_prom,
-    "Causa" => $causaa,
-    "Fecha de próxima revisión" => $fecha_rev_p4,
-    "Comentarios" => $comentarios_dem4
+    "Contestó 8 días" => ['old' => $rowOld['CONTESTA_EN_8_DIAS'], 'new' => $contesta],
+    "Acción" => ['old' => $rowOld['ACCION'], 'new' => $accionDemanda],
+    "F. publicación" => ['old' => $rowOld['FECHA_PUBLICACION'], 'new' => $fecha_publi],
+    "F. promoción rebeldía" => ['old' => $rowOld['FECHA_PROM_REB'], 'new' => $fecha_prom],
+    "Causa" => ['old' => $rowOld['CAUSA'], 'new' => $causaa],
+    "Prox. revisión" => ['old' => $rowOld['FECHA_PROX_REVISION_P4'], 'new' => $fecha_rev_p4],
+    "Notas" => ['old' => $rowOld['COMENTARIOS_DEM4'], 'new' => $comentarios_dem4]
 ];
 
 $comentario_parts = [];
-foreach ($campos as $etiqueta => $valor) {
-    if (!empty($valor)) {
-        $comentario_parts[] = "$etiqueta: $valor";
+foreach ($campos as $etiqueta => $valores) {
+    $old_val = trim((string)($valores['old'] ?? ''));
+    $new_val = trim((string)$valores['new']);
+    if ($old_val !== $new_val) {
+        $old_val_str = $old_val === '' ? 'N/A' : $old_val;
+        $new_val_str = $new_val === '' ? 'N/A' : $new_val;
+        $comentario_parts[] = "$etiqueta: '$old_val_str' -> '$new_val_str'";
     }
 }
-$comentario = implode(", ", $comentario_parts);
+
+if (empty($comentario_parts)) {
+    $comentario = "Actualización Demanda 4 | Sin cambios detectados";
+} else {
+    $comentario = "Actualización Demanda 4 | " . implode(" | ", $comentario_parts);
+}
 
 $accion = 9;
 $resultado = 51;

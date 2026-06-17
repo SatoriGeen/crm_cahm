@@ -76,41 +76,56 @@ if (!$rowCu) {
 }
 $expediente_cu = $rowCu['expediente_cu'];
 
-// --- 3. COMENTARIO PARA GESTIÓN ---
+// --- 3. OBTENER DATOS ANTERIORES PARA COMPARACIÓN ---
+$stmtOld = $conexion->prepare("SELECT * FROM DEMANDAS_P WHERE ID_DEMANDA = ? LIMIT 1");
+$stmtOld->bind_param("i", $id_demanda);
+$stmtOld->execute();
+$rowOld = $stmtOld->get_result()->fetch_assoc();
+$stmtOld->close();
+
 $campos = [
-    "Tipo procedimiento" => $tipo_procedimiento,
-    "Proceso" => $proceso,
-    "Fecha de ingreso" => $fecha_de_ingreso,
-    "Juzgado de ingreso" => $juzgado_de_ingreso,
-    "Expediente" => $expediente,
-    "Lugar ingreso" => $lugar_ingreso,
-    "Actor" => $actor,
-    "Fecha audiencia" => $fecha_audiencia,
-    "Hora de audiencia" => $hora_ja,
-    "Lic a cargo" => $lic_cargo,
-    "Abogado encargado" => $abogado_encargado,
-    "Direccion escrito inicial" => $direccion_esc,
-    "Suerte principal" => $val_pag,
-    "Fecha vencimiento pagare" => $fecha_venc_pag,
-    "Personas autorizadas" => $p_aut,
-    "Interes moratorio" => $interes_moratorio,
-    "Interes ordinario" => $interes_ordinario,
-    "Fecha firma pagare" => $fecha_firma_pagare,
-    "Fecha endoso pagare" => $fecha_endoso_pag,
-    "Fecha endoso propietario" => $fecha_endoso_prop,
-    "Beneficiario del endoso" => $beneficiario_endoso,
-    "Tipo del endoso" => $tipo_endoso,
-    "Fecha de próxima revisión" => $fecha_rev_p1,
-    "Comentarios" => $comentarios_dem1
+    "Tipo proc." => ['old' => $rowOld['TIPO_PROCEDIMIENTO'], 'new' => $tipo_procedimiento],
+    "Proceso" => ['old' => $rowOld['PROCESO'], 'new' => $proceso],
+    "Fecha ingreso" => ['old' => $rowOld['FECHA_DE_INGRESO'], 'new' => $fecha_de_ingreso],
+    "Juzgado ingreso" => ['old' => $rowOld['JUZGADO_DE_INGRESO'], 'new' => $juzgado_de_ingreso],
+    "Expediente" => ['old' => $rowOld['EXPEDIENTE'], 'new' => $expediente],
+    "Lugar" => ['old' => $rowOld['LUGAR_DE_INGRESO'], 'new' => $lugar_ingreso],
+    "Actor" => ['old' => $rowOld['ACTOR_DEM'], 'new' => $actor],
+    "Fecha aud." => ['old' => $rowOld['FECHA_AUDICENCIA'], 'new' => $fecha_audiencia],
+    "Hora" => ['old' => $rowOld['HORA_JA'], 'new' => $hora_ja],
+    "Lic cargo" => ['old' => $rowOld['LIC_A_CARGO'], 'new' => $lic_cargo],
+    "Abogado" => ['old' => $rowOld['ABOGADO_ASIGNADO'], 'new' => $abogado_encargado],
+    "Dirección" => ['old' => $rowOld['DIRECCION_ESCRITO'], 'new' => $direccion_esc],
+    "Valor pagaré" => ['old' => $rowOld['VALOR_PAGARE'], 'new' => $val_pag],
+    "Venc. pagaré" => ['old' => $rowOld['FECHA_VENC_PAGARE'], 'new' => $fecha_venc_pag],
+    "P. aut." => ['old' => $rowOld['P_AUT'], 'new' => $p_aut],
+    "Int. morat." => ['old' => $rowOld['INTERES_MORATORIO'], 'new' => $interes_moratorio],
+    "Int. ordin." => ['old' => $rowOld['INTERES_ORDINARIO'], 'new' => $interes_ordinario],
+    "Firma pagaré" => ['old' => $rowOld['FECHA_FIRMA_PAGARE'], 'new' => $fecha_firma_pagare],
+    "F. endoso pag." => ['old' => $rowOld['FECHA_ENDOSO_PAG'], 'new' => $fecha_endoso_pag],
+    "F. endoso prop." => ['old' => $rowOld['FECHA_ENDOSO_PROP'], 'new' => $fecha_endoso_prop],
+    "Benef. endoso" => ['old' => $rowOld['BENEFICIARIO_ENDOSO'], 'new' => $beneficiario_endoso],
+    "Tipo endoso" => ['old' => $rowOld['TIPO_ENDOSO'], 'new' => $tipo_endoso],
+    "Prox. revisión" => ['old' => $rowOld['FECHA_PROX_REVISION_P1'], 'new' => $fecha_rev_p1],
+    "Notas" => ['old' => $rowOld['COMENTARIOS_DEM1'], 'new' => $comentarios_dem1]
 ];
 
 $comentario_parts = [];
-foreach ($campos as $etiqueta => $valor) {
-    if (!empty($valor)) {
-        $comentario_parts[] = "$etiqueta: $valor";
+foreach ($campos as $etiqueta => $valores) {
+    $old_val = trim((string)($valores['old'] ?? ''));
+    $new_val = trim((string)$valores['new']);
+    if ($old_val !== $new_val) {
+        $old_val_str = $old_val === '' ? 'N/A' : $old_val;
+        $new_val_str = $new_val === '' ? 'N/A' : $new_val;
+        $comentario_parts[] = "$etiqueta: '$old_val_str' -> '$new_val_str'";
     }
 }
-$comentario = implode(", ", $comentario_parts);
+
+if (empty($comentario_parts)) {
+    $comentario = "Actualización Demanda 1 | Sin cambios detectados";
+} else {
+    $comentario = "Actualización Demanda 1 | " . implode(" | ", $comentario_parts);
+}
 
 $accion = 9;
 $resultado = 46;

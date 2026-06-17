@@ -11,7 +11,7 @@ if ($id_cuenta === '') {
 }
 
 // Consultar el expediente asociado a la cuenta
-$expediente_query = mysqli_query($conexion, "SELECT CUENTAS.expediente_cu FROM HISTORICOS_PAGOS JOIN CUENTAS ON HISTORICOS_PAGOS.id_cuenta = CUENTAS.id_cuenta WHERE HISTORICOS_PAGOS.id_cuenta = $id_cuenta");
+$expediente_query = mysqli_query($conexion, "SELECT CUENTAS.expediente_cu, CUENTAS.nombre_cu FROM HISTORICOS_PAGOS JOIN CUENTAS ON HISTORICOS_PAGOS.id_cuenta = CUENTAS.id_cuenta WHERE HISTORICOS_PAGOS.id_cuenta = $id_cuenta");
 
 if (!$expediente_query) {
     die('Error al obtener el expediente: ' . mysqli_error($conexion));
@@ -19,6 +19,7 @@ if (!$expediente_query) {
 
 $expediente_data = mysqli_fetch_assoc($expediente_query);
 $expediente = $expediente_data['expediente_cu'];
+$nombre = $expediente_data['nombre_cu'];
 
 // Configurar las cabeceras para un archivo CSV con codificación UTF-8
 header("Content-Type: text/csv; charset=utf-8");
@@ -31,7 +32,7 @@ $archivo = fopen("php://output", "w,ccs=UTF-8");
 
 // Escribe los encabezados de la tabla en el archivo CSV
 fputcsv($archivo, array(
-    'ID_HISPAGO', 'ID_CUENTA', 'MONTO', 'FECHA', 'SUCURSAL'
+    'ID_HISPAGO', 'ID_CUENTA', 'EXPEDIENTE', 'NOMBRE CLIENTE', 'MONTO', 'FECHA', 'SUCURSAL'
 ));
 
 // Consulta la base de datos y escribe los datos en el archivo CSV
@@ -46,6 +47,8 @@ while ($pago = mysqli_fetch_assoc($historicosPagos)) {
     fputcsv($archivo, array_map('utf8_decode', array(
         $pago['id_hispago'],
         $pago['id_cuenta'],
+        $expediente,
+        $nombre,
         $pago['monto_hp'],
         $pago['fecha_hp'],
         $pago['sucursal_hp']

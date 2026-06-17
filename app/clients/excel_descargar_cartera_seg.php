@@ -12,7 +12,7 @@ $archivo = fopen("php://output", "w");
 
 // Escribe los encabezados de la tabla en el archivo CSV
 fputcsv($archivo, array(
-    'ID CUENTA', 'ID OPERACION', 'ID CLIENTE', 'ID CARTERA', 'ID SUCURSAL', 'EXPEDIENTE CUENTAS',
+    'ID CUENTA', 'ID OPERACION', 'ID CLIENTE', 'ID CARTERA', 'ID SUCURSAL', 'EXPEDIENTE CUENTAS', 'NOMBRE CLIENTE',
     'VENCIMIENTO CREDITOS', 'CAPITAL INSOLUTO', 'CAPITAL VENCIDO', 
     'DÍAS SIN MOVIMIENTO', 'DÍAS VENCIDOS', 'GASTOS COBRANZA', 'IVA GASTOS COBRANZA', 
     'CAPITAL CONTABLE', 'MORATORIOS', 'INTERÉS ORDINARIO', 'IVA INTERÉS ORDINARIO', 
@@ -29,7 +29,7 @@ fputcsv($archivo, array(
 // Consulta la base de datos y escribe los datos en el archivo CSV
 $consulta = "SELECT 
                 C.id_cuenta, C.id_operacion, C.id_cliente, C.id_cartera, C.id_sucursal, 
-                C.expediente_cu, CC.*, 
+                C.expediente_cu, C.nombre_cu, CC.*, 
                 C.rfc_cu, C.curp_cu, C.nss_cu, C.fecha_nacimiento_cu, 
                 C.edad_cu, C.direccion_cu, C.tel1_cu, C.tel2_cu, C.cel_cu, 
                 C.compania_cu, C.dir_trab_cu, C.jefe_cu, C.puesto_cu, 
@@ -54,7 +54,8 @@ while ($datos = mysqli_fetch_assoc($bs)) {
         $datos['id_cliente'], 
         $datos['id_cartera'], 
         $datos['id_sucursal'], 
-        $datos['expediente_cu'], 
+        $datos['expediente_cu'],
+        mb_convert_encoding($datos['nombre_cu'], 'UTF-8', 'UTF-8'),
         $datos['vencimiento_cre'], 
         $datos['capital_insoluto_cre'], 
         $datos['capital_vencido_cre'], 

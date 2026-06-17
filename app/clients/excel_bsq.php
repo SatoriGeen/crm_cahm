@@ -12,7 +12,7 @@ $archivo = fopen("php://output", "w");
 
 // Escribe los encabezados de la tabla en el archivo CSV
 fputcsv($archivo, array(
-    'USUARIO', 'EXPEDIENTE', 'ACCION', 'RESULTADO', 'INSTITUCION',
+    'USUARIO', 'EXPEDIENTE', 'NOMBRE CLIENTE', 'ACCION', 'RESULTADO', 'INSTITUCION',
     'CURP', 'NSS', 'FECHA DE ALTA', 'FECHA DE BAJA', 'SALARIO DIARIO',
     'SALARIO MENSUAL', 'BENEFICIARIO 1', 'BENEFICIARIO 2', 'BENEFICIARIO 3',
     'BENEFICIARIO 4', 'BENEFICIARIO 5', 'COMPANIA', 'CALLE', 'NUMERO EXTERIOR',
@@ -30,6 +30,7 @@ while ($busqueda = mysqli_fetch_assoc($bs)) {
     fputcsv($archivo, array(
         mb_convert_encoding($busqueda['usuario'], 'UTF-8', 'UTF-8'),
         $busqueda['expediente_cu'],
+        mb_convert_encoding($busqueda['nombre_cu'], 'UTF-8', 'UTF-8'),
         $busqueda['clave_ac'],
         $busqueda['clave_re'],
         $busqueda['institucion_bsq'],

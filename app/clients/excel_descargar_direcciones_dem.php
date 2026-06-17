@@ -19,6 +19,7 @@ $encabezados = array(
     'ID_DIRECCION',
     'ID_TAREA',
     'EXPEDIENTE',               // Nuevo campo de TAREAS
+    'NOMBRE CLIENTE',
     'EXPEDIENTE_JUZGADO',       // Nuevo campo de TAREAS
     'USUARIO_ASIGNADO',         // Nuevo campo de TAREAS
     'FECHA_INGRESO_TAREA',            // Nuevo campo de TAREAS
@@ -41,6 +42,7 @@ $consulta = "SELECT
     TD.id_direccion, 
     TD.id_tarea_fk, 
     T.expediente_cu, 
+    C.nombre_cu,
     T.expediente_juzgado, 
     T.usuario_asignado_a_tarea, 
     T.fecha_inp_usuario,
@@ -56,7 +58,8 @@ $consulta = "SELECT
     TD.referencias, 
     TD.coordenadas 
 FROM TAREAS_DIRECCIONES TD
-LEFT JOIN TAREAS T ON TD.id_tarea_fk = T.id_tarea";
+LEFT JOIN TAREAS T ON TD.id_tarea_fk = T.id_tarea
+LEFT JOIN CUENTAS C ON T.id_cuenta = C.id_cuenta";
 
 $resultado = mysqli_query($conexion, $consulta);
 
@@ -71,6 +74,7 @@ while ($fila = mysqli_fetch_assoc($resultado)) {
         $fila['id_direccion'],
         $fila['id_tarea_fk'],
         $fila['expediente_cu'],            // Dato extraído de TAREAS
+        mb_convert_encoding($fila['nombre_cu'], 'UTF-8', 'UTF-8'),
         $fila['expediente_juzgado'],       // Dato extraído de TAREAS
         $fila['usuario_asignado_a_tarea'], // Dato extraído de TAREAS
         $fila['fecha_inp_usuario'],        // Dato extraído de TAREAS

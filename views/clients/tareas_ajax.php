@@ -111,11 +111,13 @@ $result = $stmt->get_result();
         <thead style="background-color: #1f3b73; color: white; position: sticky; top: 0; z-index: 10;" class="text-center shadow-sm">
             <tr>
                 <th>ID</th>
-                <th>Exp. Juzgado / Exhorto</th>
                 <th>Descripción</th>
                 <th>Tipo</th>
                 <th>Juzgado</th>
+                <th>Secretaría</th>
+                <th>Exp. Juzgado / Exhorto</th>
                 <th>Fecha</th>
+                <th>Última Publicación</th>
                 <th>Detalles de Visita</th>
                 <th>Asignado a</th>
                 <th>Comentarios</th>
@@ -146,13 +148,6 @@ $result = $stmt->get_result();
                     <tr>
                         <td class="text-center fw-bold"><?= $row['id_tarea'] ?></td>
 
-                        <td class="text-center">
-                            <div class="fw-bold text-dark mb-1"><?= htmlspecialchars($row['expediente_juzgado'] ?: 'S/E') ?></div>
-                            <?php if (!empty($row['numero_exhorto'])): ?>
-                                <span class="badge bg-light text-secondary border" style="font-size: 0.75rem;">Exhorto: <?= htmlspecialchars($row['numero_exhorto']) ?></span>
-                            <?php endif; ?>
-                        </td>
-
                         <td style="min-width: 250px;"><?= htmlspecialchars($row['descripcion_tarea']) ?></td>
 
                         <td><?= htmlspecialchars($row['tipo_tarea']) ?></td>
@@ -165,7 +160,18 @@ $result = $stmt->get_result();
                             <?php else: ?><div class="mt-1"><span class="badge bg-light text-secondary border">Sin registro</span></div><?php endif; ?>
                         </td>
 
+                        <td style="min-width: 150px;"><?= htmlspecialchars($row['secretaria'] ?? 'N/A') ?></td>
+
+                        <td class="text-center">
+                            <div class="fw-bold text-dark mb-1"><?= htmlspecialchars($row['expediente_juzgado'] ?: 'S/E') ?></div>
+                            <?php if (!empty($row['numero_exhorto'])): ?>
+                                <span class="badge bg-light text-secondary border" style="font-size: 0.75rem;">Exhorto: <?= htmlspecialchars($row['numero_exhorto']) ?></span>
+                            <?php endif; ?>
+                        </td>
+
                         <td class="text-nowrap text-center"><?= $row['fecha_tarea'] ? date("d/m/Y", strtotime($row['fecha_tarea'])) : 'Sin fecha' ?></td>
+                        
+                        <td class="text-nowrap text-center"><?= $row['fecha_ultima_publicacion'] ? date("d/m/Y", strtotime($row['fecha_ultima_publicacion'])) : 'N/A' ?></td>
 
                         <td style="min-width: 250px; text-align: left;">
                             <?php if (!empty($row['direccion_completa']) || !empty($row['referencias']) || !empty($row['coordenadas']) || !empty($row['entre_calles'])): ?>

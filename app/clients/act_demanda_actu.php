@@ -59,24 +59,39 @@ if (!$rowCu) {
 }
 $expediente_cu = $rowCu['expediente_cu'];
 
-// --- 3. COMENTARIO PARA GESTIÓN ---
+// --- 3. OBTENER DATOS ANTERIORES PARA COMPARACIÓN ---
+$stmtOld = $conexion->prepare("SELECT * FROM DEMANDAS_PACT WHERE ID_DEMANDA = ? LIMIT 1");
+$stmtOld->bind_param("i", $id_demanda);
+$stmtOld->execute();
+$rowOld = $stmtOld->get_result()->fetch_assoc();
+$stmtOld->close();
+
 $campos = [
-    "Nombre actuario" => $nombre_actu,
-    "Teléfono actuario" => $tel_actu,
-    "Fecha de cita" => $fecha_cita,
-    "Hora de cita" => $hora_cita,
-    "Fecha de próxima revisión" => $fecha_rev_pact,
-    "Fecha de respuesta de cita" => $fecha_resp_cita,
-    "Comentarios" => $comentarios_demaact
+    "Actuario" => ['old' => $rowOld['NOMBRE_ACTUARIO'], 'new' => $nombre_actu],
+    "Teléfono" => ['old' => $rowOld['TELEFONO_ACTUARIO'], 'new' => $tel_actu],
+    "F. cita" => ['old' => $rowOld['FECHA_CITA'], 'new' => $fecha_cita],
+    "Hora" => ['old' => $rowOld['HORA'], 'new' => $hora_cita],
+    "Prox. revisión" => ['old' => $rowOld['FECHA_PROX_REVISION_PACT'], 'new' => $fecha_rev_pact],
+    "F. respuesta" => ['old' => $rowOld['FECHA_RESPUESTA_CITA'], 'new' => $fecha_resp_cita],
+    "Notas" => ['old' => $rowOld['COMENTARIOS_DEMACT'], 'new' => $comentarios_demaact]
 ];
 
 $comentario_parts = [];
-foreach ($campos as $etiqueta => $valor) {
-    if (!empty($valor)) {
-        $comentario_parts[] = "$etiqueta: $valor";
+foreach ($campos as $etiqueta => $valores) {
+    $old_val = trim((string)($valores['old'] ?? ''));
+    $new_val = trim((string)$valores['new']);
+    if ($old_val !== $new_val) {
+        $old_val_str = $old_val === '' ? 'N/A' : $old_val;
+        $new_val_str = $new_val === '' ? 'N/A' : $new_val;
+        $comentario_parts[] = "$etiqueta: '$old_val_str' -> '$new_val_str'";
     }
 }
-$comentario = implode(", ", $comentario_parts);
+
+if (empty($comentario_parts)) {
+    $comentario = "Actualización Demanda Actuario | Sin cambios detectados";
+} else {
+    $comentario = "Actualización Demanda Actuario | " . implode(" | ", $comentario_parts);
+}
 
 $accion = 9;
 $resultado = 48;

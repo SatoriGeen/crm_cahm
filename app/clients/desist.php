@@ -34,7 +34,11 @@ $exists = mysqli_num_rows($check_action_query);
 
 if ($exists) {
     // Insertar en la tabla GESTIONES si la acción existe
-    $inserta = mysqli_query($conexion,"CALL SP_GESTION('$u','$id_cuenta','$accion','$resultado','$DateAndTime','$causa_desistimiento')");
+    $comentario_parts = [
+        "Causa: '$causa_desistimiento'"
+    ];
+    $comentario = "Desistimiento | " . implode(" | ", $comentario_parts);
+    $inserta = mysqli_query($conexion,"CALL SP_GESTION('$u','$id_cuenta','$accion','$resultado','$DateAndTime','$comentario')");
 
     if ($inserta) {
         $red = mysqli_query($conexion, "SELECT expediente_cu FROM CUENTAS WHERE id_cuenta='$id_cuenta'");

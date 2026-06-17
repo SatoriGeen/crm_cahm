@@ -22,6 +22,7 @@ $stmt_tareas = $conexion->prepare("
     t.id_tarea, t.expediente_cu, t.descripcion_tarea, t.estatus_tarea,
     t.tipo_tarea, t.juzgado_tarea, t.expediente_juzgado, t.numero_exhorto, t.fecha_tarea,
     t.usuario_asignado_a_tarea, t.comentarios_tarea, t.id_juzgado_fk,
+    t.secretaria, t.fecha_ultima_publicacion,
     t.usuario_ingreso, CONCAT(ui.nom_u, ' ', ui.apellidop_u, ' ', ui.apellidom_u) AS nombre_usuario_ingreso,
     td.coordenadas, td.referencias, td.tipo_dir,
     cj.estado_juzgado, cj.municipio_juzgado, cj.num_juzgado, cj.num_piso,
@@ -365,11 +366,11 @@ include("../inc/navbar.php");
                                     <th>Descripción</th>
                                     <th>Tipo</th>
                                     <th>Juzgado <button type="button" class="btn btn-sm btn-outline-light ms-1 border-0 p-0" onclick="ordenarTareas('numero')" title="Ordenar por No. de Juzgado">⇅</button></th>
+                                    <th>Secretaría</th>
                                     <th>Exp. Juzgado / Exhorto</th>
                                     <th>Fecha <button type="button" class="btn btn-sm btn-outline-light ms-1 border-0" onclick="ordenarTareas('fecha')">⇅</button></th>
-
+                                    <th>Última Publicación</th>
                                     <th>Detalles de Visita</th>
-
                                     <th>Asignado por</th>
                                     <th>Comentarios</th>
                                     <th>Estatus</th>
@@ -443,6 +444,8 @@ include("../inc/navbar.php");
                                                     </div>
                                                 <?php endif; ?>
                                             </td>
+                                            
+                                            <td style="min-width: 150px;"><?php echo htmlspecialchars($t['secretaria'] ?? 'N/A'); ?></td>
 
                                             <td class="text-center" style="min-width: 150px;">
                                                 <div class="fw-bold text-dark mb-1"><?php echo htmlspecialchars($t['expediente_juzgado'] ?: 'S/E'); ?></div>
@@ -452,6 +455,8 @@ include("../inc/navbar.php");
                                             </td>
 
                                             <td class="text-nowrap"><?php echo htmlspecialchars($fecha_limpia); ?></td>
+                                            
+                                            <td class="text-nowrap"><?php echo htmlspecialchars($t['fecha_ultima_publicacion'] ?? 'N/A'); ?></td>
 
                                             <td style="min-width: 280px; text-align: left;">
                                                 <?php if (!empty($t['direccion_completa']) || !empty($t['referencias']) || !empty($t['coordenadas'])): ?>

@@ -49,11 +49,34 @@ $cuentapa =  $cue_ed['cuenta_pago_ps'];
 
 $accion = 11;
 $resultado = 45;
-$monto_ed_formato = '$' . number_format($monto_ed, 2, '.', ',');
-$monto_ps_formato = '$' . number_format($monto_ps, 2, '.', ',');
-$comentario = "Se modifica pago | [DATOS ANTERIORES] fecha: " . $fecha_ed . ", cantidad: " . $monto_ed_formato . ", folio: " . $folio_ed . ", tipo pago: " . $tipa
-. ", tipo cuenta: " . $cuentapa . " | ------> | [DATOS ACTUALES] fecha: " . $fecha_ps . ", cantidad: " . $monto_ps_formato . ", folio: " . $folio_ps
-. ", tipo pago: " . $tipo_pago . ", tipo cuenta: " . $cuenta_pago_ps;
+$campos = [
+    "Fecha" => ['old' => $fecha_ed, 'new' => $fecha_ps],
+    "Monto" => ['old' => $monto_ed, 'new' => $monto_ps],
+    "Folio" => ['old' => $folio_ed, 'new' => $folio_ps],
+    "Tipo de pago" => ['old' => $tipa, 'new' => $tipo_pago],
+    "Tipo de cuenta" => ['old' => $cuentapa, 'new' => $cuenta_pago_ps],
+];
+
+$comentario_parts = [];
+foreach ($campos as $etiqueta => $valores) {
+    $old_val = trim((string)($valores['old'] ?? ''));
+    $new_val = trim((string)$valores['new']);
+    if ($old_val !== $new_val) {
+        if ($etiqueta === 'Monto') {
+            $old_val = '$' . number_format((float)$old_val, 2, '.', ',');
+            $new_val = '$' . number_format((float)$new_val, 2, '.', ',');
+        }
+        $old_val_str = $old_val === '' ? 'N/A' : $old_val;
+        $new_val_str = $new_val === '' ? 'N/A' : $new_val;
+        $comentario_parts[] = "$etiqueta: '$old_val_str' -> '$new_val_str'";
+    }
+}
+
+if (empty($comentario_parts)) {
+    $comentario = "Actualización Pago | Sin cambios detectados";
+} else {
+    $comentario = "Actualización Pago | " . implode(" | ", $comentario_parts);
+}
 $date = date('Y-m-d H:i:s');
 $Object = new DateTime();
 $Object->setTimezone(new DateTimeZone('America/Mexico_City'));

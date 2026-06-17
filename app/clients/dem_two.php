@@ -106,7 +106,7 @@ if (!$insertTarea) {
 
 // --- 3. CONSTRUCCIÓN DEL COMENTARIO PARA GESTIÓN ---
 function addFieldIfNotEmpty(string $label, string $value): string {
-    return !empty($value) ? "$label $value" : "";
+    return !empty($value) ? "$label '$value'" : "";
 }
 
 $comentario_parts = array_filter([
@@ -128,7 +128,7 @@ $comentario_parts = array_filter([
     addFieldIfNotEmpty("Comentarios Tarea:",   $comentarios_dem2),
 ]);
 
-$comentario = implode(", ", $comentario_parts);
+$comentario = "Nuevo registro Demanda 2 | " . implode(" | ", $comentario_parts);
 
 // --- 4. STORED PROCEDURE: Insertar Demanda 2 ---
 $stmtDem = $conexion->prepare(

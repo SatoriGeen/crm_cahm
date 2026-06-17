@@ -41,9 +41,14 @@ $u        = (int)$_SESSION['id_usuario'];
 $accion   = 11;
 $resultado = 42;
 
-$comentario = "Se registra pago, fecha: " . $fecha_ps . ", por la cantidad de: " . $monto_ps_formato .
-    "<br>Siguiente pago, fecha: " . $fecha_pendiente_ps . ", por la cantidad de: " . $monto_pendiente_ps_formato .
-    ", En cuenta: " . $cuenta_pago_ps;
+$comentario_parts = [
+    "Fecha: '$fecha_ps'",
+    "Monto: '$monto_ps_formato'",
+    "Siguiente pago: '$fecha_pendiente_ps'",
+    "Monto pendiente: '$monto_pendiente_ps_formato'",
+    "Cuenta: '$cuenta_pago_ps'"
+];
+$comentario = "Nuevo Registro de Pago | " . implode(" | ", $comentario_parts);
 
 // ✅ Formato correcto para MySQL DATETIME (sin "a" am/pm)
 $Object = new DateTime();

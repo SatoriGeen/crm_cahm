@@ -87,7 +87,7 @@ $stmtTarea->close();
 
 // --- 3. COMENTARIO PARA GESTIÓN ---
 function addFieldIfNotEmpty_d3(string $label, string $value): string {
-    return !empty($value) ? "$label $value" : "";
+    return !empty($value) ? "$label '$value'" : "";
 }
 $comentario_parts = array_filter([
     addFieldIfNotEmpty_d3("Se notifica:",                    $notificado),
@@ -102,7 +102,7 @@ $comentario_parts = array_filter([
     addFieldIfNotEmpty_d3("Tipo Tarea:",                     $tipo_tarea),
     addFieldIfNotEmpty_d3("Usuario Asignado:",               $usuario_asignado_a_tarea),
 ]);
-$comentario = implode(", ", $comentario_parts);
+$comentario = "Nuevo registro Demanda 3 | " . implode(" | ", $comentario_parts);
 
 // --- 4. STORED PROCEDURE: Insertar Demanda 3 ---
 $stmtDem = $conexion->prepare(
