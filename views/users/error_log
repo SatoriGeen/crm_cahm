@@ -1,0 +1,20 @@
+[29-May-2026 08:51:55 America/Mexico_City] PHP Fatal error:  Uncaught mysqli_sql_exception: MySQL server has gone away in /home2/cahmcomm/crm.cahm.com.mx/views/users/todas_las_tareas.php:408
+Stack trace:
+#0 /home2/cahmcomm/crm.cahm.com.mx/views/users/todas_las_tareas.php(408): mysqli_query(Object(mysqli), '\n              ...')
+#1 {main}
+  thrown in /home2/cahmcomm/crm.cahm.com.mx/views/users/todas_las_tareas.php on line 408
+[29-May-2026 08:51:55 America/Mexico_City] PHP Fatal error:  Uncaught mysqli_sql_exception: MySQL server has gone away in /home2/cahmcomm/crm.cahm.com.mx/views/users/home.php:14
+Stack trace:
+#0 /home2/cahmcomm/crm.cahm.com.mx/views/users/home.php(14): mysqli_query(Object(mysqli), 'SELECT * FROM v...')
+#1 {main}
+  thrown in /home2/cahmcomm/crm.cahm.com.mx/views/users/home.php on line 14
+[15-Jun-2026 13:21:51 America/Mexico_City] PHP Fatal error:  Uncaught mysqli_sql_exception: MySQL server has gone away in /home2/cahmcomm/crm.cahm.com.mx/views/users/home.php:14
+Stack trace:
+#0 /home2/cahmcomm/crm.cahm.com.mx/views/users/home.php(14): mysqli_query(Object(mysqli), 'SELECT * FROM v...')
+#1 {main}
+  thrown in /home2/cahmcomm/crm.cahm.com.mx/views/users/home.php on line 14
+[15-Jun-2026 13:21:51 America/Mexico_City] PHP Fatal error:  Uncaught mysqli_sql_exception: MySQL server has gone away in /home2/cahmcomm/crm.cahm.com.mx/views/users/home.php:14
+Stack trace:
+#0 /home2/cahmcomm/crm.cahm.com.mx/views/users/home.php(14): mysqli_query(Object(mysqli), 'SELECT * FROM v...')
+#1 {main}
+  thrown in /home2/cahmcomm/crm.cahm.com.mx/views/users/home.php on line 14

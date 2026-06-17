@@ -1,0 +1,90 @@
+<?php
+require_once("../../config/conexion.php");
+session_start();
+
+if (!isset($_SESSION['usuario'])) {
+    echo '<script>window.location.href="../../index.php";</script>';
+    exit();
+}
+
+$usuario = $_SESSION['usuario'];
+
+$res_usuario = mysqli_query($conexion, "SELECT id_usuario FROM USUARIOS WHERE usuario='$usuario'");
+$row_usuario = mysqli_fetch_assoc($res_usuario);
+$id_usuario = $row_usuario['id_usuario'] ?? null;
+
+$Object = new DateTime();
+$Object->setTimezone(new DateTimeZone('America/Mexico_City'));
+$DateAndTime = $Object->format("Y-m-d H:i:s a");
+
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["id_tarea"]) && $_POST["accion"] === "completada_con_direccion") {
+
+    $id_tarea = intval($_POST["id_tarea"]);
+    $comentarios = trim($_POST["comentarios_completada"]);
+
+    // Obtenemos info de la tarea para el log
+    $query = mysqli_query($conexion, "SELECT * FROM TAREAS WHERE id_tarea = $id_tarea");
+    $tarea = mysqli_fetch_assoc($query);
+    $id_cuenta = $tarea['id_cuenta'];
+
+    // 1. ACTUALIZAR LA TAREA A "HECHA"
+    $stmt = $conexion->prepare("UPDATE TAREAS SET estatus_tarea = 'HECHA', comentarios_tarea = ? WHERE id_tarea = ?");
+    $stmt->bind_param("si", $comentarios, $id_tarea);
+    $stmt->execute();
+    $stmt->close();
+
+    // 2. RECOPILAR DATOS DE LA DIRECCIÓN
+    $calle = mysqli_real_escape_string($conexion, $_POST['calle'] ?? '');
+    $no_ext = mysqli_real_escape_string($conexion, $_POST['no_exterior'] ?? '');
+    $no_int = mysqli_real_escape_string($conexion, $_POST['no_interior'] ?? '');
+    $colonia = mysqli_real_escape_string($conexion, $_POST['colonia'] ?? '');
+    $cp = mysqli_real_escape_string($conexion, $_POST['cp'] ?? '');
+    $mun_dir = mysqli_real_escape_string($conexion, $_POST['municipio_alcaldia'] ?? '');
+    $est_dir = mysqli_real_escape_string($conexion, $_POST['estado'] ?? '');
+    $entre = mysqli_real_escape_string($conexion, $_POST['entre_calles'] ?? '');
+    $coord = mysqli_real_escape_string($conexion, $_POST['coordenadas'] ?? '');
+    $tipo_dir = mysqli_real_escape_string($conexion, $_POST['tipo_dir'] ?? '');
+    $ref = mysqli_real_escape_string($conexion, $_POST['referencias'] ?? '');
+
+    // 3. ACTUALIZAR O INSERTAR EN LA TABLA DE DIRECCIONES
+    $check_dir = mysqli_query($conexion, "SELECT id_tarea_fk FROM TAREAS_DIRECCIONES WHERE id_tarea_fk = $id_tarea");
+
+    if ($check_dir && mysqli_num_rows($check_dir) > 0) {
+        // Ya existía, actualizamos
+        mysqli_query($conexion, "UPDATE TAREAS_DIRECCIONES SET 
+            calle='$calle', no_exterior='$no_ext', no_interior='$no_int', colonia='$colonia', 
+            cp='$cp', municipio_alcaldia='$mun_dir', estado='$est_dir', entre_calles='$entre', 
+            coordenadas='$coord', tipo_dir='$tipo_dir', referencias='$ref' 
+            WHERE id_tarea_fk = $id_tarea");
+    } else {
+        // No existía, creamos
+        mysqli_query($conexion, "INSERT INTO TAREAS_DIRECCIONES 
+            (id_tarea_fk, calle, no_exterior, no_interior, colonia, cp, municipio_alcaldia, estado, entre_calles, coordenadas, tipo_dir, referencias) 
+            VALUES 
+            ($id_tarea, '$calle', '$no_ext', '$no_int', '$colonia', '$cp', '$mun_dir', '$est_dir', '$entre', '$coord', '$tipo_dir', '$ref')");
+    }
+
+    // 4. GUARDAR EN EL HISTORIAL (LOG)
+    $comentario = "Se marca tarea de Confirmación de Dirección como HECHA.\n\n"
+        . "**Comentarios:**\n$comentarios\n\n";
+
+    $accion_gestion = 12;
+    $resultado_gestion = 53;
+    $comentario_sql = mysqli_real_escape_string($conexion, $comentario);
+
+    mysqli_query($conexion, "CALL SP_GESTION('$id_usuario', '$id_cuenta', '$accion_gestion', '$resultado_gestion', '$DateAndTime', '$comentario_sql')");
+    // 5. REDIRECCIÓN FORZADA AL EXPEDIENTE CORRECTO
+    // Evitamos el cruce de expedientes ignorando el historial del navegador
+    // y usando el dato real de la base de datos consultado arriba.
+
+    if (!empty($tarea['expediente_cu'])) {
+        $expediente = urlencode($tarea['expediente_cu']);
+        header("Location: ../../views/clients/datos_personales.php?expediente=" . $expediente . "&buscar=Buscar&mensaje=calificada_dir");
+    } else {
+        // Fallback en caso de que la tarea no tenga expediente
+        header("Location: ../../views/users/home.php?mensaje=calificada_dir");
+    }
+    exit();
+} else {
+    echo "Solicitud no válida.";
+}

@@ -1,0 +1,163 @@
+<?php
+require_once("../../config/conexion.php");
+
+session_start();
+$id_usuario = $_SESSION['id_usuario'] ?? 0;
+
+$id_cuenta = isset($_GET['id']) ? mysqli_real_escape_string($conexion, $_GET['id']) : '';
+$usuario_ingreso = $_SESSION['usuario'] ?? '';
+
+// Sanear POST generales
+$descripcion = isset($_POST['descripcion_tarea']) ? mysqli_real_escape_string($conexion, $_POST['descripcion_tarea']) : '';
+$fecha_tarea = isset($_POST['fecha_tarea']) ? mysqli_real_escape_string($conexion, $_POST['fecha_tarea']) : '';
+$tipo_tarea = isset($_POST['tipo_tarea']) ? mysqli_real_escape_string($conexion, $_POST['tipo_tarea']) : '';
+
+// ... tus variables POST existentes ...
+
+// --- VARIABLES DE DIRECCIÓN ---
+$calle = isset($_POST['calle']) ? mysqli_real_escape_string($conexion, trim($_POST['calle'])) : '';
+$no_exterior = isset($_POST['no_exterior']) ? mysqli_real_escape_string($conexion, trim($_POST['no_exterior'])) : '';
+$no_interior = isset($_POST['no_interior']) ? mysqli_real_escape_string($conexion, trim($_POST['no_interior'])) : '';
+$colonia = isset($_POST['colonia']) ? mysqli_real_escape_string($conexion, trim($_POST['colonia'])) : '';
+$cp = isset($_POST['cp']) ? mysqli_real_escape_string($conexion, trim($_POST['cp'])) : '';
+$municipio_alcaldia = isset($_POST['municipio_alcaldia']) ? mysqli_real_escape_string($conexion, trim($_POST['municipio_alcaldia'])) : '';
+$estado = isset($_POST['estado']) ? mysqli_real_escape_string($conexion, trim($_POST['estado'])) : '';
+$entre_calles = isset($_POST['entre_calles']) ? mysqli_real_escape_string($conexion, trim($_POST['entre_calles'])) : '';
+$referencias = isset($_POST['referencias']) ? mysqli_real_escape_string($conexion, trim($_POST['referencias'])) : '';
+$coordenadas = isset($_POST['coordenadas']) ? mysqli_real_escape_string($conexion, trim($_POST['coordenadas'])) : '';
+$tipo_dir = isset($_POST['tipo_dir']) ? mysqli_real_escape_string($conexion, trim($_POST['tipo_dir'])) : '';
+
+// --- NUEVA LÓGICA DE JUZGADOS ---
+// 1. Recibir el ID (Nueva Columna)
+$id_juzgado_fk = isset($_POST['juzgado_tarea_id']) && is_numeric($_POST['juzgado_tarea_id'])
+    ? $_POST['juzgado_tarea_id']
+    : 'NULL';
+
+// 2. Recibir el Nombre (Vieja Columna y Logs) desde el input hidden
+$nombre_juzgado = isset($_POST['nombre_juzgado_texto']) ? mysqli_real_escape_string($conexion, $_POST['nombre_juzgado_texto']) : '';
+// --- FIN LÓGICA NUEVA ---
+
+$asignar_usuario = isset($_POST['asignar_usuario']) ? mysqli_real_escape_string($conexion, $_POST['asignar_usuario']) : 'No';
+$expediente_juzgado = isset($_POST['expediente_juzgado']) ? mysqli_real_escape_string($conexion, $_POST['expediente_juzgado']) : '';
+$numero_exhorto = isset($_POST['numero_exhorto']) ? mysqli_real_escape_string($conexion, $_POST['numero_exhorto']) : '';
+$usuario_asignado_a_tarea = isset($_POST['usuario_asignado_a_tarea']) ? mysqli_real_escape_string($conexion, $_POST['usuario_asignado_a_tarea']) : '';
+
+if (empty($usuario_asignado_a_tarea)) {
+    $usuario_asignado_a_tarea = $usuario_ingreso;
+}
+
+$estatus_tarea = 'Pendiente';
+$comentarios_tarea = '';
+
+$date = date('Y-m-d H:i:s');
+$Object = new DateTime();
+$Object->setTimezone(new DateTimeZone('America/Mexico_City'));
+$DateAndTime = $Object->format("Y-m-d H:i:s a");
+
+$red_cu = mysqli_query($conexion, "SELECT expediente_cu FROM CUENTAS WHERE id_cuenta='$id_cuenta'");
+$exp_cu = mysqli_fetch_assoc($red_cu);
+$expediente_cu = $exp_cu['expediente_cu'] ?? '';
+
+// INSERT ACTUALIZADO: Guardamos en ambas columnas para máxima seguridad
+// INSERT ACTUALIZADO
+$insert_query = "INSERT INTO TAREAS (
+    id_cuenta,
+    expediente_cu,
+    descripcion_tarea,
+    estatus_tarea,
+    tipo_tarea,
+    juzgado_tarea,    
+    id_juzgado_fk,    
+    expediente_juzgado,
+    numero_exhorto,   -- Columna Nueva
+    fecha_tarea,
+    usuario_asignado_a_tarea,
+    comentarios_tarea,
+    fecha_inp_usuario,
+    usuario_ingreso
+) VALUES (
+    '$id_cuenta',
+    '$expediente_cu',
+    '$descripcion',
+    '$estatus_tarea',
+    '$tipo_tarea',
+    '$nombre_juzgado', 
+    $id_juzgado_fk,    
+    '$expediente_juzgado',
+    '$numero_exhorto', -- Valor Nuevo
+    '$fecha_tarea',
+    '$usuario_asignado_a_tarea',
+    '$comentarios_tarea',
+    '$DateAndTime',
+    '$usuario_ingreso'
+)";
+
+$insert = mysqli_query($conexion, $insert_query);
+
+if (!$insert) {
+    die("Error al registrar la tarea: " . mysqli_error($conexion));
+}
+
+$id_tarea_insertada = mysqli_insert_id($conexion);
+
+// AQUÍ OBTIENES EL ID PRIMARIO DE LA TAREA RECIÉN GUARDADA
+$id_tarea_insertada = mysqli_insert_id($conexion);
+
+// --- GUARDAR DIRECCIÓN SI EL TIPO DE TAREA LO REQUIERE ---
+// --- GUARDAR DIRECCIÓN SI EL TIPO DE TAREA LO REQUIERE ---
+if ($tipo_tarea === 'Confirmar Dirección') {
+    $insert_dir_query = "INSERT INTO TAREAS_DIRECCIONES (
+                            id_tarea_fk, calle, no_exterior, no_interior, 
+                            colonia, cp, municipio_alcaldia, estado, 
+                            entre_calles, referencias, coordenadas, tipo_dir
+                         ) VALUES (
+                            '$id_tarea_insertada', '$calle', '$no_exterior', '$no_interior', 
+                            '$colonia', '$cp', '$municipio_alcaldia', '$estado', 
+                            '$entre_calles', '$referencias', '$coordenadas', '$tipo_dir'
+                         )";
+
+    $insert_dir = mysqli_query($conexion, $insert_dir_query);
+    if (!$insert_dir) {
+        die("Error al registrar la dirección: " . mysqli_error($conexion));
+    }
+}
+
+$accion = 12;
+$resultado = 52;
+// Crear una cadena con el resumen de la dirección si existe
+$detalles_adicionales = "";
+if ($tipo_tarea === 'Confirmar Dirección') {
+    // Agregamos el $tipo_dir al inicio de los detalles para saber a qué tipo de lugar fueron
+    $detalles_adicionales = " | Dirección ($tipo_dir): $calle No. $no_exterior, Col. $colonia, C.P. $cp, $municipio_alcaldia, $estado.";
+}
+
+$comentario_gestion = "Tarea registrada: " .
+    (!empty($descripcion) ? $descripcion : "Sin información") . ", " .
+    "Fecha tarea: " . (!empty($fecha_tarea) ? $fecha_tarea : "Sin información") . ", " .
+    "Tipo tarea: " . (!empty($tipo_tarea) ? $tipo_tarea : "Sin información") . ", " .
+    "Juzgado tarea: " . (!empty($nombre_juzgado) ? $nombre_juzgado : "Sin información") . ", " .
+    "Expediente: " . (!empty($expediente_juzgado) ? $expediente_juzgado : "Sin información") . ", " .
+    "Exhorto: " . (!empty($numero_exhorto) ? $numero_exhorto : "Sin información") . ", " . // <-- SE AGREGÓ ESTO
+    "Asignado a: " . (!empty($usuario_asignado_a_tarea) ? $usuario_asignado_a_tarea : "Sin información") .
+    $detalles_adicionales;
+
+$sp_gestion_sql = "CALL SP_GESTION('$id_usuario','$id_cuenta','$accion','$resultado','$DateAndTime','$comentario_gestion')";
+$call = mysqli_query($conexion, $sp_gestion_sql);
+
+if (!$call) {
+    die("Error al ejecutar SP_GESTION: " . mysqli_error($conexion));
+}
+
+mysqli_next_result($conexion);
+
+// Obtener expediente para redirección
+$red = mysqli_query($conexion, "SELECT expediente_cu FROM CUENTAS WHERE id_cuenta='$id_cuenta'");
+$exp = mysqli_fetch_assoc($red);
+$expediente = $exp['expediente_cu'] ?? '';
+
+echo '<script>
+    alert("Tarea registrada correctamente");
+    window.location.href="../../views/clients/datos_personales.php?expediente=' . $expediente . '&buscar=Buscar";
+</script>';
+
+mysqli_close($conexion);
