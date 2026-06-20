@@ -34,11 +34,10 @@ include("../inc/navbar.php");
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <br>
 
-<section class="container p-5 ">
-
+<section class="container-fluid px-3 px-md-5 py-4">
 
     <!-- boton buscar  datos -->
-    <div class="col-lg-4">
+    <div class="col-12 col-md-6 col-lg-4">
         <form action="#" method="post" class="">
             <div class="form-group">
                 <div class="input-group mb-3">
@@ -246,7 +245,18 @@ include("../inc/navbar.php");
             <?php } ?>
 
             <!-- menu  donde se muestra las diferentes consultas como resultado -->
-            <ul class="nav nav-tabs" role="tablist">
+            <style>
+            @media (max-width: 767.98px) {
+                .nav-tabs-mobile {
+                    flex-wrap: nowrap !important;
+                    overflow-x: auto !important;
+                    overflow-y: hidden !important;
+                    white-space: nowrap !important;
+                    padding-bottom: 5px;
+                }
+            }
+            </style>
+            <ul class="nav nav-tabs nav-tabs-mobile" role="tablist">
                 <li class="nav-item" role="presentation">
                     <a class="nav-link active" data-bs-toggle="tab" href="#datos" aria-selected="true" role="tab">Datos personales</a>
                 </li>

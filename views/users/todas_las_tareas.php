@@ -127,21 +127,21 @@ include("../inc/navbar.php");
             <div class="card-body">
                 <form id="filtros-tareas" class="row g-3">
 
-                    <div class="col-md-2">
+                    <div class="col-12 col-md-2">
                         <label for="filtroModalExpediente" class="form-label">Expediente CAHM</label>
                         <input type="text" class="form-control" id="filtroModalExpediente" placeholder="Ingrese exp...">
                     </div>
 
-                    <div class="col-md-2">
+                    <div class="col-12 col-md-2">
                         <label for="filtroModalExhorto" class="form-label">No. Exhorto</label>
                         <input type="text" class="form-control" id="filtroModalExhorto" placeholder="Buscar exhorto...">
                     </div>
 
-                    <div class="col-md-2">
+                    <div class="col-12 col-md-2">
                         <label for="filtroModalFecha" class="form-label">Fecha</label>
                         <input type="date" class="form-control" id="filtroModalFecha">
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-12 col-md-2">
                         <label for="filtroModalTipo" class="form-label">Tipo de Tarea</label>
                         <select class="form-select" id="filtroModalTipo">
                             <option value="">Todas</option>
@@ -150,7 +150,7 @@ include("../inc/navbar.php");
                             <option value="Confirmar Direc">Confirmar Dirección</option>
                         </select>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-12 col-md-2">
                         <label for="filtroModalTipoDir" class="form-label">Tipo de Dirección</label>
                         <select class="form-select" id="filtroModalTipoDir">
                             <option value="">Todas</option>
@@ -161,7 +161,7 @@ include("../inc/navbar.php");
                             <option value="Otro">Otro</option>
                         </select>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-12 col-md-2">
                         <label for="filtroModalEstatus" class="form-label">Estatus</label>
                         <select class="form-select" id="filtroModalEstatus">
                             <option value="">Todos</option>
@@ -171,7 +171,7 @@ include("../inc/navbar.php");
                         </select>
                     </div>
 
-                    <div class="col-md-2 mt-3">
+                    <div class="col-12 col-md-2 mt-3 mt-md-0">
                         <label for="filtroModalUsuario" class="form-label">Usuario asignado</label>
                         <select class="form-select" id="filtroModalUsuario">
                             <option value="">Todos</option>
@@ -185,38 +185,38 @@ include("../inc/navbar.php");
                         <h6 class="text-primary fw-bold border-bottom pb-2">Búsqueda Específica de Juzgado</h6>
                     </div>
 
-                    <div class="col-md-2">
+                    <div class="col-12 col-md-2">
                         <label class="form-label">Estado</label>
                         <select id="filtroEstadoJz" class="form-select filtro-dinamico">
                             <option value="">Todos</option>
                         </select>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-12 col-md-3">
                         <label class="form-label">Municipio</label>
                         <select id="filtroMunicipioJz" class="form-select filtro-dinamico" disabled>
                             <option value="">Selecciona un estado</option>
                         </select>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-12 col-md-3">
                         <label class="form-label">Juzgado</label>
                         <select id="filtroNombreJz" class="form-select filtro-dinamico" disabled>
                             <option value="">Selecciona un municipio</option>
                         </select>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-12 col-md-2">
                         <label class="form-label">No. Juzgado</label>
                         <select id="filtroNumJz" class="form-select filtro-dinamico" disabled>
                             <option value="">Selecciona juzgado</option>
                         </select>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-12 col-md-2">
                         <label class="form-label">Piso</label>
                         <select id="filtroPisoJz" class="form-select filtro-dinamico" disabled>
                             <option value="">Selecciona juzgado</option>
                         </select>
                     </div>
 
-                    <div class="col-12 d-flex justify-content-between mt-4 border-top pt-3">
+                    <div class="col-12 d-flex flex-column flex-md-row justify-content-between mt-4 border-top pt-3 gap-3">
                         <button type="button" class="btn btn-warning fw-bold text-dark shadow-sm" data-bs-toggle="modal" data-bs-target="#modalGestionarSolicitudes">
                             <i class="bi bi-envelope-paper"></i> Gestionar Solicitudes
                             <?php if ($count_pendientes > 0): ?>
@@ -224,8 +224,8 @@ include("../inc/navbar.php");
                             <?php endif; ?>
                         </button>
 
-                        <div>
-                            <button type="button" class="btn btn-secondary me-2 shadow-sm" onclick="limpiarFiltros()"><i class="bi bi-eraser"></i> Limpiar Filtros</button>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-secondary shadow-sm" onclick="limpiarFiltros()"><i class="bi bi-eraser"></i> Limpiar Filtros</button>
                             <a href="../../app/clients/descargar_todas_tareas.php" class="btn btn-success shadow-sm">
                                 <i class="bi bi-file-earmark-excel"></i> Descargar Excel
                             </a>
@@ -366,33 +366,33 @@ include("../inc/navbar.php");
                                         <td class="text-center"><span class="badge <?php echo $clase; ?>"><?php echo $texto_badge; ?></span></td>
 
                                         <td class="text-center" style="min-width: 150px;">
-                                            <div class="d-flex flex-column gap-2">
-                                                <form action="../../views/clients/datos_personales.php" method="get" class="w-100">
+                                            <div class="d-flex flex-column align-items-center gap-2">
+                                                <form action="../../views/clients/datos_personales.php" method="get">
                                                     <input type="hidden" name="expediente" value="<?php echo htmlspecialchars($t['expediente_cu']); ?>">
                                                     <input type="hidden" name="buscar" value="Buscar">
                                                     <input type="hidden" name="expediente_interno" value="<?php echo htmlspecialchars($t['expediente_cu']); ?>">
-                                                    <button type="submit" class="btn btn-outline-primary btn-sm w-100">Exp: <?php echo htmlspecialchars($t['expediente_cu']); ?></button>
+                                                    <button type="submit" class="btn btn-outline-primary btn-sm px-3">Exp: <?php echo htmlspecialchars($t['expediente_cu']); ?></button>
                                                 </form>
 
-                                                <form action="../../views/clients/datos_personales.php" method="get" class="w-100">
+                                                <form action="../../views/clients/datos_personales.php" method="get">
                                                     <input type="hidden" name="expediente" value="<?php echo htmlspecialchars($t['expediente_cu']); ?>">
                                                     <input type="hidden" name="buscar" value="Buscar">
                                                     <input type="hidden" name="seguimiento_id" value="<?php echo $t['id_tarea']; ?>">
-                                                    <button type="submit" class="btn btn-info btn-sm w-100 text-white shadow-sm" title="Crear nueva tarea a partir de esta">
+                                                    <button type="submit" class="btn btn-info btn-sm px-3 text-white shadow-sm" title="Crear nueva tarea a partir de esta">
                                                         <i class="bi bi-diagram-3"></i> Seguimiento
                                                     </button>
                                                 </form>
 
                                                 <?php if ($_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "HEMR890328") { ?>
 
-                                                    <form action="../clients/editar_tarea.php" method="GET" class="w-100">
+                                                    <form action="../clients/editar_tarea.php" method="GET">
                                                         <input type="hidden" name="id_tarea" value="<?php echo $t['id_tarea']; ?>">
-                                                        <button type="submit" class="btn btn-primary btn-sm w-100">Editar</button>
+                                                        <button type="submit" class="btn btn-primary btn-sm px-3">Editar</button>
                                                     </form>
 
-                                                    <form action="../../app/clients/eliminar_tarea.php" method="POST" class="w-100" onsubmit="return confirm('¿Estás seguro de eliminar esta tarea? Esta acción no se puede deshacer.');">
+                                                    <form action="../../app/clients/eliminar_tarea.php" method="POST" onsubmit="return confirm('¿Estás seguro de eliminar esta tarea? Esta acción no se puede deshacer.');">
                                                         <input type="hidden" name="id_tarea" value="<?php echo $t['id_tarea']; ?>">
-                                                        <button type="submit" class="btn btn-danger btn-sm w-100">Eliminar</button>
+                                                        <button type="submit" class="btn btn-danger btn-sm px-3">Eliminar</button>
                                                     </form>
 
                                                 <?php } ?>

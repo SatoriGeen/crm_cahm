@@ -46,6 +46,17 @@ if (!$stmtN) {
 }
 ?>
 
+<style>
+@media (max-width: 768px) {
+    .navbar-brand {
+        max-width: 70vw;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 0.9rem;
+    }
+}
+</style>
 <nav class="navbar navbar-light bg-light fixed-top">
   <div class="container-fluid">
     <img src="../../public/img/logo.png" alt="" width="30" height="24" class="d-inline-block align-text-top me-2">

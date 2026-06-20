@@ -268,16 +268,16 @@ include("../inc/navbar.php");
 
             <div class="card shadow mb-4">
                 <div class="card-body">
-                    <div class="d-flex justify-content-end mb-3 gap-2">
+                    <div class="d-flex flex-wrap justify-content-md-end mb-3 gap-2">
                         <button type="button" class="btn btn-ver-tareas" data-bs-toggle="modal" data-bs-target="#modalSolicitudesPosponer">Mis solicitudes</button>
                         <a href="../../app/clients/descargar_tareas.php" class="btn btn-success"><i class="bi bi-download"></i> Descargar Excel</a>
                     </div>
 
                     <form id="filtros-tareas" class="row g-3">
-                        <div class="col-md-2"><label for="filtroExpediente" class="form-label">Expediente CAHM</label><input type="text" class="form-control" id="filtroExpediente" placeholder="Buscar exp..."></div>
-                        <div class="col-md-2"><label for="filtroExhorto" class="form-label">No. Exhorto</label><input type="text" class="form-control" id="filtroExhorto" placeholder="Buscar exh..."></div>
-                        <div class="col-md-2"><label for="filtroFecha" class="form-label">Fecha</label><input type="date" class="form-control" id="filtroFecha"></div>
-                        <div class="col-md-3">
+                        <div class="col-12 col-md-2"><label for="filtroExpediente" class="form-label">Expediente CAHM</label><input type="text" class="form-control" id="filtroExpediente" placeholder="Buscar exp..."></div>
+                        <div class="col-12 col-md-2"><label for="filtroExhorto" class="form-label">No. Exhorto</label><input type="text" class="form-control" id="filtroExhorto" placeholder="Buscar exh..."></div>
+                        <div class="col-12 col-md-2"><label for="filtroFecha" class="form-label">Fecha</label><input type="date" class="form-control" id="filtroFecha"></div>
+                        <div class="col-12 col-md-3">
                             <label for="filtroTipo" class="form-label">Tipo de tarea</label>
                             <select id="filtroTipo" class="form-select">
                                 <option value="">Todas</option>
@@ -286,7 +286,7 @@ include("../inc/navbar.php");
                                 <option value="Confirmar Direc">Confirmar Dirección</option>
                             </select>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-12 col-md-3">
                             <label for="filtroTipoDir" class="form-label">Tipo de Dirección</label>
                             <select id="filtroTipoDir" class="form-select">
                                 <option value="">Todas</option>
@@ -302,31 +302,31 @@ include("../inc/navbar.php");
                             <h6 class="text-primary fw-bold border-bottom pb-2">Búsqueda Específica de Juzgado</h6>
                         </div>
 
-                        <div class="col-md-2">
+                        <div class="col-12 col-md-2">
                             <label class="form-label">Estado</label>
                             <select id="filtroEstadoJz" class="form-select filtro-dinamico">
                                 <option value="">Todos</option>
                             </select>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-12 col-md-3">
                             <label class="form-label">Municipio</label>
                             <select id="filtroMunicipioJz" class="form-select filtro-dinamico" disabled>
                                 <option value="">Selecciona un estado</option>
                             </select>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-12 col-md-3">
                             <label class="form-label">Juzgado</label>
                             <select id="filtroNombreJz" class="form-select filtro-dinamico" disabled>
                                 <option value="">Selecciona un municipio</option>
                             </select>
                         </div>
-                        <div class="col-md-2">
+                        <div class="col-12 col-md-2">
                             <label class="form-label">No. Juzgado</label>
                             <select id="filtroNumJz" class="form-select filtro-dinamico" disabled>
                                 <option value="">Selecciona juzgado</option>
                             </select>
                         </div>
-                        <div class="col-md-2">
+                        <div class="col-12 col-md-2">
                             <label class="form-label">Piso</label>
                             <select id="filtroPisoJz" class="form-select filtro-dinamico" disabled>
                                 <option value="">Selecciona juzgado</option>
@@ -493,19 +493,19 @@ include("../inc/navbar.php");
                                             <td class="text-center"><span class="badge <?php echo $clase; ?>"><?php echo $texto_badge; ?></span></td>
 
                                             <td class="text-center" style="min-width: 150px;">
-                                                <div class="w-100">
-                                                    <div class="mb-2">
-                                                        <form action="../../views/clients/datos_personales.php" method="get" class="d-inline w-100">
+                                                <div class="d-flex flex-column align-items-center gap-2">
+                                                    <div>
+                                                        <form action="../../views/clients/datos_personales.php" method="get" class="d-inline">
                                                             <input type="hidden" name="expediente" value="<?php echo htmlspecialchars($t['expediente_cu']); ?>">
                                                             <input type="hidden" name="buscar" value="Buscar">
                                                             <input type="hidden" name="expediente_interno" value="<?php echo htmlspecialchars($t['expediente_cu']); ?>">
-                                                            <button type="submit" class="btn btn-outline-primary btn-sm w-100 mb-2">Exp: <?php echo htmlspecialchars($t['expediente_cu']); ?></button>
+                                                            <button type="submit" class="btn btn-outline-primary btn-sm px-3">Exp: <?php echo htmlspecialchars($t['expediente_cu']); ?></button>
                                                         </form>
                                                     </div>
 
                                                     <?php if ($estatus_bd !== 'hecha'): ?>
                                                         <div class="dropdown">
-                                                            <button class="btn btn-outline-secondary btn-sm dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" aria-expanded="false">Calificar</button>
+                                                            <button class="btn btn-outline-secondary btn-sm dropdown-toggle px-3" type="button" data-bs-toggle="dropdown" aria-expanded="false">Calificar</button>
                                                             <ul class="dropdown-menu p-2 menu-calificar shadow">
 
                                                                 <?php if ($t['tipo_tarea'] === 'Confirmar Dirección' || $t['tipo_tarea'] === 'Confirmar Direc'): ?>

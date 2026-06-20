@@ -108,6 +108,36 @@ if (empty($expediente_lt)) {
     .tl-cuerpo {
         font-size: 0.95rem;
     }
+    @media (max-width: 768px) {
+        .timeline-container {
+            margin-left: 0;
+            padding: 10px 0;
+        }
+        .timeline-container::before {
+            left: 10px;
+        }
+        .timeline-item {
+            padding-left: 35px;
+            margin-bottom: 15px;
+        }
+        .timeline-icon {
+            left: 0;
+            width: 20px;
+            height: 20px;
+            top: 15px;
+        }
+        .timeline-card {
+            padding: 15px;
+        }
+        .tl-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .tl-header .text-end {
+            text-align: left !important;
+            margin-top: 10px;
+        }
+    }
 </style>
 
 <div class="p-3 bg-light rounded shadow-sm border mb-4">
@@ -145,9 +175,9 @@ if (empty($expediente_lt)) {
                 
                 <div class="tl-header">
                     <div>
-                        <span class="badge bg-primary fs-6 me-2">#<?= $t['id_tarea'] ?></span>
-                        <span class="fw-bold text-dark fs-5"><?= htmlspecialchars($t['tipo_tarea']) ?></span>
-                        <button class="btn btn-sm btn-outline-primary ms-3 btn-aislar-hilo" data-id="<?= $t['id_tarea'] ?>" title="Aislar este hilo de tareas">
+                        <span class="badge bg-primary fs-6 me-2 mb-2 mb-md-0">#<?= $t['id_tarea'] ?></span>
+                        <span class="fw-bold text-dark fs-5 d-block d-md-inline mb-2 mb-md-0"><?= htmlspecialchars($t['tipo_tarea']) ?></span>
+                        <button class="btn btn-sm btn-outline-primary mt-2 mt-md-0 ms-md-3 btn-aislar-hilo" data-id="<?= $t['id_tarea'] ?>" title="Aislar este hilo de tareas">
                             <i class="bi bi-eye"></i> Ver Hilo
                         </button>
                     </div>
