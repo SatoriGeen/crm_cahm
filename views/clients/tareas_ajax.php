@@ -218,6 +218,11 @@ $result = $stmt->get_result();
                                     </div>
                                 <?php endif; ?>
 
+                                <!-- BOTÓN DE SEGUIMIENTO (BITÁCORA) -->
+                                <button type="button" class="btn btn-info btn-sm w-100 shadow-sm text-white btn-seguimiento" data-id="<?= $row['id_tarea'] ?>" data-bs-toggle="modal" data-bs-target="#tareas">
+                                    <i class="bi bi-clock-history"></i> Seguimiento
+                                </button>
+
                                 <?php
                                 $usuarios_permitidos = ["HEMJ870304", "HEMR890328"];
                                 if (isset($_SESSION['usuario']) && in_array($_SESSION['usuario'], $usuarios_permitidos)):

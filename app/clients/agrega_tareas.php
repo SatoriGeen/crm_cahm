@@ -42,6 +42,13 @@ $expediente_juzgado = isset($_POST['expediente_juzgado']) ? mysqli_real_escape_s
 $numero_exhorto = isset($_POST['numero_exhorto']) ? mysqli_real_escape_string($conexion, $_POST['numero_exhorto']) : '';
 $usuario_asignado_a_tarea = isset($_POST['usuario_asignado_a_tarea']) ? mysqli_real_escape_string($conexion, $_POST['usuario_asignado_a_tarea']) : '';
 
+// --- NUEVO: ID DE TAREA PREVIA PARA LA BITÁCORA ---
+$tarea_previa_id = (isset($_POST['tarea_previa_id']) && is_numeric($_POST['tarea_previa_id'])) ? $_POST['tarea_previa_id'] : 'NULL';
+
+// --- NUEVOS CAMPOS (Secretaría y Fecha Publ) ---
+$secretaria = isset($_POST['secretaria']) ? mysqli_real_escape_string($conexion, $_POST['secretaria']) : '';
+$fecha_ultima_publicacion = isset($_POST['fecha_ultima_publicacion']) ? mysqli_real_escape_string($conexion, $_POST['fecha_ultima_publicacion']) : '';
+
 if (empty($usuario_asignado_a_tarea)) {
     $usuario_asignado_a_tarea = $usuario_ingreso;
 }
@@ -69,12 +76,15 @@ $insert_query = "INSERT INTO TAREAS (
     juzgado_tarea,    
     id_juzgado_fk,    
     expediente_juzgado,
-    numero_exhorto,   -- Columna Nueva
+    numero_exhorto,
     fecha_tarea,
     usuario_asignado_a_tarea,
     comentarios_tarea,
     fecha_inp_usuario,
-    usuario_ingreso
+    usuario_ingreso,
+    tarea_previa_id,
+    secretaria,
+    fecha_ultima_publicacion
 ) VALUES (
     '$id_cuenta',
     '$expediente_cu',
@@ -84,12 +94,15 @@ $insert_query = "INSERT INTO TAREAS (
     '$nombre_juzgado', 
     $id_juzgado_fk,    
     '$expediente_juzgado',
-    '$numero_exhorto', -- Valor Nuevo
+    '$numero_exhorto',
     '$fecha_tarea',
     '$usuario_asignado_a_tarea',
     '$comentarios_tarea',
     '$DateAndTime',
-    '$usuario_ingreso'
+    '$usuario_ingreso',
+    $tarea_previa_id,
+    '$secretaria',
+    '$fecha_ultima_publicacion'
 )";
 
 $insert = mysqli_query($conexion, $insert_query);

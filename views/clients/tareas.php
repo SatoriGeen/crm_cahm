@@ -97,6 +97,8 @@ if ($resultado_u && mysqli_num_rows($resultado_u) > 0) {
             </div>
 
             <form action="../../app/clients/agrega_tareas.php?id=<?= urlencode($id_cuenta_consulta); ?>" method="post">
+                <!-- ID de la tarea previa para vincular en bitácora -->
+                <input type="hidden" name="tarea_previa_id" id="tarea_previa_id" value="">
 
                 <div class="row">
                     <div class="col mb-3">
@@ -481,6 +483,28 @@ if ($resultado_u && mysqli_num_rows($resultado_u) > 0) {
                     dirRequiredFields.forEach(field => field.removeAttribute('required'));
                 }
             });
+        }
+    });
+</script>
+
+<script>
+    document.addEventListener("click", function(e) {
+        // Si hicieron clic en un botón de "Dar Seguimiento"
+        const btnSeguimiento = e.target.closest('.btn-seguimiento');
+        const tareaPreviaInput = document.getElementById('tarea_previa_id');
+        const descInput = document.querySelector('input[name="descripcion_tarea"]');
+
+        if (btnSeguimiento) {
+            const idTarea = btnSeguimiento.getAttribute('data-id');
+            if (tareaPreviaInput) tareaPreviaInput.value = idTarea;
+            if (descInput) descInput.value = 'Seguimiento a Tarea #' + idTarea + ' - ';
+        } else {
+            // Si abren el modal de tareas desde CUALQUIER OTRO botón (Ej. "Nueva Tarea")
+            const btnAbreModal = e.target.closest('[data-bs-target="#tareas"]');
+            if (btnAbreModal && !btnAbreModal.classList.contains('btn-seguimiento')) {
+                if (tareaPreviaInput) tareaPreviaInput.value = '';
+                if (descInput) descInput.value = '';
+            }
         }
     });
 </script>

@@ -271,6 +271,11 @@ include("../inc/navbar.php");
                 <li class="nav-item" role="presentation">
                     <a class="nav-link" data-bs-toggle="tab" href="#busquedas" aria-selected="false" role="tab" tabindex="-1">Histórico de busquedas</a>
                 </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link fw-bold text-primary" data-bs-toggle="tab" href="#lineatiempo" aria-selected="false" role="tab" tabindex="-1">
+                        <i class="bi bi-diagram-3"></i> Línea del Tiempo
+                    </a>
+                </li>
 
                 <?php if ($_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "PEOJ000414" || $_SESSION['usuario'] == "HEMR890328" || $_SESSION['usuario'] == "AASA940320" || $_SESSION['usuario'] == "REMR590904") { ?>
 
@@ -1744,22 +1749,27 @@ include("../inc/navbar.php");
                                         <td><?php echo $busqueda['comentario_bsq']; ?></td>
                                         <td><?php echo $busqueda['link']; ?> </td>
                                     <?php  } ?>
-
-                                    </tr>
+                                </tr>
                             </tbody>
+                        </table>
                     </div>
+                </div>
+            </div> <!-- end tab-pane busquedas -->
 
-                    </table>
-</div>
-                    <script>
-                        var myTable = document.querySelector("#bsq-tab");
-                        var dataTable = new DataTable(myTable, {
-                            perPage: 25, // Establezca el número de datos por página a 25
-                        });
-                    </script>
+            <script>
+                var myTable = document.querySelector("#bsq-tab");
+                var dataTable = new DataTable(myTable, {
+                    perPage: 25, // Establezca el número de datos por página a 25
+                });
+            </script>
+            <!--  FINAL DE LA  TABLA BSQ -->
+            <!--  fin datos historico de busquedas-->
 
-                    <!--  FINAL DE LA  TABLA BSQ -->
-                    <!--  fin datos historico de busquedas-->
+                    <!-- Datos Línea de Tiempo -->
+                    <div class="tab-pane fade" id="lineatiempo" role="tabpanel">
+                        <?php include("lineatiempo.php"); ?>
+                    </div>
+                    <!-- fin Línea de Tiempo -->
                 </div>
                 <!--  consultas generadas por el buscador-->
                 <!-- fin menu  donde se muestra las diferentes consultas como resultado -->
