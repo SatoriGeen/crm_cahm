@@ -103,14 +103,8 @@ if (!$stmtN) {
             </li>
           <?php } ?>
 
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" id="offcanvasNavbarDropdownCuentas" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-              Cuentas
-            </a>
-            <ul class="dropdown-menu" aria-labelledby="offcanvasNavbarDropdownCuentas">
-              <li><a class="dropdown-item" href="../clients/buscar_datos_personales.php">Datos Personales</a></li>
-              <li><a class="dropdown-item" href="../clients/bus_cli.php">Buscar Cliente</a></li>
-            </ul>
+          <li class="nav-item">
+            <a class="nav-link" href="../clients/bus_cli.php">Cuentas</a>
           </li>
 
           <?php
@@ -129,8 +123,7 @@ if (!$stmtN) {
               <ul class="dropdown-menu" aria-labelledby="offcanvasNavbarDropdownHistoricos">
                 <li><a class="dropdown-item" href="../historicos/descargar_his.php">Descargas</a></li>
                 <?php if ($es_historicos) { ?>
-                  <li><a class="dropdown-item" href="../users/users_ges.php">Buscar Gestiones</a></li>
-                  <li><a class="dropdown-item" href="../historicos/ges_his.php">Gestiones</a></li>
+                  <li><a class="dropdown-item" href="../users/users_ges.php">Gestiones</a></li>
                 <?php } ?>
                 <?php if ($rol_sesion === 1) { ?>
                   <li><a class="dropdown-item" href="../historicos/dat_pag.php">Pago a cuentas</a></li>

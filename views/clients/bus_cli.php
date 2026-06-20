@@ -49,6 +49,19 @@ include("../inc/navbar.php");
 
   <div class="container">
     <div class="row">
+      <!-- Buscar por Expediente Directo (Mover de buscar_datos_personales.php) -->
+      <div class="col-lg-12">
+        <form action="datos_personales.php" method="get" class="form-card mb-4" style="border: 2px solid #0d6efd;">
+          <h5 class="mb-3 text-primary">Buscar Expediente</h5>
+          <div class="input-group">
+            <input type="text" class="form-control" name="expediente" placeholder="Escribe el No. Expediente..." required>
+            <button type="submit" name="buscar" value="Buscar" class="btn btn-primary px-4">Buscar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="row">
       <!-- Buscar por nombre -->
       <div class="col-lg-6">
         <form action="#" method="post" class="form-card">

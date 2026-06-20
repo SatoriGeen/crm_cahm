@@ -32,16 +32,61 @@ include ("../inc/navbar.php");
 <br> <br>
 <section class="container p-5 ">
 
-<div class="col-lg-4">
-    <form action="#" method="post" class="">
-    <div class="form-group">
-        <div class="input-group mb-3">
-      <input type="text" class="form-control" name="usuario" placeholder="Nombre">
-      <input type="submit" name="buscar" value="Buscar" class="btn btn-primary">
+<?php
+    $queryCodigos=mysqli_query($conexion,"SELECT * FROM RESULTADOS");
+    $queryUsuarios=mysqli_query($conexion,"SELECT * FROM USUARIOS");
+?>
+  <div class="row">
+    <!-- Buscar Gestiones para ver en Pantalla -->
+    <div class="col-lg-6 mb-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-primary text-white">Buscar Gestiones (Pantalla)</div>
+        <div class="card-body">
+          <form action="#" method="post">
+            <div class="form-group">
+              <label class="mb-2">Buscar por Nombre de Usuario:</label>
+              <div class="input-group">
+                <input type="text" class="form-control" name="usuario" placeholder="Ej. PEOJ000414" required>
+                <button type="submit" name="buscar" class="btn btn-primary">Buscar</button>
+              </div>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
-    </form>
+
+    <!-- Descargar Histórico en Excel (Movido de ges_his.php) -->
+    <div class="col-lg-6 mb-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-success text-white">Descargar Histórico Completo (Excel)</div>
+        <div class="card-body">
+          <form action="../../app/clients/excel_ges.php" method="post" class="row g-2 align-items-end">
+            <div class="col-md-5">
+              <label class="form-label mb-1">Usuario</label>
+              <select class="form-select" name="usuario" required>
+                <option value="">Selecciona</option>
+                <?php while($usr=mysqli_fetch_array($queryUsuarios)){ ?>
+                  <option value="<?= htmlspecialchars($usr[2]) ?>"><?= htmlspecialchars($usr[2]) ?></option>
+                <?php } ?>
+              </select>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label mb-1">Código de Resultado</label>
+              <select class="form-select" name="codigo" required>
+                <option value="">Selecciona</option>
+                <?php while($codigo=mysqli_fetch_array($queryCodigos)){ ?>
+                  <option value="<?= htmlspecialchars($codigo[2]) ?>"><?= htmlspecialchars($codigo[2]) ?></option>
+                <?php } ?>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-success w-100">Descargar</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
+  </div>
 
 
    
