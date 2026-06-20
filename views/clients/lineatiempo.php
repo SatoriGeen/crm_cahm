@@ -134,7 +134,7 @@ if (empty($expediente_lt)) {
                 $badge_estatus = "<span class='badge bg-danger'>Atrasada</span>";
             }
         ?>
-        <div class="timeline-item">
+        <div class="timeline-item" id="tl-item-<?= $t['id_tarea'] ?>" data-id="<?= $t['id_tarea'] ?>" data-parent="<?= $t['tarea_previa_id'] ?: '' ?>">
             <div class="timeline-icon <?= $clase_icono ?>"></div>
             <div class="timeline-card">
                 <?php if (!empty($t['tarea_previa_id'])): ?>
@@ -147,6 +147,9 @@ if (empty($expediente_lt)) {
                     <div>
                         <span class="badge bg-primary fs-6 me-2">#<?= $t['id_tarea'] ?></span>
                         <span class="fw-bold text-dark fs-5"><?= htmlspecialchars($t['tipo_tarea']) ?></span>
+                        <button class="btn btn-sm btn-outline-primary ms-3 btn-aislar-hilo" data-id="<?= $t['id_tarea'] ?>" title="Aislar este hilo de tareas">
+                            <i class="bi bi-eye"></i> Ver Hilo
+                        </button>
                     </div>
                     <div class="text-end">
                         <?= $badge_estatus ?>
@@ -191,3 +194,77 @@ if (empty($expediente_lt)) {
 <?php endif; ?>
 
 <?php } ?>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const container = document.querySelector('.timeline-container');
+    if (!container) return;
+
+    let isFiltered = false;
+
+    container.addEventListener('click', function(e) {
+        const btn = e.target.closest('.btn-aislar-hilo');
+        if (!btn) return;
+
+        if (isFiltered) {
+            // Restaurar vista
+            document.querySelectorAll('.timeline-item').forEach(item => {
+                item.style.display = 'block';
+                item.classList.add('fade-in');
+            });
+            document.querySelectorAll('.btn-aislar-hilo').forEach(b => {
+                b.innerHTML = '<i class="bi bi-eye"></i> Ver Hilo';
+                b.classList.replace('btn-warning', 'btn-outline-primary');
+            });
+            isFiltered = false;
+            return;
+        }
+
+        const targetId = btn.getAttribute('data-id');
+        const allItems = Array.from(document.querySelectorAll('.timeline-item'));
+        
+        const nodes = {};
+        allItems.forEach(item => {
+            nodes[item.getAttribute('data-id')] = {
+                id: item.getAttribute('data-id'),
+                parent: item.getAttribute('data-parent'),
+                el: item
+            };
+        });
+
+        const relatedIds = new Set();
+        
+        // 1. Rastrear ancestros (hacia arriba)
+        let curr = targetId;
+        while (curr && nodes[curr]) {
+            relatedIds.add(curr);
+            curr = nodes[curr].parent;
+        }
+
+        // 2. Rastrear descendientes (hacia abajo)
+        function findDescendants(id) {
+            Object.values(nodes).forEach(n => {
+                if (n.parent === id) {
+                    relatedIds.add(n.id);
+                    findDescendants(n.id);
+                }
+            });
+        }
+        findDescendants(targetId);
+
+        // 3. Ocultar los que no son del hilo
+        allItems.forEach(item => {
+            if (!relatedIds.has(item.getAttribute('data-id'))) {
+                item.style.display = 'none';
+            } else {
+                item.style.display = 'block';
+            }
+        });
+
+        // 4. Cambiar estado visual del botón
+        btn.innerHTML = '<i class="bi bi-eye-slash"></i> Mostrar Todo';
+        btn.classList.replace('btn-outline-primary', 'btn-warning');
+        isFiltered = true;
+    });
+});
+</script>

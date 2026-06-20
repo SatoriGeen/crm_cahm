@@ -543,6 +543,16 @@ include("../inc/navbar.php");
                                                                 </li>
 
                                                                 <li>
+                                                                    <form action="../../views/clients/datos_personales.php" method="get" class="px-2 py-1">
+                                                                        <input type="hidden" name="expediente" value="<?php echo htmlspecialchars($t['expediente_cu']); ?>">
+                                                                        <input type="hidden" name="buscar" value="Buscar">
+                                                                        <input type="hidden" name="seguimiento_id" value="<?php echo $t['id_tarea']; ?>">
+                                                                        <label class="form-label small mb-1 fw-bold text-info">Derivar nueva tarea:</label>
+                                                                        <button type="submit" class="btn btn-info btn-sm w-100 text-white shadow-sm"><i class="bi bi-diagram-3"></i> Crear Seguimiento</button>
+                                                                    </form>
+                                                                </li>
+
+                                                                <li>
                                                                     <form method="POST" action="../../app/clients/solicitar_posponer_tarea.php" class="px-2 py-1">
                                                                         <input type="hidden" name="id_tarea" value="<?php echo $t['id_tarea']; ?>">
                                                                         <div class="px-2 py-1">

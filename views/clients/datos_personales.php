@@ -2041,6 +2041,27 @@ include("../inc/navbar.php");
     });
 </script>
 
+<?php if (isset($_GET['seguimiento_id']) && is_numeric($_GET['seguimiento_id'])): ?>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Esperamos a que los modales de bootstrap se inicialicen
+    setTimeout(() => {
+        const tareasModalEl = document.getElementById('tareas');
+        if (tareasModalEl) {
+            const tareaModal = new bootstrap.Modal(tareasModalEl);
+            const tareaPreviaInput = document.getElementById('tarea_previa_id');
+            const descInput = document.querySelector('input[name="descripcion_tarea"]');
+            
+            if (tareaPreviaInput) tareaPreviaInput.value = '<?= htmlspecialchars($_GET['seguimiento_id']) ?>';
+            if (descInput) descInput.value = 'Seguimiento a Tarea #' + '<?= htmlspecialchars($_GET['seguimiento_id']) ?>' + ' - ';
+            
+            tareaModal.show();
+        }
+    }, 500); // Pequeño retraso para asegurar que jQuery/Bootstrap cargaron
+});
+</script>
+<?php endif; ?>
+
 <?php
 include("../inc/scripts.php");
 ?>

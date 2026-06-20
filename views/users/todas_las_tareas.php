@@ -374,6 +374,15 @@ include("../inc/navbar.php");
                                                     <button type="submit" class="btn btn-outline-primary btn-sm w-100">Exp: <?php echo htmlspecialchars($t['expediente_cu']); ?></button>
                                                 </form>
 
+                                                <form action="../../views/clients/datos_personales.php" method="get" class="w-100">
+                                                    <input type="hidden" name="expediente" value="<?php echo htmlspecialchars($t['expediente_cu']); ?>">
+                                                    <input type="hidden" name="buscar" value="Buscar">
+                                                    <input type="hidden" name="seguimiento_id" value="<?php echo $t['id_tarea']; ?>">
+                                                    <button type="submit" class="btn btn-info btn-sm w-100 text-white shadow-sm" title="Crear nueva tarea a partir de esta">
+                                                        <i class="bi bi-diagram-3"></i> Seguimiento
+                                                    </button>
+                                                </form>
+
                                                 <?php if ($_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "HEMR890328") { ?>
 
                                                     <form action="../clients/editar_tarea.php" method="GET" class="w-100">
