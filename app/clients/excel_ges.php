@@ -3,8 +3,12 @@ ob_start(); // Inicia el almacenamiento en búfer
 require_once("../../config/conexion.php");
 
 // Recibir variables
+$btn_todas = isset($_POST['btn_todas']) ? $_POST['btn_todas'] : 0;
 $codigo = $_POST['codigo'] ?? '';
 $usuario = $_POST['usuario'] ?? '';
+$expediente = $_POST['expediente'] ?? '';
+$fecha_inicio = $_POST['fecha_inicio'] ?? '';
+$fecha_fin = $_POST['fecha_fin'] ?? '';
 
 // Limpiar cualquier salida previa (espacios, errores de PHP, etc.)
 if (ob_get_length()) ob_clean();
@@ -25,16 +29,32 @@ fputcsv($archivo, array('ID CUENTA', 'OPERACION ID', 'EXPEDIENTE', 'NOMBRE', 'FE
 
 // Construcción de la consulta (Se recomienda usar Prepared Statements para mayor seguridad)
 $where = " WHERE 1=1";
-if (!empty($codigo)) $where .= " AND clave_re='" . mysqli_real_escape_string($conexion, $codigo) . "'";
-if (!empty($usuario)) $where .= " AND usuario='" . mysqli_real_escape_string($conexion, $usuario) . "'";
+
+if (!$btn_todas) {
+    if (!empty($codigo)) $where .= " AND clave_re='" . mysqli_real_escape_string($conexion, $codigo) . "'";
+    if (!empty($usuario)) $where .= " AND usuario='" . mysqli_real_escape_string($conexion, $usuario) . "'";
+    if (!empty($expediente)) $where .= " AND expediente_cu LIKE '%" . mysqli_real_escape_string($conexion, $expediente) . "%'";
+    
+    if (!empty($fecha_inicio) && !empty($fecha_fin)) {
+        $where .= " AND DATE(fecha_ges) BETWEEN '" . mysqli_real_escape_string($conexion, $fecha_inicio) . "' AND '" . mysqli_real_escape_string($conexion, $fecha_fin) . "'";
+    } elseif (!empty($fecha_inicio)) {
+        $where .= " AND DATE(fecha_ges) >= '" . mysqli_real_escape_string($conexion, $fecha_inicio) . "'";
+    } elseif (!empty($fecha_fin)) {
+        $where .= " AND DATE(fecha_ges) <= '" . mysqli_real_escape_string($conexion, $fecha_fin) . "'";
+    }
+}
 
 $sql = "SELECT * FROM vistagestiones $where ORDER BY fecha_ges DESC";
 $query = mysqli_query($conexion, $sql);
 
 while ($datos = mysqli_fetch_assoc($query)) {
-    // Limpieza de saltos de línea y símbolos de fórmula
-    $comentario = str_replace(array("\r", "\n"), " ", $datos['comentario_ges']);
-    if (strpos($comentario, '-') === 0 || strpos($comentario, '=') === 0) {
+    // Limpieza de saltos de línea, símbolos de fórmula y caracteres delimitadores
+    $comentario = str_replace(array("\r", "\n", "\t", ",", ";", '"', "'"), " ", $datos['comentario_ges']);
+    // Quitar múltiples espacios en blanco que pudieran generarse
+    $comentario = preg_replace('/\s+/', ' ', $comentario);
+    $comentario = trim($comentario);
+    
+    if (strpos($comentario, '-') === 0 || strpos($comentario, '=') === 0 || strpos($comentario, '+') === 0) {
         $comentario = " " . $comentario;
     }
 

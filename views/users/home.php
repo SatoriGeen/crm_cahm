@@ -25,7 +25,7 @@ if ($stmt) {
 }
 
 // ✅ Control de acceso por rol (en lugar de lista blanca hardcodeada)
-$es_admin = ((int)$_SESSION['rol'] === 1);
+$es_admin = in_array((int)$_SESSION['rol'], [1, 7]);
 ?>
 
 <?php

@@ -8,6 +8,11 @@ if (!isset($_SESSION['usuario'], $_SESSION['id_usuario'])) {
     echo '<script>alert("Sesión expirada."); window.location="../../index.php";</script>';
     exit;
 }
+// ✅ Validar Rol
+if ((!isset($_SESSION['rol']) || (int)$_SESSION['rol'] !== 1) && $_SESSION['usuario'] !== 'HEMJ870304') {
+    echo '<script>alert("No tienes permisos suficientes para validar pagos."); history.back();</script>';
+    exit;
+}
 
 $u       = (int)$_SESSION['id_usuario'];
 $usuario = $_SESSION['usuario'];

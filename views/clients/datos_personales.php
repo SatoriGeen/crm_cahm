@@ -135,7 +135,7 @@ include("../inc/navbar.php");
             Vistas y Consultas
         </button>
         <ul class="dropdown-menu">
-            <?php if ($_SESSION['rol'] == 4 || $_SESSION['rol'] == 1 || $_SESSION['usuario'] == "HEMR890328" || $_SESSION['usuario'] == "PEOJ000414") { ?>
+            <?php if ($_SESSION['rol'] == 4 || in_array((int)$_SESSION['rol'], [1, 7]) || $_SESSION['usuario'] == "HEMR890328" || $_SESSION['usuario'] == "PEOJ000414") { ?>
                 <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop">Búsqueda</button></li>
             <?php } ?>
             
@@ -149,19 +149,19 @@ include("../inc/navbar.php");
             Operaciones
         </button>
         <ul class="dropdown-menu">
-            <?php if ($_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "PEOJ000414" || $_SESSION['usuario'] == "HEMR890328" || $_SESSION['usuario'] == "AASA940320" || $_SESSION['usuario'] == "REMR590904") { ?>
+            <?php if (in_array((int)$_SESSION['rol'], [1, 7]) || $_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "PEOJ000414" || $_SESSION['usuario'] == "HEMR890328" || $_SESSION['usuario'] == "AASA940320" || $_SESSION['usuario'] == "REMR590904") { ?>
                 <li><button class="dropdown-item" type="button" data-bs-toggle="offcanvas" data-bs-target="#registro">Registrar Pago</button></li>
             <?php } ?>
             
             <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#tareas">Registrar tarea</button></li>
             
-            <?php if ($_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "HEMR890328" || $_SESSION['usuario'] == "AASA940320" || $_SESSION['usuario'] == "PEOJ000414") { ?>
+            <?php if (in_array((int)$_SESSION['rol'], [1, 7]) || $_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "HEMR890328" || $_SESSION['usuario'] == "AASA940320" || $_SESSION['usuario'] == "PEOJ000414") { ?>
                 <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#tareas_registradas" data-expediente="<?php echo $expediente; ?>">Tareas registradas</button></li>
             <?php } ?>
         </ul>
     </div>
 
-    <?php if ($_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "HEMR890328" || $_SESSION['usuario'] == "AASA940320" || $_SESSION['usuario'] == "PEOJ000414") { ?>
+    <?php if (in_array((int)$_SESSION['rol'], [1, 7]) || $_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "HEMR890328" || $_SESSION['usuario'] == "AASA940320" || $_SESSION['usuario'] == "PEOJ000414") { ?>
     <div class="dropdown">
         <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
             Documentos Legales
@@ -230,7 +230,7 @@ include("../inc/navbar.php");
             <?php //funcion para mostrar con nombre si la cuenta esta activa o no 
             if ($datos['activo_cu'] == 1) { ?> <h4><span class="badge bg-success">Activo</span></h4> <?php } else if ($datos['activo_cu'] == 0) { ?><h4><span class="badge bg-danger">Inactivo</span></h4> <?php } ?>
 
-            <?php if ($_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "HEMR890328") { ?>
+            <?php if (in_array((int)$_SESSION['rol'], [1, 7]) || $_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "HEMR890328") { ?>
 
                 <form action="../../app/clients/activa_cuenta.php" method="post" style="display:inline;">
                     <input type="hidden" name="id" value="<?php echo $datos['id_cuenta']; ?>">
@@ -287,7 +287,7 @@ include("../inc/navbar.php");
                     </a>
                 </li>
 
-                <?php if ($_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "PEOJ000414" || $_SESSION['usuario'] == "HEMR890328" || $_SESSION['usuario'] == "AASA940320" || $_SESSION['usuario'] == "REMR590904") { ?>
+                <?php if (in_array((int)$_SESSION['rol'], [1, 7]) || $_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "PEOJ000414" || $_SESSION['usuario'] == "HEMR890328" || $_SESSION['usuario'] == "AASA940320" || $_SESSION['usuario'] == "REMR590904") { ?>
 
                     <li class="nav-item" role="presentation">
                         <a class="nav-link" data-bs-toggle="tab" href="#pagseg" aria-selected="false" role="tab" tabindex="-1">Pagos registrados segac</a>
@@ -295,7 +295,7 @@ include("../inc/navbar.php");
 
                 <?php } ?>
 
-                <?php if ($_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "PEGE850701" || $_SESSION['usuario'] == "HEMR890328" || $_SESSION['usuario'] == "AICB050703" || $_SESSION['usuario'] == "JICJ011205" || $_SESSION['usuario'] == "AASA940320") { ?>
+                <?php if (in_array((int)$_SESSION['rol'], [1, 7]) || $_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "PEGE850701" || $_SESSION['usuario'] == "HEMR890328" || $_SESSION['usuario'] == "AICB050703" || $_SESSION['usuario'] == "JICJ011205" || $_SESSION['usuario'] == "AASA940320") { ?>
 
                     <li class="nav-item" role="presentation">
                         <a class="nav-link" data-bs-toggle="tab" href="#demandas" aria-selected="false" role="tab" tabindex="-1">Proceso para demandas</a>
@@ -570,7 +570,7 @@ include("../inc/navbar.php");
                 <!-- Datos historico de pagos -->
                 <div class="tab-pane fade" id="pagos" role="tabpanel">
 
-                    <?php if ($_SESSION['rol'] == 1) { ?>
+                    <?php if (in_array((int)$_SESSION['rol'], [1, 7])) { ?>
                         <div class="mb-2">
                             <a href="../../app/clients/excel_descargar_pagos.php?id=<?php echo $id; ?>" class="btn btn-success" role="button">Descargar</a>
                         </div>
@@ -584,7 +584,7 @@ include("../inc/navbar.php");
                                 <th>MONTO</th>
                                 <th>FECHA</th>
                                 <th>SUCURSAL</th>
-                                <?php if ($_SESSION['usuario'] == "HEMJ870304") { ?>
+                                <?php if ($_SESSION['rol'] == 1 || $_SESSION['usuario'] == "HEMJ870304") { ?>
                                     <th>ACCIÓN</th>
                                 <?php } ?>
 
@@ -608,7 +608,7 @@ include("../inc/navbar.php");
                                     <td><?php echo $pag['fecha_hp']; ?></td>
                                     <td><?php echo $pag['sucursal_hp']; ?></td>
                                     <td>
-                                        <?php if ($_SESSION['usuario'] == "HEMJ870304") { ?>
+                                        <?php if ($_SESSION['rol'] == 1 || $_SESSION['usuario'] == "HEMJ870304") { ?>
                                             <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#eliminarpagonorm<?php echo $pag['id_hispago']; ?>">
                                                 <span class="material-symbols-outlined">delete</span>
                                             </button>
@@ -618,7 +618,7 @@ include("../inc/navbar.php");
 
                             <?php
                                 // Agregar modal a la variable
-                                if ($_SESSION['usuario'] == "HEMJ870304") {
+                                if ($_SESSION['rol'] == 1 || $_SESSION['usuario'] == "HEMJ870304") {
                                     $modales .= '
                     <div class="modal fade" tabindex="-1" id="eliminarpagonorm' . $pag['id_hispago'] . '">
                         <div class="modal-dialog modal-dialog-scrollable">
@@ -755,7 +755,7 @@ include("../inc/navbar.php");
 
                         <div class="row">
                             <div>
-                                <?php if ($_SESSION['rol'] == 1 || $_SESSION['usuario'] == "PEGE850701" || $_SESSION['usuario'] == "HEMR890328") { ?>
+                                <?php if (in_array((int)$_SESSION['rol'], [1, 7]) || $_SESSION['usuario'] == "PEGE850701" || $_SESSION['usuario'] == "HEMR890328") { ?>
                                     <button type="button" class="btn btn-success" data-bs-toggle="offcanvas" href="#intereses" role="button" aria-controls="offcanvasExample">
                                         Cálculo de intereses
                                     </button>
@@ -937,7 +937,7 @@ include("../inc/navbar.php");
                     </div>
 
                     <div class="table-responsive">
-<table class="table table-sm" id="ges-tab">
+<table class="table table-sm text-start" id="ges-tab">
                         <thead>
                             <tr class="table-light">
                                 <th>OPCIONES</th>
@@ -954,9 +954,38 @@ include("../inc/navbar.php");
                             $ges = mysqli_query($conexion, "SELECT * FROM vistagestiones WHERE expediente_cu='$expediente' ORDER BY fecha_ges DESC");
                             while ($gestiones = mysqli_fetch_assoc($ges)) {
                                 $comentario_texto = $gestiones['comentario_ges'];
-                                $is_automatic = strpos($comentario_texto, ' | ') !== false;
+                                $clave_ac = trim($gestiones['clave_ac'] ?? '');
+                                $clave_re = trim($gestiones['clave_re'] ?? '');
+                                
+                                $is_automatic = false;
+                                
+                                // Detección de mensajes de sistema antiguos y nuevos
+                                if (strcasecmp($clave_ac, 'Sistemas') === 0) {
+                                    $is_automatic = true;
+                                } elseif (strcasecmp($clave_re, 'Edita pago') === 0 || strcasecmp($clave_re, 'Valida pago') === 0) {
+                                    $is_automatic = true;
+                                } elseif (strpos($comentario_texto, 'Se modifica pago') === 0 || strpos($comentario_texto, 'Se elimina pago') === 0 || strpos($comentario_texto, 'Se valida pago') === 0) {
+                                    $is_automatic = true;
+                                } elseif (strpos($comentario_texto, 'Cambios en ID TAREA:') === 0 || strpos($comentario_texto, 'Tarea registrada:') === 0 || strpos($comentario_texto, 'Se marca tarea como completada.') === 0 || strpos($comentario_texto, 'Se actualizan datos de tarea:') === 0 || strpos($comentario_texto, 'Se actualizó la tarea ID') === 0) {
+                                    $is_automatic = true;
+                                } elseif (strpos($comentario_texto, 'Previene: ') === 0 && strpos($comentario_texto, 'Exhorto: ') !== false) {
+                                    $is_automatic = true;
+                                } elseif (strpos($comentario_texto, 'Nombre actuario: ') === 0 && strpos($comentario_texto, 'Fecha de cita: ') !== false) {
+                                    $is_automatic = true;
+                                } elseif (strpos($comentario_texto, 'Actuario: ') === 0 && strpos($comentario_texto, 'Fecha cita: ') !== false) {
+                                    $is_automatic = true;
+                                } elseif (strpos($comentario_texto, 'Fecha cita: ') === 0 && strpos($comentario_texto, 'Fecha de próxima revisión: ') !== false) {
+                                    $is_automatic = true;
+                                } elseif (strpos($comentario_texto, 'SE ACTUALIZA BUSQUEDA:') === 0) {
+                                    $is_automatic = true;
+                                } elseif (strpos($comentario_texto, ' | ') !== false && strpos($comentario_texto, ' -> ') !== false) {
+                                    $is_automatic = true;
+                                } elseif (stripos($gestiones['usuario'] ?? '', 'SISTEMA') !== false) {
+                                    $is_automatic = true;
+                                }
+
                                 $data_tipo = $is_automatic ? 'automatico' : 'manual';
-                                $badge_html = $is_automatic ? '<span class="badge bg-secondary mb-1">Sistema</span><br>' : '<span class="badge bg-success mb-1">Gestor</span><br>';
+                                $badge_html = $is_automatic ? '<span class="badge bg-secondary mb-1"><i class="bi bi-robot"></i> Sistema</span><br>' : '<span class="badge bg-success mb-1"><i class="bi bi-person-fill"></i> Gestor</span><br>';
                             ?>
                                 <tr data-tipo="<?php echo $data_tipo; ?>">
                                     <td>
@@ -1176,7 +1205,7 @@ include("../inc/navbar.php");
                                         <td><?php echo $pagseg['estatus_ps']; ?></td>
                                         <td>
                                             <?php
-                                            if ($pagseg['estatus_ps'] !== 'Validado' && $usuarioActual === 'HEMJ870304') { // verifica si estatus esta "validado"
+                                            if ($pagseg['estatus_ps'] !== 'Validado' && ($_SESSION['rol'] == 1 || $usuarioActual === 'HEMJ870304')) { // verifica si estatus esta "validado"
                                             ?>
 
                                                 <a href="../../app/clients/valida_pag.php?id=<?php echo $pagseg['id_pago']; ?>" class="link">
@@ -1229,30 +1258,7 @@ include("../inc/navbar.php");
 
                                         </td>
                                     </tr>
-                                    <!-- Modal de eliminar pago -->
-                                    <div class="modal" tabindex="-1" id="eliminarpago<?php echo $pagseg['id_pago']; ?>">
-                                        <div class="modal-dialog modal-dialog-scrollable">
-                                            <div class="modal-content">
-                                                <div class="modal-header">
-                                                    <h5 class="modal-title" id="exampleModalLabel">¿Desea eliminar este pago?</h5>
-                                                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                                                        <span aria-hidden="true">&times;</span>
-                                                    </button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    Si lo elimina no podrá recuperar la información.
-                                                </div>
-                                                <div class="modal-footer">
-                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                                                    <a href="../../app/clients/del_pag.php?id=<?php echo $pagseg['id_pago']; ?>" class="link">
-                                                        <button type="button" class="btn btn-danger">Eliminar</button>
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- Fin modal de eliminar pago -->
-                            <?php
+                                <?php
 
                                 }
                             } // Cierre del while
@@ -1267,9 +1273,7 @@ include("../inc/navbar.php");
 
 
                 <!-- INICIO PROCESO PARA DEMANDAS -->
-
-                <div id="myTabContent" class="tab-content">
-                    <div class="tab-pane fade" id="demandas" role="tabpanel">
+                <div class="tab-pane fade" id="demandas" role="tabpanel">
                         <div class="table-responsive">
 <table class="table table-sm" id="ges-tab">
                             <tbody>
@@ -1326,7 +1330,7 @@ include("../inc/navbar.php");
 
                                 <div class="row">
                                     <div>
-                                        <?php if ($_SESSION['rol'] == 1 || $_SESSION['usuario'] == "HEMR890328" || $_SESSION['usuario'] == "PEGE850701") { ?>
+                                        <?php if (in_array((int)$_SESSION['rol'], [1, 7]) || $_SESSION['usuario'] == "HEMR890328" || $_SESSION['usuario'] == "PEGE850701") { ?>
                                             <button type="button" class="btn btn-success" data-bs-toggle="offcanvas" href="#intereses" role="button" aria-controls="offcanvasExample">
                                                 Cálculo de intereses
                                             </button>
@@ -1335,7 +1339,7 @@ include("../inc/navbar.php");
                                 </div>
 
                                 <div class="mt-3 col-auto">
-                                    <?php if ($_SESSION['usuario'] == "HEMJ870304") { ?>
+                                    <?php if (in_array((int)$_SESSION['rol'], [1, 7]) || $_SESSION['usuario'] == "HEMJ870304") { ?>
                                         <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoUno<?php echo $demandamOne['ID_DEMANDA'] ?? ''; ?>">
                                             Actualizar Proceso 1
                                         </button>
@@ -1457,7 +1461,7 @@ include("../inc/navbar.php");
                                 <hr>
 
                                 <div class="col-auto">
-                                    <?php if ($_SESSION['usuario'] == "HEMJ870304") { ?>
+                                    <?php if (in_array((int)$_SESSION['rol'], [1, 7]) || $_SESSION['usuario'] == "HEMJ870304") { ?>
                                         <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoDos<?php echo $demandamTwo['ID_DEMANDA'] ?? ''; ?>">
                                             Actualizar Proceso 2
                                         </button>
@@ -1535,11 +1539,11 @@ include("../inc/navbar.php");
                                 <hr>
 
                                 <!-- Datos de demandamACT -->
-                                <?php if ($_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "PEGE850701" || $_SESSION['usuario'] == "AICB050703" || $_SESSION['usuario'] == "HEMR890328") { ?>
+                                <?php if (in_array((int)$_SESSION['rol'], [1, 7]) || $_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "PEGE850701" || $_SESSION['usuario'] == "AICB050703" || $_SESSION['usuario'] == "HEMR890328") { ?>
 
 
                                     <div class="col-auto">
-                                        <?php if ($_SESSION['usuario'] == "HEMJ870304") { ?>
+                                        <?php if (in_array((int)$_SESSION['rol'], [1, 7]) || $_SESSION['usuario'] == "HEMJ870304") { ?>
                                             <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoTres<?php echo $demandamACT['ID_DEMANDA'] ?? ''; ?>">
                                                 Actualizar Proceso 3
                                             </button>
@@ -1579,7 +1583,7 @@ include("../inc/navbar.php");
                                 <?php } ?>
 
                                 <div class="col-auto">
-                                    <?php if ($_SESSION['usuario'] == "HEMJ870304") { ?>
+                                    <?php if (in_array((int)$_SESSION['rol'], [1, 7]) || $_SESSION['usuario'] == "HEMJ870304") { ?>
                                         <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoCuatro<?php echo $demandamThree['ID_DEMANDA'] ?? ''; ?>">
                                             Actualizar Proceso 4
                                         </button>
@@ -1618,7 +1622,7 @@ include("../inc/navbar.php");
                                 <hr>
 
                                 <div class="col-auto">
-                                    <?php if ($_SESSION['usuario'] == "HEMJ870304") { ?>
+                                    <?php if (in_array((int)$_SESSION['rol'], [1, 7]) || $_SESSION['usuario'] == "HEMJ870304") { ?>
                                         <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoCinco<?php echo $demandamFour['ID_DEMANDA'] ?? ''; ?>">
                                             Actualizar Proceso 5
                                         </button>
@@ -1655,7 +1659,6 @@ include("../inc/navbar.php");
 
                             </tbody>
                         </table>
-</div>
                     </div>
                 </div>
 
@@ -1706,7 +1709,7 @@ include("../inc/navbar.php");
 
                                         <td>
 
-                                            <?php if ($_SESSION['rol'] == 4 || $_SESSION['rol'] == 1): ?>
+                                            <?php if ($_SESSION['rol'] == 4 || in_array((int)$_SESSION['rol'], [1, 7])): ?>
                                                 <button type="button" class="btn btn-warning  m-2" data-bs-toggle="modal" data-bs-target="#actualizarbsq<?php echo $busqueda['id_busqueda'];  ?>">
                                                     Actualizar
                                                 </button>

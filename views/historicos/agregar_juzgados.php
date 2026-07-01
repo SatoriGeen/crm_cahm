@@ -1,7 +1,6 @@
 <?php
 session_start();
-if (!isset($_SESSION['rol']) || $_SESSION['estado'] != 1) {
-    session_destroy();
+if (!isset($_SESSION['rol'], $_SESSION['estado']) || (int)$_SESSION['estado'] !== 1 || !in_array((int)$_SESSION['rol'], [1, 7])) {  session_destroy();
     header("Location: ../../index.php");
     exit();
 }

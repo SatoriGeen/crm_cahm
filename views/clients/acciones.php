@@ -3,12 +3,12 @@ require_once("../../config/conexion.php");
 
 
 session_start();
-if(!isset($_SESSION['rol'])){
-  echo '<script> window.location="../../index.php"; </script>';
+if (!isset($_SESSION['rol']) || (int)$_SESSION['rol'] !== 1) {
+    echo '<script> window.location="../../index.php"; </script>';
     session_destroy();
     die();
-}else if($_SESSION['estado']!=1){
-  echo '<script> window.location="../../index.php"; </script>';
+} else if ($_SESSION['estado'] != 1) {
+    echo '<script> window.location="../../index.php"; </script>';
     session_destroy();
     die();
 }

@@ -75,7 +75,7 @@ include ("../inc/navbar.php");
             ?>
             <tr>
                 <td>
-                <?php if($_SESSION['rol']==1){ ?>
+                <?php if(in_array((int)$_SESSION['rol'], [1, 7])){ ?>
                 <button class="btn btn-danger"  data-bs-toggle="modal"
                    data-bs-target="#eliminar<?php echo $busqueda['id_busqueda'];?>">
                    <span class="material-symbols-outlined">

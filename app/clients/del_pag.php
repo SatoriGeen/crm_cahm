@@ -3,9 +3,9 @@ require_once("../../config/conexion.php");
 session_start();
 
 // ✅ Validar sesión
-if (!isset($_SESSION['usuario'], $_SESSION['id_usuario'])) {
+if (!isset($_SESSION['usuario'], $_SESSION['id_usuario']) || !isset($_SESSION['rol']) || (int)$_SESSION['rol'] !== 1) {
     http_response_code(403);
-    echo '<script>alert("Sesión expirada."); window.location="../../index.php";</script>';
+    echo '<script>alert("Acceso denegado. Permisos insuficientes."); window.location="../../index.php";</script>';
     exit;
 }
 

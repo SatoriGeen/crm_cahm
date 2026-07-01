@@ -4,8 +4,12 @@ require_once("../../config/conexion.php");
 session_start();
 
 // ✅ Control de acceso por ROL (en lugar de lista blanca hardcodeada)
-// Solo administradores (rol=1) acceden a esta vista
-if (!isset($_SESSION['rol'], $_SESSION['estado']) || (int)$_SESSION['estado'] !== 1 || (int)$_SESSION['rol'] !== 1) {
+// Administradores (rol=1) y supervisores autorizados acceden a esta vista
+$_acceso_permitido = isset($_SESSION['rol'], $_SESSION['estado'])
+    && (int)$_SESSION['estado'] === 1
+    && (in_array((int)$_SESSION['rol'], [1, 7]) || $_SESSION['usuario'] === 'HEMR890328');
+
+if (!$_acceso_permitido) {
     session_unset();
     session_destroy();
     header("Location: ../../index.php");

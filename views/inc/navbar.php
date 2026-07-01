@@ -1,7 +1,7 @@
 <?php
 // navbar.php — Verificar que la sesión esté activa
 if (!isset($_SESSION['usuario'])) {
-    die("Sesión no válida.");
+  die("Sesión no válida.");
 }
 
 $usuario = $_SESSION['usuario'];
@@ -18,44 +18,44 @@ $stmtCount = $conexion->prepare("
       AND usuario_asignado_a_tarea = ?
 ");
 if (!$stmtCount) {
-    error_log('[navbar.php] Prepare query conteo tareas falló: ' . $conexion->error);
-    $totalAtrasadas = $totalHoy = $totalPendientes = 0;
+  error_log('[navbar.php] Prepare query conteo tareas falló: ' . $conexion->error);
+  $totalAtrasadas = $totalHoy = $totalPendientes = 0;
 } else {
-    $stmtCount->bind_param("s", $usuario);
-    $stmtCount->execute();
-    $rowCount = $stmtCount->get_result()->fetch_assoc();
-    $stmtCount->close();
-    $totalAtrasadas  = (int)($rowCount['atrasadas']  ?? 0);
-    $totalHoy        = (int)($rowCount['hoy']        ?? 0);
-    $totalPendientes = (int)($rowCount['pendientes'] ?? 0);
+  $stmtCount->bind_param("s", $usuario);
+  $stmtCount->execute();
+  $rowCount = $stmtCount->get_result()->fetch_assoc();
+  $stmtCount->close();
+  $totalAtrasadas  = (int)($rowCount['atrasadas']  ?? 0);
+  $totalHoy        = (int)($rowCount['hoy']        ?? 0);
+  $totalPendientes = (int)($rowCount['pendientes'] ?? 0);
 }
 $totalGeneral = $totalAtrasadas + $totalHoy + $totalPendientes;
 
 // ✅ Prepared Statement para nombre del usuario
 $stmtN = $conexion->prepare("SELECT nom_u FROM USUARIOS WHERE usuario = ? LIMIT 1");
 if (!$stmtN) {
-    error_log('[navbar.php] Prepare query nombre falló: ' . $conexion->error);
-    $nombreUsuario = htmlspecialchars($usuario, ENT_QUOTES, 'UTF-8');
+  error_log('[navbar.php] Prepare query nombre falló: ' . $conexion->error);
+  $nombreUsuario = htmlspecialchars($usuario, ENT_QUOTES, 'UTF-8');
 } else {
-    $stmtN->bind_param("s", $usuario);
-    $stmtN->execute();
-    $rowN = $stmtN->get_result()->fetch_assoc();
-    $stmtN->close();
-    // ✅ Escapar el nombre antes de emitir al HTML (previene XSS)
-    $nombreUsuario = htmlspecialchars($rowN['nom_u'] ?? $usuario, ENT_QUOTES, 'UTF-8');
+  $stmtN->bind_param("s", $usuario);
+  $stmtN->execute();
+  $rowN = $stmtN->get_result()->fetch_assoc();
+  $stmtN->close();
+  // ✅ Escapar el nombre antes de emitir al HTML (previene XSS)
+  $nombreUsuario = htmlspecialchars($rowN['nom_u'] ?? $usuario, ENT_QUOTES, 'UTF-8');
 }
 ?>
 
 <style>
-@media (max-width: 768px) {
+  @media (max-width: 768px) {
     .navbar-brand {
-        max-width: 70vw;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        font-size: 0.9rem;
+      max-width: 70vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.9rem;
     }
-}
+  }
 </style>
 <nav class="navbar navbar-light bg-light fixed-top">
   <div class="container-fluid">
@@ -64,14 +64,14 @@ if (!$stmtN) {
     <a class="navbar-brand <?php echo ($totalGeneral > 0) ? 'text-danger fw-bold' : ''; ?>" href="#">
       <?php
       if ($totalGeneral > 0) {
-          $mensajes = [];
-          if ($totalAtrasadas  > 0) $mensajes[] = $totalAtrasadas  . ($totalAtrasadas  === 1 ? " tarea atrasada"  : " tareas atrasadas");
-          if ($totalHoy        > 0) $mensajes[] = $totalHoy        . " para hoy";
-          if ($totalPendientes > 0) $mensajes[] = $totalPendientes . ($totalPendientes === 1 ? " pendiente"       : " pendientes");
-          // ✅ $nombreUsuario ya viene escapado
-          echo "⚠️ " . $nombreUsuario . " — tienes " . htmlspecialchars(implode(", ", $mensajes), ENT_QUOTES, 'UTF-8');
+        $mensajes = [];
+        if ($totalAtrasadas  > 0) $mensajes[] = $totalAtrasadas  . ($totalAtrasadas  === 1 ? " tarea atrasada"  : " tareas atrasadas");
+        if ($totalHoy        > 0) $mensajes[] = $totalHoy        . " para hoy";
+        if ($totalPendientes > 0) $mensajes[] = $totalPendientes . ($totalPendientes === 1 ? " pendiente"       : " pendientes");
+        // ✅ $nombreUsuario ya viene escapado
+        echo "⚠️ " . $nombreUsuario . " — tienes " . htmlspecialchars(implode(", ", $mensajes), ENT_QUOTES, 'UTF-8');
       } else {
-          echo $nombreUsuario;
+        echo $nombreUsuario;
       }
       ?>
     </a>
@@ -102,7 +102,9 @@ if (!$stmtN) {
                 <li><a class="dropdown-item" href="../users/rol.php">Roles</a></li>
               </ul>
             </li>
+          <?php } ?>
 
+          <?php if ((int)$_SESSION['rol'] === 1) { ?>
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle" href="#" id="offcanvasNavbarDropdownCodigos" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                 Códigos
@@ -120,11 +122,9 @@ if (!$stmtN) {
 
           <?php
           $rol_sesion = (int)$_SESSION['rol'];
-          // ✅ Usar roles en lugar de usuarios hardcodeados
-          $es_historicos = in_array($rol_sesion, [1, 6]);
-          // Para secciones especiales se mantiene verificación por usuario como fallback
-          $usuario_sesion = $_SESSION['usuario'];
-          $tiene_historicos = $es_historicos || in_array($usuario_sesion, ["PEOJ000414", "AASA940320"]);
+          // ✅ Verificación pura basada en roles (evita conflictos futuros de hardcode)
+          $tiene_historicos = in_array($rol_sesion, [1, 6, 7]);
+          $es_historicos = $tiene_historicos;
           ?>
           <?php if ($tiene_historicos) { ?>
             <li class="nav-item dropdown">
@@ -136,17 +136,16 @@ if (!$stmtN) {
                 <?php if ($es_historicos) { ?>
                   <li><a class="dropdown-item" href="../users/users_ges.php">Gestiones</a></li>
                 <?php } ?>
-                <?php if ($rol_sesion === 1) { ?>
+                <?php if ((int)$rol_sesion === 1) { ?>
                   <li><a class="dropdown-item" href="../historicos/dat_pag.php">Pago a cuentas</a></li>
+                <?php } ?>
+                <?php if (in_array((int)$rol_sesion, [1, 7])) { ?>
                   <li><a class="dropdown-item" href="../historicos/agregar_juzgados.php">Agregar nuevo juzgado</a></li>
                 <?php } ?>
               </ul>
             </li>
           <?php } ?>
 
-          <li class="nav-item">
-            <a class="nav-link active" target="_blank" href="http://tickets.cahm.com.mx">Tickets</a>
-          </li>
 
           <li class="nav-item">
             <a class="nav-link active" href="../../app/users/log_out.php">Cerrar Sesión</a>

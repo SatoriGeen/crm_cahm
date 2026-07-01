@@ -12,9 +12,12 @@ if (empty($expediente_lt)) {
     echo "<div class='alert alert-warning'>No se encontró el expediente.</div>";
 } else {
     // Obtenemos todas las tareas del expediente
-    $sql_tl = "SELECT t.*, CONCAT(u.nom_u, ' ', u.apellidop_u) as nombre_ejecutivo 
+    $sql_tl = "SELECT t.*, 
+                      CONCAT(u.nom_u, ' ', u.apellidop_u) as nombre_ejecutivo,
+                      CONCAT(u2.nom_u, ' ', u2.apellidop_u) as nombre_asignador
                FROM TAREAS t 
                LEFT JOIN USUARIOS u ON t.usuario_asignado_a_tarea = u.usuario 
+               LEFT JOIN USUARIOS u2 ON t.usuario_ingreso = u2.usuario
                WHERE t.expediente_cu = '$expediente_lt' 
                ORDER BY t.id_tarea DESC";
     $res_tl = mysqli_query($conexion, $sql_tl);
@@ -191,18 +194,28 @@ if (empty($expediente_lt)) {
                     <strong>Descripción:</strong> <?= nl2br(htmlspecialchars($t['descripcion_tarea'])) ?>
                 </div>
 
-                <div class="row bg-light p-2 rounded border">
-                    <div class="col-md-4">
-                        <small class="text-muted d-block">Asignado a:</small>
+                <div class="row bg-light p-2 rounded-top border border-bottom-0">
+                    <div class="col-md-4 mb-2 mb-md-0">
+                        <small class="text-muted d-block">Asignada por:</small>
+                        <span class="fw-bold text-dark"><i class="bi bi-person-fill-up"></i> <?= htmlspecialchars($t['nombre_asignador'] ?: ($t['usuario_ingreso'] ?: 'Sistema')) ?></span>
+                    </div>
+                    <div class="col-md-4 mb-2 mb-md-0">
+                        <small class="text-muted d-block">Asignada a:</small>
                         <span class="fw-bold text-dark"><i class="bi bi-person-badge"></i> <?= htmlspecialchars($t['nombre_ejecutivo'] ?: $t['usuario_asignado_a_tarea']) ?></span>
                     </div>
                     <div class="col-md-4">
-                        <small class="text-muted d-block">Juzgado:</small>
-                        <span class="fw-bold text-dark"><?= htmlspecialchars($t['juzgado_tarea'] ?: 'N/A') ?></span>
+                        <small class="text-muted d-block">Juzgado Origen:</small>
+                        <span class="fw-bold text-dark"><i class="bi bi-bank"></i> <?= htmlspecialchars($t['juzgado_tarea'] ?: 'N/A') ?></span>
+                    </div>
+                </div>
+                <div class="row bg-light p-2 rounded-bottom border">
+                    <div class="col-md-4 mb-2 mb-md-0">
+                        <small class="text-muted d-block">Exp. Juzgado:</small>
+                        <span class="fw-bold text-dark"><i class="bi bi-folder2-open"></i> <?= htmlspecialchars($t['expediente_juzgado'] ?: 'N/A') ?></span>
                     </div>
                     <div class="col-md-4">
-                        <small class="text-muted d-block">Exp. Juzgado:</small>
-                        <span class="fw-bold text-dark"><?= htmlspecialchars($t['expediente_juzgado'] ?: 'N/A') ?></span>
+                        <small class="text-muted d-block">Exhorto:</small>
+                        <span class="fw-bold text-dark"><i class="bi bi-file-earmark-text"></i> <?= htmlspecialchars($t['numero_exhorto'] ?: 'N/A') ?></span>
                     </div>
                 </div>
 

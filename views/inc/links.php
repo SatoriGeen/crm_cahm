@@ -55,4 +55,4 @@
     </style>
     <title>CAHM</title>
 </head>
-<body class="text-center container">
+<body class="text-center">

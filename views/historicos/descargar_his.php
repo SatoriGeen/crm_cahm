@@ -33,35 +33,31 @@ include("../inc/navbar.php");
 <br>
 
 <section class="container p-5">
-  <?php if ($_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "HEMR890328"): ?>
+  <?php if (in_array((int)$_SESSION['rol'], [1, 7])): ?>
     <div class="mb-3">
+      <h5 class="mb-3">Descargas de Macros y Búsquedas</h5>
       <a href="../../app/clients/excel_busqueda_macro.php" class="btn btn-success mb-2">Datos de búsquedas para macro "cuentas en general"</a>
       <a href="../../app/clients/excel_busqueda_macro_activas.php" class="btn btn-success mb-2">Datos de búsquedas para macro "cuentas activas"</a>
       <a href="../../app/clients/excel_bsq.php" class="btn btn-success mb-2">Historico de búsquedas</a>
       <a href="../../app/clients/excel_busquedas_activas.php" class="btn btn-success mb-2">Historico de búsquedas "cuentas activas"</a>
     </div>
-  <?php endif; ?>
-  <!-- Descargas condicionales - solo para usuario específico -->
-  <?php if ($_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "HEMR890328" || $_SESSION['usuario'] == "PEOJ000414" || $_SESSION['usuario'] == "AASA940320"): ?>
-    <div class="mb-3">
+
+    <div class="mb-3 mt-4">
+      <h5 class="mb-3">Procesos Legales</h5>
       <a href="../../app/clients/excel_descargar_proceso_one.php" class="btn btn-success mb-2">Proceso 1</a>
       <a href="../../app/clients/excel_descargar_proceso_two.php" class="btn btn-success mb-2">Proceso 2</a>
       <a href="../../app/clients/excel_descargar_proceso_act.php" class="btn btn-success mb-2">Proceso 3</a>
       <a href="../../app/clients/excel_descargar_proceso_three.php" class="btn btn-success mb-2">Proceso 4</a>
       <a href="../../app/clients/excel_descargar_proceso_four.php" class="btn btn-success mb-2">Proceso 5</a>
-      <?php if ($_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "HEMR890328"): ?>
-        <a href="../../app/clients/excel_descargarpagseg.php" class="btn btn-success mb-2">Pagos SEGAC registrados</a>
-        <a href="../../app/clients/excel_descargar_cartera_seg.php" class="btn btn-success mb-2">Cuentas SEGAC</a>
-        <a href="../../app/clients/excel_descargar_p_gen.php" class="btn btn-success mb-2">Pagos "cuentas en general"</a>
-        <a href="../../app/clients/excel_descargar_dem.php" class="btn btn-success mb-2">Demandas en proceso</a>
-        <a href="../../app/clients/excel_descargar_direcciones_dem.php" class="btn btn-success mb-2">Direcciones</a>
-      <?php endif; ?>
     </div>
-  <?php endif; ?>
 
-  <?php if ($_SESSION['usuario'] == "PEGE850701" || $_SESSION['usuario'] == "HEMR890328" || $_SESSION['usuario'] == "AICB050703"): ?>
-    <div class="mb-3">
+    <div class="mb-3 mt-4">
+      <h5 class="mb-3">Financieras, Judiciales y Consultas</h5>
+      <a href="../../app/clients/excel_descargarpagseg.php" class="btn btn-success mb-2">Pagos SEGAC registrados</a>
+      <a href="../../app/clients/excel_descargar_cartera_seg.php" class="btn btn-success mb-2">Cuentas SEGAC</a>
+      <a href="../../app/clients/excel_descargar_p_gen.php" class="btn btn-success mb-2">Pagos "cuentas en general"</a>
       <a href="../../app/clients/excel_descargar_dem.php" class="btn btn-success mb-2">Demandas en proceso</a>
+      <a href="../../app/clients/excel_descargar_direcciones_dem.php" class="btn btn-success mb-2">Direcciones</a>
       <a href="../../app/clients/excel_descargar_cons.php" class="btn btn-success mb-2">Consultas</a>
     </div>
   <?php endif; ?>

@@ -36,124 +36,52 @@ include ("../inc/navbar.php");
     $queryCodigos=mysqli_query($conexion,"SELECT * FROM RESULTADOS");
     $queryUsuarios=mysqli_query($conexion,"SELECT * FROM USUARIOS");
 ?>
-  <div class="row">
-    <!-- Buscar Gestiones para ver en Pantalla -->
-    <div class="col-lg-6 mb-4">
+  <div class="row justify-content-center">
+    <!-- Descargar Histórico en Excel -->
+    <div class="col-lg-8 mb-4">
       <div class="card shadow-sm h-100">
-        <div class="card-header bg-primary text-white">Buscar Gestiones (Pantalla)</div>
+        <div class="card-header bg-success text-white">Descargar Histórico de Gestiones (Excel)</div>
         <div class="card-body">
-          <form action="#" method="post">
-            <div class="form-group">
-              <label class="mb-2">Buscar por Nombre de Usuario:</label>
-              <div class="input-group">
-                <input type="text" class="form-control" name="usuario" placeholder="Ej. PEOJ000414" required>
-                <button type="submit" name="buscar" class="btn btn-primary">Buscar</button>
-              </div>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-
-    <!-- Descargar Histórico en Excel (Movido de ges_his.php) -->
-    <div class="col-lg-6 mb-4">
-      <div class="card shadow-sm h-100">
-        <div class="card-header bg-success text-white">Descargar Histórico Completo (Excel)</div>
-        <div class="card-body">
-          <form action="../../app/clients/excel_ges.php" method="post" class="row g-2 align-items-end">
-            <div class="col-md-5">
+          <form action="../../app/clients/excel_ges.php" method="post" class="row g-2">
+            <div class="col-md-4">
               <label class="form-label mb-1">Usuario</label>
-              <select class="form-select" name="usuario" required>
-                <option value="">Selecciona</option>
+              <select class="form-select" name="usuario">
+                <option value="">Todos</option>
                 <?php while($usr=mysqli_fetch_array($queryUsuarios)){ ?>
                   <option value="<?= htmlspecialchars($usr[2]) ?>"><?= htmlspecialchars($usr[2]) ?></option>
                 <?php } ?>
               </select>
             </div>
-            <div class="col-md-5">
+            <div class="col-md-4">
               <label class="form-label mb-1">Código de Resultado</label>
-              <select class="form-select" name="codigo" required>
-                <option value="">Selecciona</option>
+              <select class="form-select" name="codigo">
+                <option value="">Todos</option>
                 <?php while($codigo=mysqli_fetch_array($queryCodigos)){ ?>
                   <option value="<?= htmlspecialchars($codigo[2]) ?>"><?= htmlspecialchars($codigo[2]) ?></option>
                 <?php } ?>
               </select>
             </div>
-            <div class="col-md-2">
-              <button type="submit" class="btn btn-success w-100">Descargar</button>
+            <div class="col-md-4">
+              <label class="form-label mb-1">Expediente</label>
+              <input type="text" class="form-control" name="expediente" placeholder="Opcional">
+            </div>
+            <div class="col-md-6 mt-3">
+              <label class="form-label mb-1">Fecha Inicio</label>
+              <input type="date" class="form-control" name="fecha_inicio">
+            </div>
+            <div class="col-md-6 mt-3">
+              <label class="form-label mb-1">Fecha Fin</label>
+              <input type="date" class="form-control" name="fecha_fin">
+            </div>
+            <div class="col-12 mt-3 d-flex justify-content-between">
+              <button type="submit" name="btn_filtrar" value="1" class="btn btn-primary"><i class="bi bi-funnel"></i> Descargar con Filtros</button>
+              <button type="submit" name="btn_todas" value="1" class="btn btn-success"><i class="bi bi-cloud-arrow-down"></i> Descargar TODAS</button>
             </div>
           </form>
         </div>
       </div>
     </div>
   </div>
-
-
-   
-
-<?php 
-if(isset($_POST['buscar'])){
-
-  
-
-  $user=$_POST['usuario'];
-?>
-
-<div class="d-flex flex-row">
-      <div class="btn-group" role="group" aria-label="Basic example">
-        <button type="button" class="btn btn-success" onclick="Download()">DESCARGAR</button>
-     </div>
-    </div> <br>
-
-  <div class="table-responsive">
-<table id="ges-us">
-    <thead>
-      <tr>
-        <th>Usuario</th>
-        <th>Expediente</th>
-        <th>Fecha</th>
-      </tr>
-    </thead>
-    <tbody>
-      <?php 
-        $query=mysqli_query($conexion,"SELECT * FROM vistagestiones WHERE usuario='$user'");
-        while($gestiones=mysqli_fetch_assoc($query)){
-      ?>
-      <tr>
-      <td><?php echo $gestiones['usuario']; ?></td>
-      <td><?php echo $gestiones['expediente_cu']; ?></td>
-      <td><?php echo $gestiones['fecha_ges']; ?></td>
-      </tr>
-
-      <?php 
-    } 
-    ?>
-    </tbody>
-  </table>
-</div>
-
-
-<?php 
-}
-?>
-
-<script>
-    var myTable = document.querySelector("#ges-us");
-    var dataTable = new DataTable(myTable);
-
-    function Download(){
-
-      dataTable.export({
-      type: "csv",
-      filename: "gestiones-usuario",
-      selection: dataTable.currentPage
-      }); 
-    }
-
-    
-</script>
-
-
 
 </section>
 

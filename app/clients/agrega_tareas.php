@@ -160,8 +160,35 @@ $call = mysqli_query($conexion, $sp_gestion_sql);
 if (!$call) {
     die("Error al ejecutar SP_GESTION: " . mysqli_error($conexion));
 }
-
 mysqli_next_result($conexion);
+
+// --- NUEVO: MARCAR TAREA PREVIA COMO HECHA SI ES SEGUIMIENTO ---
+if ($tarea_previa_id !== 'NULL') {
+    $id_previa = (int) $tarea_previa_id;
+
+    $stmt_previa = $conexion->prepare("SELECT comentarios_tarea FROM TAREAS WHERE id_tarea = ?");
+    if ($stmt_previa) {
+        $stmt_previa->bind_param("i", $id_previa);
+        $stmt_previa->execute();
+        $res_previa = $stmt_previa->get_result();
+        $stmt_previa->close();
+
+        if ($res_previa && $row_previa = $res_previa->fetch_assoc()) {
+            $comentarios_previos = $row_previa['comentarios_tarea'] ?? '';
+            $nota_automatica = "[Sistema] Tarea completada al asignar seguimiento (ID nueva tarea: $id_tarea_insertada).";
+            $nuevos_comentarios = trim($comentarios_previos . " " . $nota_automatica);
+
+            $stmt_upd = $conexion->prepare("UPDATE TAREAS SET estatus_tarea = 'HECHA', comentarios_tarea = ? WHERE id_tarea = ?");
+            if ($stmt_upd) {
+                $stmt_upd->bind_param("si", $nuevos_comentarios, $id_previa);
+                $stmt_upd->execute();
+                $stmt_upd->close();
+            }
+        }
+    }
+}
+// --- FIN NUEVO ---
+
 
 // Obtener expediente para redirección
 $red = mysqli_query($conexion, "SELECT expediente_cu FROM CUENTAS WHERE id_cuenta='$id_cuenta'");

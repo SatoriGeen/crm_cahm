@@ -7,10 +7,13 @@ if(!isset($_SESSION['rol'])){
   echo '<script> window.location="../../index.php"; </script>';
     session_destroy();
     die();
-}else if($_SESSION['estado']!=1){
+}else if((int)$_SESSION['estado'] !== 1){
   echo '<script> window.location="../../index.php"; </script>';
-    session_destroy();
-    die();
+  session_destroy();
+  die();
+} else if ((int)$_SESSION['rol'] !== 1) {
+  echo '<script>alert("Sin permisos para esta vista."); window.location="../../index.php";</script>';
+  die();
 }
 ?>
 <?php
