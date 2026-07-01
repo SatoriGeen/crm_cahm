@@ -224,8 +224,7 @@ $result = $stmt->get_result();
                                 </button>
 
                                 <?php
-                                $usuarios_permitidos = ["HEMJ870304", "HEMR890328"];
-                                if (isset($_SESSION['usuario']) && in_array($_SESSION['usuario'], $usuarios_permitidos)):
+                                if (isset($_SESSION['rol']) && in_array((int)$_SESSION['rol'], [1, 7])):
                                 ?>
                                     <a href="../clients/editar_tarea.php?id_tarea=<?= $row['id_tarea'] ?>" class="btn btn-primary btn-sm w-100 shadow-sm">Editar</a>
                                     <form action="../../app/clients/eliminar_tarea.php" method="POST" class="w-100" onsubmit="return confirm('¿Eliminar?');">

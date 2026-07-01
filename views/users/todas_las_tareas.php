@@ -7,7 +7,7 @@ session_start();
 // Administradores (rol=1) y supervisores autorizados acceden a esta vista
 $_acceso_permitido = isset($_SESSION['rol'], $_SESSION['estado'])
     && (int)$_SESSION['estado'] === 1
-    && (in_array((int)$_SESSION['rol'], [1, 7]) || $_SESSION['usuario'] === 'HEMR890328');
+    && in_array((int)$_SESSION['rol'], [1, 7]);
 
 if (!$_acceso_permitido) {
     session_unset();
@@ -387,7 +387,7 @@ include("../inc/navbar.php");
                                                     </button>
                                                 </form>
 
-                                                <?php if ($_SESSION['usuario'] == "HEMJ870304" || $_SESSION['usuario'] == "HEMR890328") { ?>
+                                                <?php if (in_array((int)$_SESSION['rol'], [1, 7])) { ?>
 
                                                     <form action="../clients/editar_tarea.php" method="GET">
                                                         <input type="hidden" name="id_tarea" value="<?php echo $t['id_tarea']; ?>">
