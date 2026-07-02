@@ -115,6 +115,7 @@ $exists = mysqli_num_rows($check_action_query);
 
 if ($exists) {
     // Insertar en la tabla GESTIONES si la acción existe
+    $comentario = mysqli_real_escape_string($conexion, $comentario);
     $inserta = mysqli_query($conexion,"CALL SP_GESTION('$u','$id_cuenta_value','$accion','$resultado','$DateAndTime','$comentario')");
 
     if ($inserta) {

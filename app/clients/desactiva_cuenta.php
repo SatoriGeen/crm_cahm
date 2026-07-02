@@ -23,6 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['id'])) {
             $accion = 9;
             $resultado = 0;
             $comentario = "Estado de cuenta | Estatus: 'Activo' -> 'Inactivo'";
+            $comentario = mysqli_real_escape_string($conexion, $comentario);
             mysqli_query($conexion, "CALL SP_GESTION('$u','$id','$accion','$resultado','$DateAndTime','$comentario')");
 
             echo '<script>alert("Cuenta desactivada correctamente."); window.location="../../views/clients/datos_personales.php?expediente=' . $expediente . '&buscar=Buscar";</script>';
