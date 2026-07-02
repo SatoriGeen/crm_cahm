@@ -171,6 +171,8 @@ include("../inc/navbar.php");
                 <button class="dropdown-item" type="button" id="btnGenerarDoc" 
                     data-bs-toggle="modal"
                     data-expediente="<?php echo htmlspecialchars($exp_real); ?>" 
+                    data-expediente-interno="<?php echo htmlspecialchars($expediente); ?>" 
+                    data-id-cuenta="<?php echo htmlspecialchars($datos['id_cuenta']); ?>" 
                     data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>" 
                     data-estado="<?php echo htmlspecialchars($est_juz); ?>" 
                     data-municipio="<?php echo htmlspecialchars($mun_juz); ?>" 
@@ -977,6 +979,8 @@ include("../inc/navbar.php");
                                 } elseif (strpos($comentario_texto, 'Fecha cita: ') === 0 && strpos($comentario_texto, 'Fecha de próxima revisión: ') !== false) {
                                     $is_automatic = true;
                                 } elseif (strpos($comentario_texto, 'SE ACTUALIZA BUSQUEDA:') === 0) {
+                                    $is_automatic = true;
+                                } elseif (strpos($comentario_texto, 'Generación de Promoción |') === 0) {
                                     $is_automatic = true;
                                 } elseif (strpos($comentario_texto, ' | ') !== false && strpos($comentario_texto, ' -> ') !== false) {
                                     $is_automatic = true;
@@ -1804,6 +1808,8 @@ include("../inc/navbar.php");
             btnGenerarDoc.addEventListener('click', function() {
 
                 let numExpediente = (this.getAttribute('data-expediente') || '').trim();
+                let numExpedienteInterno = (this.getAttribute('data-expediente-interno') || '').trim();
+                let idCuenta = (this.getAttribute('data-id-cuenta') || '').trim();
                 let nombreDemandado = (this.getAttribute('data-demandado') || '').trim();
                 let preEstado = (this.getAttribute('data-estado') || '').trim();
                 let preMunicipio = (this.getAttribute('data-municipio') || '').trim();
@@ -1840,8 +1846,15 @@ include("../inc/navbar.php");
                                 <label class="form-label mb-0 fw-bold">Demandado:</label>
                                 <input type="text" id="f_demandado" class="form-control form-control-sm" value="${nombreDemandado}">
                             </div>
-                            <div class="col-md-6 mb-2">
-                                <label class="form-label mb-0 fw-bold">Expediente:</label>
+                            <div class="col-md-3 mb-2">
+                                <label class="form-label mb-0 fw-bold">Tipo:</label>
+                                <select id="f_tipo_expediente" class="form-select form-select-sm">
+                                    <option value="EXPEDIENTE">EXPEDIENTE</option>
+                                    <option value="EXHORTO">EXHORTO</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <label class="form-label mb-0 fw-bold">Número:</label>
                                 <input type="text" id="f_expediente" class="form-control form-control-sm" value="${numExpediente}">
                             </div>
                             <div class="col-md-12 mb-2">
@@ -1976,6 +1989,7 @@ include("../inc/navbar.php");
                         const actor = document.getElementById('f_actor').value;
                         const demandado = document.getElementById('f_demandado').value;
                         const expediente = document.getElementById('f_expediente').value;
+                        const tipo_expediente = document.getElementById('f_tipo_expediente').value;
                         const promovente = document.getElementById('f_promovente').value;
                         const caracter = document.getElementById('f_caracter').value;
                         const peticion = document.getElementById('f_peticion').value;
@@ -1988,6 +2002,9 @@ include("../inc/navbar.php");
 
                         // Empaquetamos todo en un objeto
                         return {
+                            id_cuenta: idCuenta,
+                            expediente_interno: numExpedienteInterno,
+                            tipo_expediente: tipo_expediente,
                             juzgado: textoJuzgado, // Mandamos el nombre real
                             actor: actor,
                             demandado: demandado,
@@ -2029,7 +2046,7 @@ include("../inc/navbar.php");
                                 a.style.display = 'none';
                                 a.href = url;
                                 // se le da nombre al archivo de descarga
-                                a.download = `Promocion_Exp_${result.value.expediente}.docx`;
+                                a.download = `Promocion_${result.value.expediente_interno}_.docx`;
                                 document.body.appendChild(a);
                                 a.click();
                                 window.URL.revokeObjectURL(url);
