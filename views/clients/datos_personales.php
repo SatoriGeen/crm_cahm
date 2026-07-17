@@ -626,7 +626,7 @@ include("../inc/navbar.php");
                         <div class="modal-dialog modal-dialog-scrollable">
                             <div class="modal-content">
                                 <div class="modal-header">
-                                    <h5 class="modal-title">¿Desea eliminar este pago?</h5>
+                                    <h5 class="modal-title">¿Desea eliminar este pago? - <span class="text-primary">' . htmlspecialchars($datos["nombre_cu"] ?? "") . '</span></h5>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                 </div>
                                 <div class="modal-body">
@@ -1014,7 +1014,7 @@ include("../inc/navbar.php");
                                     <div class="modal-dialog modal-dialog-scrollable">
                                         <div class="modal-content">
                                             <div class="modal-header">
-                                                <h5 class="modal-title">¿Desea eliminar esta gestión?</h5>
+                                                <h5 class="modal-title">¿Desea eliminar esta gestión? - <span class="text-primary">' . htmlspecialchars($datos["nombre_cu"] ?? "") . '</span></h5>
                                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                             </div>
                                             <div class="modal-body">
@@ -1224,7 +1224,7 @@ include("../inc/navbar.php");
                                         <div class="modal-dialog modal-dialog-scrollable">
                                             <div class="modal-content">
                                                 <div class="modal-header">
-                                                    <h5 class="modal-title" id="exampleModalLabel">¿Desea eliminar este pago?</h5>
+                                                    <h5 class="modal-title" id="exampleModalLabel">¿Desea eliminar este pago? - <span class="text-primary">' . htmlspecialchars($datos["nombre_cu"] ?? "") . '</span></h5>
                                                     <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                                                         <span aria-hidden="true">&times;</span>
                                                     </button>

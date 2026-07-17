@@ -8,7 +8,7 @@ require_once("../../config/conexion.php");
 
             <div class="modal-header custom-blue">
                 <h5 class="modal-title text-white">
-                    <i class="bi bi-card-checklist"></i> Tareas del expediente: <span id="expediente_modal_titulo" class="fw-bold"></span>
+                    <i class="bi bi-list-check me-2"></i>Tareas Registradas - <span class="text-light"><?= htmlspecialchars($datos['nombre_cu'] ?? '') ?></span> <small class="text-light">(Exp: <?= htmlspecialchars($expediente ?? '') ?>)</small>
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
@@ -105,7 +105,7 @@ require_once("../../config/conexion.php");
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content shadow-lg border-0">
             <div class="modal-header bg-success text-white">
-                <h5 class="modal-title"><i class="bi bi-check-circle"></i> Validar y Completar Tarea de Dirección</h5>
+                <h5 class="modal-title"><i class="bi bi-check-circle"></i> Validar y Completar Tarea de Dirección - <span class="text-light"><?= htmlspecialchars($datos['nombre_cu'] ?? '') ?></span> <small class="text-light">(Exp: <?= htmlspecialchars($expediente ?? '') ?>)</small></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form method="POST" action="../../app/clients/calificar_tarea_direccion.php">

@@ -87,16 +87,16 @@ if ($resultado_u && mysqli_num_rows($resultado_u) > 0) {
 
 <div class="modal fade modal-xl" id="tareas" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
-        <div class="modal-content">
+        <form class="modal-content" action="../../app/clients/agrega_tareas.php?id=<?= urlencode($id_cuenta_consulta); ?>" method="post">
 
             <div class="modal-header">
                 <h1 class="modal-title fs-5" id="staticBackdropLabel">
-                    Registrar tarea - <span class="text-dark"><?= htmlspecialchars($pre_expediente_cu); ?></span>
+                    Registrar tarea - <span class="text-primary"><?= htmlspecialchars($datos['nombre_cu'] ?? '') ?></span> <small class="text-muted">(Exp: <?= htmlspecialchars($expediente ?? '') ?>)</small>
                 </h1>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
-            <form action="../../app/clients/agrega_tareas.php?id=<?= urlencode($id_cuenta_consulta); ?>" method="post">
+            <div class="modal-body">
                 <!-- ID de la tarea previa para vincular en bitácora -->
                 <input type="hidden" name="tarea_previa_id" id="tarea_previa_id" value="">
 
@@ -270,14 +270,14 @@ if ($resultado_u && mysqli_num_rows($resultado_u) > 0) {
                         </div>
                     </div>
                 </div>
+                </div>
 
                 <div class="modal-footer">
                     <button type="reset" class="btn btn-warning">Limpiar</button>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
                     <button type="submit" class="btn btn-success">Guardar</button>
                 </div>
-            </form>
-        </div>
+        </form>
     </div>
 </div>
 

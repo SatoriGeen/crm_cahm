@@ -155,7 +155,7 @@ $stmtDem = $conexion->prepare(
 );
 if ($stmtDem) {
     $stmtDem->bind_param(
-        "sssssssssissssssssssssssssss",
+        "ssssssssssssssssssssssssssss",
         $id_cuenta, $tipo_procedimiento, $proceso, $fecha_de_ingreso, $nombre_juzgado, $expediente,
         $lugar_in, $u, $DateAndTime, $actor, $fecha_audiencia, $hora_ja, $lic_cargo, $abogado_encargado,
         $direccion_esc, $val_pag, $fecha_venc_pag, $p_aut, $fecha_rev_p1, $flag_one, $interes_moratorio,
