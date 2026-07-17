@@ -17,14 +17,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['id'])) {
             $fila = mysqli_fetch_assoc($res);
             $expediente = $fila['expediente_cu'];
 
-            // Registrar gestión
-            $u = (int)$_SESSION['id_usuario'];
-            $DateAndTime = date('Y-m-d H:i:s');
-            $accion = 9;
-            $resultado = 0;
-            $comentario = "Estado de cuenta | Estatus: 'Inactivo' -> 'Activo'";
-            mysqli_query($conexion, "CALL SP_GESTION('$u','$id','$accion','$resultado','$DateAndTime','$comentario')");
-
             echo '<script>alert("Cuenta activada correctamente."); window.location="../../views/clients/datos_personales.php?expediente=' . $expediente . '&buscar=Buscar";</script>';
             exit();
         } else {
@@ -37,3 +29,4 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['id'])) {
 } else {
     echo '<script>alert("Solicitud no válida."); window.history.back();</script>';
 }
+?>

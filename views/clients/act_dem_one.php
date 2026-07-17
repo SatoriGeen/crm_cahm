@@ -52,7 +52,7 @@ if (isset($_POST['limpiar_datos_proceso_uno'])) {
                     <?php
                     $query = mysqli_query($conexion, "SELECT * FROM VISTA_DEMANDAS_P WHERE ID_DEMANDA='$id_p_one' AND FLAG_ONE = 'En proceso' ORDER BY FECHA_INP_USUARIO DESC ");
                     $proceso_uno = mysqli_fetch_assoc($query);
-                    echo $proceso_uno['FLAG_ONE'];
+                    echo $proceso_uno['FLAG_ONE'] ?? '';
                     ?>
 
 
@@ -64,20 +64,20 @@ if (isset($_POST['limpiar_datos_proceso_uno'])) {
 
                             <select name="TIPO_PROCEDIMIENTO" id="procesoja" class="form-select" required>
                                 <option value="">Selecciona</option>
-                                <option value="Ordinario" <?php echo ($proceso_uno['TIPO_PROCEDIMIENTO'] == 'Ordinario') ? 'selected' : ''; ?>>Ordinario</option>
-                                <option value="Federal" <?php echo ($proceso_uno['TIPO_PROCEDIMIENTO'] == 'Federal') ? 'selected' : ''; ?>>Federal</option>
-                                <option value="J.A" <?php echo ($proceso_uno['TIPO_PROCEDIMIENTO'] == 'J.A') ? 'selected' : ''; ?>>J.A</option>
+                                <option value="Ordinario" <?php echo (($proceso_uno['TIPO_PROCEDIMIENTO'] ?? '') == 'Ordinario') ? 'selected' : ''; ?>>Ordinario</option>
+                                <option value="Federal" <?php echo (($proceso_uno['TIPO_PROCEDIMIENTO'] ?? '') == 'Federal') ? 'selected' : ''; ?>>Federal</option>
+                                <option value="J.A" <?php echo (($proceso_uno['TIPO_PROCEDIMIENTO'] ?? '') == 'J.A') ? 'selected' : ''; ?>>J.A</option>
                             </select>
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Fecha de audiencia</label>
-                            <input type="date" class="form-control" name="FECHA_AUDICENCIA" value="<?= $proceso_uno['FECHA_AUDICENCIA']; ?>">
+                            <input type="date" class="form-control" name="FECHA_AUDICENCIA" value="<?= $proceso_uno['FECHA_AUDICENCIA'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Hora</label>
-                            <input type="time" name="HORA_JA" class="form-control" value="<?= $proceso_uno['HORA_JA']; ?>">
+                            <input type="time" name="HORA_JA" class="form-control" value="<?= $proceso_uno['HORA_JA'] ?? ''; ?>">
                         </div>
 
                     </div>
@@ -86,23 +86,23 @@ if (isset($_POST['limpiar_datos_proceso_uno'])) {
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Lic. a cargo</label>
-                            <input type="text" name="LIC_A_CARGO" class="form-control" value="<?= $proceso_uno['LIC_A_CARGO']; ?>">
+                            <input type="text" name="LIC_A_CARGO" class="form-control" value="<?= $proceso_uno['LIC_A_CARGO'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Proceso</label>
                             <select name="PROCESO" id="PROCESO" class="form-select" required>
                                 <option value="">Selecciona</option>
-                                <option value="M. Preparatorios" <?php echo ($proceso_uno['PROCESO'] == 'M. Preparatorios') ? 'selected' : ''; ?>>M. Preparatorios</option>
-                                <option value="E. Mercantil" <?php echo ($proceso_uno['PROCESO'] == 'E. Mercantil') ? 'selected' : ''; ?>>E. Mercantil</option>
-                                <option value="J.A" <?php echo ($proceso_uno['PROCESO'] == 'J.A') ? 'selected' : ''; ?>>J.A</option>
+                                <option value="M. Preparatorios" <?php echo (($proceso_uno['PROCESO'] ?? '') == 'M. Preparatorios') ? 'selected' : ''; ?>>M. Preparatorios</option>
+                                <option value="E. Mercantil" <?php echo (($proceso_uno['PROCESO'] ?? '') == 'E. Mercantil') ? 'selected' : ''; ?>>E. Mercantil</option>
+                                <option value="J.A" <?php echo (($proceso_uno['PROCESO'] ?? '') == 'J.A') ? 'selected' : ''; ?>>J.A</option>
                             </select>
                         </div>
 
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Abogado a cargo</label>
-                            <input type="text" class="form-control" name="ABOGADO_ASIGNADO" placeholder="Ingrese el nombre del abogado asignado" required value="<?= $proceso_uno['ABOGADO_ASIGNADO']; ?>">
+                            <input type="text" class="form-control" name="ABOGADO_ASIGNADO" placeholder="Ingrese el nombre del abogado asignado" required value="<?= $proceso_uno['ABOGADO_ASIGNADO'] ?? ''; ?>">
                         </div>
 
                     </div>
@@ -111,19 +111,19 @@ if (isset($_POST['limpiar_datos_proceso_uno'])) {
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Fecha de ingreso</label>
-                            <input type="date" class="form-control" name="FECHA_DE_INGRESO" required value="<?= $proceso_uno['FECHA_DE_INGRESO']; ?>">
+                            <input type="date" class="form-control" name="FECHA_DE_INGRESO" required value="<?= $proceso_uno['FECHA_DE_INGRESO'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Direccion del escrito inicial</label>
-                            <input type="text" class="form-control" name="DIRECCION_ESCRITO" placeholder="Ingrese la direccion del escrito inicial" required value="<?= $proceso_uno['DIRECCION_ESCRITO']; ?>">
+                            <input type="text" class="form-control" name="DIRECCION_ESCRITO" placeholder="Ingrese la direccion del escrito inicial" required value="<?= $proceso_uno['DIRECCION_ESCRITO'] ?? ''; ?>">
                         </div>
 
                         <!-- nuevos -->
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Fecha firma del pagare</label>
-                            <input type="date" class="form-control" name="FECHA_FIRMA_PAGARE" required value="<?= $proceso_uno['FECHA_FIRMA_PAGARE']; ?>">
+                            <input type="date" class="form-control" name="FECHA_FIRMA_PAGARE" required value="<?= $proceso_uno['FECHA_FIRMA_PAGARE'] ?? ''; ?>">
                         </div>
 
                     </div>
@@ -132,18 +132,18 @@ if (isset($_POST['limpiar_datos_proceso_uno'])) {
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Interes moratorio %</label>
-                            <input type="number" class="form-control" name="INTERES_MORATORIO" placeholder="Ingrese el porcentaje" required step="any" value="<?= $proceso_uno['INTERES_MORATORIO']; ?>">
+                            <input type="number" class="form-control" name="INTERES_MORATORIO" placeholder="Ingrese el porcentaje" required step="any" value="<?= $proceso_uno['INTERES_MORATORIO'] ?? ''; ?>">
 
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Interes ordinario %</label>
-                            <input type="number" class="form-control" name="INTERES_ORDINARIO" placeholder="Ingrese el porcentaje" required step="any" value="<?= $proceso_uno['INTERES_ORDINARIO']; ?>">
+                            <input type="number" class="form-control" name="INTERES_ORDINARIO" placeholder="Ingrese el porcentaje" required step="any" value="<?= $proceso_uno['INTERES_ORDINARIO'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Fecha endoso pagare</label>
-                            <input type="date" class="form-control" name="FECHA_ENDOSO_PAG" required value="<?= $proceso_uno['FECHA_ENDOSO_PAG']; ?>">
+                            <input type="date" class="form-control" name="FECHA_ENDOSO_PAG" required value="<?= $proceso_uno['FECHA_ENDOSO_PAG'] ?? ''; ?>">
                         </div>
 
                     </div>
@@ -154,20 +154,20 @@ if (isset($_POST['limpiar_datos_proceso_uno'])) {
                             <label class="form-label mt-4">Tipo endoso</label>
                             <select name="TIPO_ENDOSO" id="" class="form-select" required>
                                 <option value="">Selecciona</option>
-                                <option value="Propiedad" <?php echo ($proceso_uno['TIPO_ENDOSO'] == 'Propiedad') ? 'selected' : ''; ?>>Propiedad</option>
-                                <option value="Procuracion" <?php echo ($proceso_uno['TIPO_ENDOSO'] == 'Procuracion') ? 'selected' : ''; ?>>Procuración</option>
+                                <option value="Propiedad" <?php echo (($proceso_uno['TIPO_ENDOSO'] ?? '') == 'Propiedad') ? 'selected' : ''; ?>>Propiedad</option>
+                                <option value="Procuracion" <?php echo (($proceso_uno['TIPO_ENDOSO'] ?? '') == 'Procuracion') ? 'selected' : ''; ?>>Procuración</option>
                             </select>
                         </div>
 
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Fecha del endoso en propiedad o procuración</label>
-                            <input type="date" class="form-control" name="FECHA_ENDOSO_PROP" required value="<?= $proceso_uno['FECHA_ENDOSO_PROP']; ?>">
+                            <input type="date" class="form-control" name="FECHA_ENDOSO_PROP" required value="<?= $proceso_uno['FECHA_ENDOSO_PROP'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Beneficiario del endoso</label>
-                            <input type="text" class="form-control" name="BENEFICIARIO_ENDOSO" placeholder="Ingrese el beneficiario del endoso" required value="<?= $proceso_uno['BENEFICIARIO_ENDOSO']; ?>">
+                            <input type="text" class="form-control" name="BENEFICIARIO_ENDOSO" placeholder="Ingrese el beneficiario del endoso" required value="<?= $proceso_uno['BENEFICIARIO_ENDOSO'] ?? ''; ?>">
                         </div>
 
                     </div>
@@ -178,17 +178,17 @@ if (isset($_POST['limpiar_datos_proceso_uno'])) {
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Suerte principal del escrito inicial</label>
-                            <input type="number" class="form-control" name="VALOR_PAGARE" placeholder="Ingrese el monto" step="any" value="<?= $proceso_uno['VALOR_PAGARE']; ?>">
+                            <input type="number" class="form-control" name="VALOR_PAGARE" placeholder="Ingrese el monto" step="any" value="<?= $proceso_uno['VALOR_PAGARE'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Fecha vencimiento del pagare</label>
-                            <input type="date" class="form-control" name="FECHA_VENC_PAGARE" value="<?= $proceso_uno['FECHA_VENC_PAGARE']; ?>">
+                            <input type="date" class="form-control" name="FECHA_VENC_PAGARE" value="<?= $proceso_uno['FECHA_VENC_PAGARE'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Autorizados para acudir a diligencias</label>
-                            <input type="text" class="form-control" name="P_AUT" placeholder="Ingrese las personas autorizadas" required value="<?= $proceso_uno['P_AUT']; ?>">
+                            <input type="text" class="form-control" name="P_AUT" placeholder="Ingrese las personas autorizadas" required value="<?= $proceso_uno['P_AUT'] ?? ''; ?>">
                         </div>
 
                     </div>
@@ -197,17 +197,17 @@ if (isset($_POST['limpiar_datos_proceso_uno'])) {
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Actor</label>
-                            <input type="text" class="form-control" name="ACTOR_DEM" placeholder="Ingrese el nombre del actor" required value="<?= $proceso_uno['ACTOR_DEM']; ?>">
+                            <input type="text" class="form-control" name="ACTOR_DEM" placeholder="Ingrese el nombre del actor" required value="<?= $proceso_uno['ACTOR_DEM'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Juzgado de ingreso</label>
-                            <input type="text" class="form-control" name="JUZGADO_DE_INGRESO" placeholder="Ingrese el juzgado" required value="<?= $proceso_uno['JUZGADO_DE_INGRESO']; ?>">
+                            <input type="text" class="form-control" name="JUZGADO_DE_INGRESO" placeholder="Ingrese el juzgado" required value="<?= $proceso_uno['JUZGADO_DE_INGRESO'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">No. Expediente</label>
-                            <input type="text" class="form-control" name="EXPEDIENTE" placeholder="Ingrese el expediente" required value="<?= $proceso_uno['EXPEDIENTE']; ?>">
+                            <input type="text" class="form-control" name="EXPEDIENTE" placeholder="Ingrese el expediente" required value="<?= $proceso_uno['EXPEDIENTE'] ?? ''; ?>">
                         </div>
 
                     </div>
@@ -216,17 +216,17 @@ if (isset($_POST['limpiar_datos_proceso_uno'])) {
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Lugar de ingreso</label>
-                            <input type="text" class="form-control" name="LUGAR_DE_INGRESO" placeholder="Ingrese el lugar" required value="<?= $proceso_uno['LUGAR_DE_INGRESO']; ?>">
+                            <input type="text" class="form-control" name="LUGAR_DE_INGRESO" placeholder="Ingrese el lugar" required value="<?= $proceso_uno['LUGAR_DE_INGRESO'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Fecha de proxima revision</label>
-                            <input type="date" class="form-control" name="FECHA_PROX_REVISION_P1" required value="<?= $proceso_uno['FECHA_PROX_REVISION_P1']; ?>">
+                            <input type="date" class="form-control" name="FECHA_PROX_REVISION_P1" required value="<?= $proceso_uno['FECHA_PROX_REVISION_P1'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Comentarios</label>
-                            <input type="text" class="form-control" name="COMENTARIOS_DEM1" placeholder="Ingrese su comentario" value="<?= $proceso_uno['COMENTARIOS_DEM1']; ?>">
+                            <input type="text" class="form-control" name="COMENTARIOS_DEM1" placeholder="Ingrese su comentario" value="<?= $proceso_uno['COMENTARIOS_DEM1'] ?? ''; ?>">
                         </div>
 
                     </div>
@@ -260,7 +260,7 @@ if (isset($_POST['limpiar_datos_proceso_uno'])) {
             </div>
             <p class="fs-5 text-center">¿Estás seguro de que deseas <strong class="text-danger">"Limpiar estos datos?"</strong>?</p>
             <form method="POST" action="" class="text-center mt-4">
-                <input type="hidden" name="id_demanda_limpiar" value="<?= $proceso_uno['ID_DEMANDA']; ?>">
+                <input type="hidden" name="id_demanda_limpiar" value="<?= $proceso_uno['ID_DEMANDA'] ?? ''; ?>">
                 <div class="d-flex justify-content-center gap-3">
                     <button type="submit" name="limpiar_datos_proceso_uno" class="btn btn-danger px-4">
                         <i class="bi bi-trash3-fill me-1"></i> Sí, limpiar

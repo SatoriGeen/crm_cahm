@@ -1235,7 +1235,7 @@ include("../inc/navbar.php");
                                                 <div class="modal-footer">
                                                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
                                                     <?php
-                                                    if ($pagseg['estatus_ps'] !== 'Validado') { ?>
+                                                    if ($pagseg['estatus_ps'] !== 'Validado' || $_SESSION['rol'] == 1) { ?>
                                                         <a href="../../app/clients/del_pag.php?id=<?php echo $pagseg['id_pago']; ?>" class="link">
                                                             <button type="button" class="btn btn-danger">Eliminar</button>
                                                         </a>

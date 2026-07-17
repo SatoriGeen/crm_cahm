@@ -56,20 +56,20 @@ if (isset($_POST['limpiar_datos_proceso_dos'])) {
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Folio cita</label>
-                            <input type="text" name="FOLIO_CITA" class="form-control" value="<?= $proceso_dos['FOLIO_CITA']; ?>">
+                            <input type="text" name="FOLIO_CITA" class="form-control" value="<?= $proceso_dos['FOLIO_CITA'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Fecha folio cita</label>
-                            <input type="date" class="form-control" name="FECHA_CITA_FOLIO" value="<?= $proceso_dos['FECHA_CITA_FOLIO']; ?>">
+                            <input type="date" class="form-control" name="FECHA_CITA_FOLIO" value="<?= $proceso_dos['FECHA_CITA_FOLIO'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Exhorto</label>
                             <select name="EXHORTO" id="cuenta_pago_ps" class="form-select">
                                 <option value="">Selecciona</option>
-                                <option value="Si" <?= ($proceso_dos['EXHORTO'] == 'Si') ? 'selected' : ''; ?>>Si</option>
-                                <option value="No" <?= ($proceso_dos['EXHORTO'] == 'No') ? 'selected' : ''; ?>>No</option>
+                                <option value="Si" <?= ($proceso_dos['EXHORTO'] ?? '') == 'Si' ? 'selected' : ''; ?>>Si</option>
+                                <option value="No" <?= ($proceso_dos['EXHORTO'] ?? '') == 'No' ? 'selected' : ''; ?>>No</option>
                             </select>
                         </div>
 
@@ -79,22 +79,22 @@ if (isset($_POST['limpiar_datos_proceso_dos'])) {
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Lugar</label>
-                            <input type="text" name="LUGAR" class="form-control" value="<?= $proceso_dos['LUGAR']; ?>">
+                            <input type="text" name="LUGAR" class="form-control" value="<?= $proceso_dos['LUGAR'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Juzgado</label>
-                            <input type="text" name="JUZGADO" class="form-control" value="<?= $proceso_dos['JUZGADO']; ?>">
+                            <input type="text" name="JUZGADO" class="form-control" value="<?= $proceso_dos['JUZGADO'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Fecha ingreso de exhorto</label>
-                            <input type="date" class="form-control" name="FECHA_IN_EXHORTO" value="<?= $proceso_dos['FECHA_IN_EXHORTO']; ?>">
+                            <input type="date" class="form-control" name="FECHA_IN_EXHORTO" value="<?= $proceso_dos['FECHA_IN_EXHORTO'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Fecha fin exhorto</label>
-                            <input type="date" class="form-control" name="FIN_EXHORTO" value="<?= $proceso_dos['FIN_EXHORTO']; ?>">
+                            <input type="date" class="form-control" name="FIN_EXHORTO" value="<?= $proceso_dos['FIN_EXHORTO'] ?? ''; ?>">
                         </div>
 
                     </div>
@@ -104,20 +104,20 @@ if (isset($_POST['limpiar_datos_proceso_dos'])) {
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">No. Exhorto</label>
-                            <input type="text" name="EXPEDIENTE_EXHORTO" class="form-control" value="<?= $proceso_dos['EXPEDIENTE_EXHORTO']; ?>">
+                            <input type="text" name="EXPEDIENTE_EXHORTO" class="form-control" value="<?= $proceso_dos['EXPEDIENTE_EXHORTO'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Fecha de autorizacion para cédula de notificación</label>
-                            <input type="date" class="form-control" name="FECHA_CEDULA" id="fechaCedula" value="<?= $proceso_dos['FECHA_CEDULA']; ?>">
+                            <input type="date" class="form-control" name="FECHA_CEDULA" id="fechaCedula" value="<?= $proceso_dos['FECHA_CEDULA'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Previene</label>
                             <select name="PREVIENE" id="prev" class="form-select" required>
                                 <option value="">Selecciona</option>
-                                <option value="Si" <?= ($proceso_dos['PREVIENE'] == 'Si') ? 'selected' : ''; ?>>Si</option>
-                                <option value="No" <?= ($proceso_dos['PREVIENE'] == 'No') ? 'selected' : ''; ?>>No</option>
+                                <option value="Si" <?= ($proceso_dos['PREVIENE'] ?? '') == 'Si' ? 'selected' : ''; ?>>Si</option>
+                                <option value="No" <?= ($proceso_dos['PREVIENE'] ?? '') == 'No' ? 'selected' : ''; ?>>No</option>
                             </select>
                         </div>
 
@@ -129,17 +129,17 @@ if (isset($_POST['limpiar_datos_proceso_dos'])) {
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Causa</label>
-                            <input type="text" name="CAUSA" class="form-control" value="<?= $proceso_dos['CAUSA']; ?>">
+                            <input type="text" name="CAUSA" class="form-control" value="<?= $proceso_dos['CAUSA'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Fecha de respuesta</label>
-                            <input type="date" class="form-control" name="FECHA_RESPUESTA_CAUSA" value="<?= $proceso_dos['FECHA_RESPUESTA_CAUSA']; ?>">
+                            <input type="date" class="form-control" name="FECHA_RESPUESTA_CAUSA" value="<?= $proceso_dos['FECHA_RESPUESTA_CAUSA'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Comentario</label>
-                            <input type="text" name="COMENTARIO_DEM" class="form-control" value="<?= $proceso_dos['COMENTARIO_DEM']; ?>">
+                            <input type="text" name="COMENTARIO_DEM" class="form-control" value="<?= $proceso_dos['COMENTARIO_DEM'] ?? ''; ?>">
                         </div>
 
                     </div>
@@ -149,12 +149,12 @@ if (isset($_POST['limpiar_datos_proceso_dos'])) {
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Fecha de próxima revisión</label>
-                            <input type="date" class="form-control" name="FECHA_PROX_REVISION_P2" required value="<?= $proceso_dos['FECHA_PROX_REVISION_P2']; ?>">
+                            <input type="date" class="form-control" name="FECHA_PROX_REVISION_P2" required value="<?= $proceso_dos['FECHA_PROX_REVISION_P2'] ?? ''; ?>">
                         </div>
 
                         <div class="col mb-3">
                             <label class="form-label mt-4">Comentarios</label>
-                            <input type="text" name="COMENTARIOS_DEM2" class="form-control" value="<?= $proceso_dos['COMENTARIOS_DEM2']; ?>">
+                            <input type="text" name="COMENTARIOS_DEM2" class="form-control" value="<?= $proceso_dos['COMENTARIOS_DEM2'] ?? ''; ?>">
                         </div>
 
                     </div>
@@ -187,7 +187,7 @@ if (isset($_POST['limpiar_datos_proceso_dos'])) {
                 </div>
                 <p class="fs-5 text-center">¿Estás seguro de que deseas <strong class="text-danger">"Limpiar estos datos?"</strong>?</p>
                 <form method="POST" action="" class="text-center mt-4">
-                    <input type="hidden" name="id_demanda_limpiar" value="<?= $proceso_dos['ID_DEMANDA']; ?>">
+                    <input type="hidden" name="id_demanda_limpiar" value="<?= $proceso_dos['ID_DEMANDA'] ?? ''; ?>">
                     <div class="d-flex justify-content-center gap-3">
                         <button type="submit" name="limpiar_datos_proceso_dos" class="btn btn-danger px-4">
                             <i class="bi bi-trash3-fill me-1"></i> Sí, limpiar

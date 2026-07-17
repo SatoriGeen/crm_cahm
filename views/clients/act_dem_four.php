@@ -65,8 +65,8 @@ if (isset($_POST['limpiar_datos_proceso_cinco'])) {
                             <label class="form-label mt-4">Contestó en 8 días</label>
                             <select name="CONTESTA_EN_8_DIAS" id="aprev" class="form-select" required>
                                 <option value="">Selecciona</option>
-                                <option value="Si" <?= ($demandamFour['CONTESTA_EN_8_DIAS'] == 'Si') ? 'selected' : ''; ?>>Si</option>
-                                <option value="No" <?= ($demandamFour['CONTESTA_EN_8_DIAS'] == 'No') ? 'selected' : ''; ?>>No</option>
+                                <option value="Si" <?= ($demandamFour['CONTESTA_EN_8_DIAS'] ?? '') == 'Si' ? 'selected' : ''; ?>>Si</option>
+                                <option value="No" <?= ($demandamFour['CONTESTA_EN_8_DIAS'] ?? '') == 'No' ? 'selected' : ''; ?>>No</option>
                             </select>
                         </div>
 
@@ -83,9 +83,9 @@ if (isset($_POST['limpiar_datos_proceso_cinco'])) {
                             <label class="form-label mt-4">Acción</label>
                             <select name="ACCION" id="cuenta_pago_ps" class="form-select">
                                 <option value="">Selecciona</option>
-                                <option value="Embargo de bienes" <?= ($demandamFour['ACCION'] == 'Embargo de bienes') ? 'selected' : ''; ?>>Embargo de bienes</option>
-                                <option value="Cuentas bancarias" <?= ($demandamFour['ACCION'] == 'Cuentas bancarias') ? 'selected' : ''; ?>>Cuentas bancarias</option>
-                                <option value="Retención de salario" <?= ($demandamFour['ACCION'] == 'Retención de salario') ? 'selected' : ''; ?>>Retención de salario</option>
+                                <option value="Embargo de bienes" <?= ($demandamFour['ACCION'] ?? '') == 'Embargo de bienes' ? 'selected' : ''; ?>>Embargo de bienes</option>
+                                <option value="Cuentas bancarias" <?= ($demandamFour['ACCION'] ?? '') == 'Cuentas bancarias' ? 'selected' : ''; ?>>Cuentas bancarias</option>
+                                <option value="Retención de salario" <?= ($demandamFour['ACCION'] ?? '') == 'Retención de salario' ? 'selected' : ''; ?>>Retención de salario</option>
                             </select>
                         </div>
 

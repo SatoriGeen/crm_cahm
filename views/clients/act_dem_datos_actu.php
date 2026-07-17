@@ -56,17 +56,17 @@ if (isset($_POST['limpiar_datos_proceso_ACT'])) {
 
             <div class="col mb-3">
               <label class="form-label mt-4">Nombre actuario</label>
-              <input type="text" name="NOMBRE_ACTUARIO" class="form-control" required value="<?= $proceso_tres['NOMBRE_ACTUARIO']; ?>">
+              <input type="text" name="NOMBRE_ACTUARIO" class="form-control" required value="<?= $proceso_tres['NOMBRE_ACTUARIO'] ?? ''; ?>">
             </div>
 
             <div class="col mb-3">
               <label class="form-label mt-4">Telefono actuario</label>
-              <input type="number" name="TELEFONO_ACTUARIO" minlength="1" maxlength="10" class="form-control" required value="<?= $proceso_tres['TELEFONO_ACTUARIO']; ?>">
+              <input type="number" name="TELEFONO_ACTUARIO" minlength="1" maxlength="10" class="form-control" required value="<?= $proceso_tres['TELEFONO_ACTUARIO'] ?? ''; ?>">
             </div>
 
             <div class="col mb-3">
               <label class="form-label mt-4">Fecha cita</label>
-              <input type="date" class="form-control" name="FECHA_CITA" required value="<?= $proceso_tres['FECHA_CITA']; ?>">
+              <input type="date" class="form-control" name="FECHA_CITA" required value="<?= $proceso_tres['FECHA_CITA'] ?? ''; ?>">
             </div>
 
           </div>
@@ -75,17 +75,17 @@ if (isset($_POST['limpiar_datos_proceso_ACT'])) {
 
             <div class="col mb-3">
               <label class="form-label mt-4">Hora</label>
-              <input type="time" name="HORA" class="form-control" required value="<?= $proceso_tres['HORA']; ?>">
+              <input type="time" name="HORA" class="form-control" required value="<?= $proceso_tres['HORA'] ?? ''; ?>">
             </div>
 
             <div class="col mb-3">
               <label class="form-label mt-4">Fecha de respuesta</label>
-              <input type="date" class="form-control" name="FECHA_RESPUESTA_CITA" required value="<?= $proceso_tres['FECHA_RESPUESTA_CITA']; ?>">
+              <input type="date" class="form-control" name="FECHA_RESPUESTA_CITA" required value="<?= $proceso_tres['FECHA_RESPUESTA_CITA'] ?? ''; ?>">
             </div>
 
             <div class="col mb-3">
               <label class="form-label mt-4">Fecha de proxima revision</label>
-              <input type="date" class="form-control" name="FECHA_PROX_REVISION_PACT" required value="<?= $proceso_tres['FECHA_PROX_REVISION_PACT']; ?>">
+              <input type="date" class="form-control" name="FECHA_PROX_REVISION_PACT" required value="<?= $proceso_tres['FECHA_PROX_REVISION_PACT'] ?? ''; ?>">
             </div>
 
           </div>
@@ -94,7 +94,7 @@ if (isset($_POST['limpiar_datos_proceso_ACT'])) {
 
             <div class="col mb-3">
               <label class="form-label mt-4">Comentarios</label>
-              <input type="text" name="COMENTARIOS_DEMACT" class="form-control" value="<?= $proceso_tres['COMENTARIOS_DEMACT']; ?>">
+              <input type="text" name="COMENTARIOS_DEMACT" class="form-control" value="<?= $proceso_tres['COMENTARIOS_DEMACT'] ?? ''; ?>">
             </div>
 
           </div>
