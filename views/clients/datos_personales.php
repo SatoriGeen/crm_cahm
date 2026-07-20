@@ -194,10 +194,24 @@ include("../inc/navbar.php");
                     Generar Demanda
                 </button>
             </li>
+            <li>
+                <button class="dropdown-item" type="button" id="btnGenerarEscritoInicial" 
+                    data-id-cuenta="<?php echo htmlspecialchars($datos['id_cuenta']); ?>"
+                    data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>" 
+                    data-estado="<?php echo htmlspecialchars($est_juz); ?>" 
+                    data-municipio="<?php echo htmlspecialchars($mun_juz); ?>" 
+                    data-id-juzgado="<?php echo htmlspecialchars($id_juz_fk); ?>" 
+                    data-principal="<?php echo htmlspecialchars($pre_valor_pagare); ?>" 
+                    data-fechafirma="<?php echo htmlspecialchars($pre_fecha_firma); ?>" 
+                    data-direccion="<?php echo htmlspecialchars($pre_direccion); ?>">
+                    Generar Escrito Inicial
+                </button>
+            </li>
         </ul>
     </div>
     
     <script src="demanda.js"></script>
+    <script src="escrito_inicial.js"></script>
     <?php } ?>
 
 </div>
@@ -1212,13 +1226,33 @@ include("../inc/navbar.php");
                                             if ($pagseg['estatus_ps'] !== 'Validado' && ($_SESSION['rol'] == 1 || $usuarioActual === 'HEMJ870304')) { // verifica si estatus esta "validado"
                                             ?>
 
-                                                <a href="../../app/clients/valida_pag.php?id=<?php echo $pagseg['id_pago']; ?>" class="link">
-                                                    <button type="button" class="btn btn-success">Validar</button>
-                                                </a>
+                                                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#validarpago<?php echo $pagseg['id_pago']; ?>">Validar</button>
 
                                             <?php } ?>
                                         </td>
                                     </tr>
+                                    <!-- Modal de validar pago -->
+                                    <div class="modal fade" tabindex="-1" id="validarpago<?php echo $pagseg['id_pago']; ?>">
+                                        <div class="modal-dialog modal-dialog-scrollable">
+                                            <div class="modal-content shadow-lg border-0">
+                                                <div class="modal-header bg-success text-white">
+                                                    <h5 class="modal-title" id="validaModalLabel"><i class="bi bi-check-circle"></i> Validar Pago - <span class="text-light">' . htmlspecialchars($datos["nombre_cu"] ?? "") . '</span></h5>
+                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body bg-light">
+                                                    <p class="mb-1">¿Estás seguro de que deseas validar este pago?</p>
+                                                    <small class="text-muted">Verifica que el comprobante sea correcto. Una vez validado, se reflejará como ingreso confirmado.</small>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancelar</button>
+                                                    <a href="../../app/clients/valida_pag.php?id=<?php echo $pagseg['id_pago']; ?>" class="link">
+                                                        <button type="button" class="btn btn-success px-4">Sí, Validar</button>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <!-- Modal de eliminar pago -->
                                     <div class="modal" tabindex="-1" id="eliminarpago<?php echo $pagseg['id_pago']; ?>">
                                         <div class="modal-dialog modal-dialog-scrollable">
