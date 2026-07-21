@@ -235,7 +235,22 @@ include("../inc/navbar.php");
                     data-fechafirma="<?php echo htmlspecialchars($pre_fecha_firma); ?>" 
                     data-fechamora="<?php echo htmlspecialchars($pre_fecha_venc); ?>" 
                     data-direccion="<?php echo htmlspecialchars($pre_direccion); ?>">
-                    Generar Escrito Inicial
+                    Generar Escrito Inicial LEGA
+                </button>
+            </li>
+            <li>
+                <button class="dropdown-item" type="button" id="btnGenerarDemandaSegac" 
+                    data-id-cuenta="<?php echo htmlspecialchars($datos['id_cuenta']); ?>"
+                    data-expediente="<?php echo htmlspecialchars($expediente); ?>"
+                    data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>" 
+                    data-estado="<?php echo htmlspecialchars($est_juz); ?>" 
+                    data-municipio="<?php echo htmlspecialchars($mun_juz); ?>" 
+                    data-id-juzgado="<?php echo htmlspecialchars($id_juz_fk); ?>" 
+                    data-principal="<?php echo htmlspecialchars($pre_valor_pagare); ?>" 
+                    data-fechafirma="<?php echo htmlspecialchars($pre_fecha_firma); ?>" 
+                    data-fechamora="<?php echo htmlspecialchars($pre_fecha_venc); ?>" 
+                    data-direccion="<?php echo htmlspecialchars($pre_direccion); ?>">
+                    Generar Escrito Inicial SEGAC
                 </button>
             </li>
         </ul>
@@ -243,6 +258,7 @@ include("../inc/navbar.php");
     
     <script src="demanda.js"></script>
     <script src="escrito_inicial.js?v=11"></script>
+    <script src="demanda_segac.js"></script>
     <?php } ?>
 
 </div>
