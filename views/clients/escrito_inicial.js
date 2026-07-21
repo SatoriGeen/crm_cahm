@@ -30,17 +30,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 texto += " PUNTO " + convertirGrupo(decimales);
             }
             texto = texto.replace(/UNO/g, 'UN');
-            return texto.toLowerCase().replace(/\b\w/g, function(letra) { return letra.toUpperCase(); });
+            let t = texto.toLowerCase();
+            return t.charAt(0).toUpperCase() + t.slice(1);
         }
 
         btnGenerarEscrito.addEventListener('click', function() {
             let idCuenta = (this.getAttribute('data-id-cuenta') || '').trim();
+            let expedienteCu = (this.getAttribute('data-expediente') || '').trim();
             let nombreDemandado = (this.getAttribute('data-demandado') || '').trim();
             let preEstado = (this.getAttribute('data-estado') || '').trim();
             let preMunicipio = (this.getAttribute('data-municipio') || '').trim();
             let preIdJuzgado = (this.getAttribute('data-id-juzgado') || '').trim();
             let prePrincipal = (this.getAttribute('data-principal') || '').trim();
             let preFechaFirma = (this.getAttribute('data-fechafirma') || '').trim();
+            let preFechaMora = (this.getAttribute('data-fechamora') || '').trim();
             let preDireccion = (this.getAttribute('data-direccion') || '').trim();
 
             Swal.fire({
@@ -71,13 +74,30 @@ document.addEventListener('DOMContentLoaded', function() {
 
                     <h6 class="fw-bold border-bottom pb-1">2. Personas e Involucrados</h6>
                     <div class="row mb-3">
+                        <div class="col-md-12 mb-2">
+                            <label class="form-label mb-0 fw-bold">Titular Original del Documento:</label>
+                            <select id="e_titular_original" class="form-select form-select-sm">
+                                <option value="APOYO ECONOMICO FAMILIAR, SOCIEDAD ANONIMA DE CAPITAL VARIABLE, SOCIEDAD FINANCIERA DE OBJETO MULTIPLE, ENTIDAD NO REGULADA">APOYO ECONOMICO FAMILIAR</option>
+                                <option value="FINANCIERA INDEPENDENCIA, SOCIEDAD ANONIMA BURSATIL DE CAPITAL VARIABLE, SOCIEDAD FINANCIERA DE OBJETO MULTIPLE, ENTIDAD NO REGULADA">FINANCIERA INDEPENDENCIA</option>
+                            </select>
+                        </div>
                         <div class="col-md-6 mb-2">
-                            <label class="form-label mb-0 fw-bold">Primer Endosatario:</label>
-                            <input type="text" id="e_primer_endosatario" class="form-control form-control-sm" placeholder="Nombre completo">
+                            <label class="form-label mb-0 fw-bold">Primer Endosante:</label>
+                            <select id="e_primer_endosante" class="form-select form-select-sm">
+                                <option value="JORGE EMERSON COLIN FIERRO">JORGE EMERSON COLIN FIERRO</option>
+                                <option value="JOSE HERNANDEZ MORENO">JOSE HERNANDEZ MORENO</option>
+                            </select>
                         </div>
                         <div class="col-md-6 mb-2">
                             <label class="form-label mb-0 fw-bold">Fecha de endosos secundarios:</label>
                             <input type="date" id="e_fecha_endoso_secundarios" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label mb-0 fw-bold">¿Incluye Tabla Amortización?:</label>
+                            <select id="e_incluye_tabla" class="form-select form-select-sm">
+                                <option value="si">Sí</option>
+                                <option value="no">No</option>
+                            </select>
                         </div>
                     </div>
 
@@ -85,15 +105,16 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="row mb-3">
                         <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Suerte Principal ($):</label><input type="number" id="e_principal" class="form-control form-control-sm calc-trigger" value="${prePrincipal}"></div>
                         <div class="col-md-8 mb-2"><label class="form-label mb-0 fw-bold">Suerte Principal (En letras):</label><input type="text" id="e_principal_letra" class="form-control form-control-sm bg-light" readonly></div>
-                        <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Fecha Suscripción:</label><input type="date" id="e_fecha_firma" class="form-control form-control-sm calc-trigger" value="${preFechaFirma}"></div>
+                        <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Fecha Firma (Pagaré):</label><input type="date" id="e_fecha_firma_pagare" class="form-control form-control-sm" value="${preFechaFirma}"></div>
+                        <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Fecha Inicio Cobro (Mora):</label><input type="date" id="e_fecha_firma" class="form-control form-control-sm calc-trigger" value=""></div>
                         <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Fecha Ingreso Demanda (Cálculo):</label><input type="date" id="e_fecha_calculo" class="form-control form-control-sm calc-trigger"></div>
-                        <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Fecha Vencimiento Final Crédito:</label><input type="date" id="e_vencimiento_final_credito" class="form-control form-control-sm"></div>
+                        <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Fecha Vencimiento Final Crédito:</label><input type="date" id="e_vencimiento_final_credito" class="form-control form-control-sm" value="${preFechaMora}"></div>
                         <div class="col-md-12 mb-2"><label class="form-label mb-0 fw-bold">Tiempo transcurrido (Años y Meses):</label><input type="text" id="e_anios_meses" class="form-control form-control-sm bg-light" readonly></div>
                     </div>
 
                     <h6 class="fw-bold border-bottom pb-1">4. Cálculo Interés Ordinario</h6>
                     <div class="row mb-3">
-                        <div class="col-md-3 mb-2"><label class="form-label mb-0 fw-bold">% Anual Reducido:</label><input type="number" id="e_tasa_anual" class="form-control form-control-sm calc-trigger" value="10"></div>
+                        <div class="col-md-3 mb-2"><label class="form-label mb-0 fw-bold">% Anual Reducido:</label><input type="number" id="e_tasa_anual" class="form-control form-control-sm calc-trigger" value="53"></div>
                         <div class="col-md-5 mb-2"><label class="form-label mb-0 fw-bold">% Anual (En letras):</label><input type="text" id="e_tasa_anual_letra" class="form-control form-control-sm bg-light" readonly></div>
                         <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">% Mensual Aplicable:</label><input type="number" id="e_tasa_mensual" class="form-control form-control-sm bg-light" readonly></div>
                         
@@ -147,7 +168,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                         // 2. Tasas
                         let tasaAnual = parseFloat(document.getElementById('e_tasa_anual').value) || 0;
-                        document.getElementById('e_tasa_anual_letra').value = tasaAnual > 0 ? numeroALetrasPorcentaje(tasaAnual) + ' POR CIENTO' : '';
+                        document.getElementById('e_tasa_anual_letra').value = tasaAnual > 0 ? numeroALetrasPorcentaje(tasaAnual) + ' por ciento' : '';
                         let tasaMensual = tasaAnual / 12;
                         document.getElementById('e_tasa_mensual').value = Number(tasaMensual.toFixed(4));
 
@@ -197,6 +218,46 @@ document.addEventListener('DOMContentLoaded', function() {
                         input.addEventListener('change', calcularTodo);
                     });
                     
+                    const draftKey = 'escrito_draft_' + idCuenta;
+
+                    try {
+                        let draft = sessionStorage.getItem(draftKey);
+                        if (draft) {
+                            draft = JSON.parse(draft);
+                            const camposText = ['e_titular_original', 'e_primer_endosante', 'e_fecha_endoso_secundarios', 'e_incluye_tabla', 'e_tipo_domicilio', 'e_domicilio_embargo', 'e_fecha_firma_pagare', 'e_fecha_firma', 'e_fecha_calculo', 'e_vencimiento_final_credito', 'e_principal', 'e_tasa_anual'];
+                            camposText.forEach(c => {
+                                if (draft[c] !== undefined && document.getElementById(c)) {
+                                    document.getElementById(c).value = draft[c];
+                                }
+                            });
+                            if(draft.e_tipo_domicilio === 'otro') {
+                                document.getElementById("div_otro_domicilio").style.display = 'block';
+                            }
+                        }
+                    } catch(e) { console.error("Error al cargar borrador", e); }
+
+                    Swal.getPopup().addEventListener('input', () => {
+                        let currentDraft = {
+                            e_titular_original: document.getElementById('e_titular_original') ? document.getElementById('e_titular_original').value : '',
+                            e_primer_endosante: document.getElementById('e_primer_endosante') ? document.getElementById('e_primer_endosante').value : '',
+                            e_fecha_endoso_secundarios: document.getElementById('e_fecha_endoso_secundarios') ? document.getElementById('e_fecha_endoso_secundarios').value : '',
+                            e_incluye_tabla: document.getElementById('e_incluye_tabla') ? document.getElementById('e_incluye_tabla').value : 'si',
+                            e_tipo_domicilio: document.getElementById('e_tipo_domicilio') ? document.getElementById('e_tipo_domicilio').value : '',
+                            e_domicilio_embargo: document.getElementById('e_domicilio_embargo') ? document.getElementById('e_domicilio_embargo').value : '',
+                            e_fecha_firma_pagare: document.getElementById('e_fecha_firma_pagare') ? document.getElementById('e_fecha_firma_pagare').value : '',
+                            e_fecha_firma: document.getElementById('e_fecha_firma') ? document.getElementById('e_fecha_firma').value : '',
+                            e_fecha_calculo: document.getElementById('e_fecha_calculo') ? document.getElementById('e_fecha_calculo').value : '',
+                            e_vencimiento_final_credito: document.getElementById('e_vencimiento_final_credito') ? document.getElementById('e_vencimiento_final_credito').value : '',
+                            e_principal: document.getElementById('e_principal') ? document.getElementById('e_principal').value : '',
+                            e_tasa_anual: document.getElementById('e_tasa_anual') ? document.getElementById('e_tasa_anual').value : ''
+                        };
+                        sessionStorage.setItem(draftKey, JSON.stringify(currentDraft));
+                    });
+
+                    Swal.getPopup().addEventListener('change', () => {
+                        Swal.getPopup().dispatchEvent(new Event('input'));
+                    });
+
                     calcularTodo();
                 },
 
@@ -219,20 +280,26 @@ document.addEventListener('DOMContentLoaded', function() {
 
                     return {
                         id_cuenta: idCuenta,
+                        expediente_cu: expedienteCu,
                         juzgado: textoJuzgado,
                         municipio: textoMunicipio,
                         demandado: demandado,
                         domicilio_demandado: domicilioDemandado,
                         domicilio_embargo: domicilioEmbargo,
-                        primer_endosatario: document.getElementById('e_primer_endosatario').value,
+                        titular_original: document.getElementById('e_titular_original').value,
+                        primer_endosante: document.getElementById('e_primer_endosante').value,
+                        incluye_tabla: document.getElementById('e_incluye_tabla').value,
                         
                         suerte_principal: principal,
                         suerte_principal_letra: document.getElementById('e_principal_letra').value,
+                        fecha_firma_pagare: document.getElementById('e_fecha_firma_pagare').value,
                         fecha_firma: document.getElementById('e_fecha_firma').value,
                         fecha_ingreso_demanda: document.getElementById('e_fecha_calculo').value,
                         fecha_endoso_secundarios: document.getElementById('e_fecha_endoso_secundarios').value,
                         vencimiento_final_credito: document.getElementById('e_vencimiento_final_credito').value,
                         
+                        
+
                         porcentaje_anual: document.getElementById('e_tasa_anual').value,
                         porcentaje_anual_letra: document.getElementById('e_tasa_anual_letra').value,
                         porcentaje_mensual: document.getElementById('e_tasa_mensual').value,
@@ -250,6 +317,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }).then((result) => {
                 if (result.isConfirmed) {
+                    const draftKey = 'escrito_draft_' + idCuenta;
+                    sessionStorage.removeItem(draftKey);
+                    
                     Swal.fire({ title: 'Generando escrito...', text: 'Por favor espera un momento.', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); }});
                     
                     fetch('generar_escrito_inicial.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(result.value) })

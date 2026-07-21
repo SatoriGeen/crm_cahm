@@ -97,6 +97,35 @@ include("../inc/navbar.php");
             $pre_fecha_firma = isset($datos_dem_p['FECHA_FIRMA_PAGARE']) ? $datos_dem_p['FECHA_FIRMA_PAGARE'] : '';
             $pre_fecha_venc = isset($datos_dem_p['FECHA_VENC_PAGARE']) ? $datos_dem_p['FECHA_VENC_PAGARE'] : '';
             $pre_direccion = isset($datos_dem_p['DIRECCION_ESCRITO']) ? $datos_dem_p['DIRECCION_ESCRITO'] : '';
+            
+            // 1.5 Buscar dirección confirmada en las Tareas
+            $query_tarea_dir = mysqli_query($conexion, "
+                SELECT td.* 
+                FROM TAREAS t 
+                INNER JOIN TAREAS_DIRECCIONES td ON t.id_tarea = td.id_tarea_fk 
+                WHERE t.id_cuenta = '$id' 
+                AND t.tipo_tarea = 'Confirmar Direc' 
+                AND t.estatus_tarea = 'Hecha' 
+                ORDER BY t.id_tarea DESC 
+                LIMIT 1
+            ");
+            
+            if ($query_tarea_dir && mysqli_num_rows($query_tarea_dir) > 0) {
+                $row_tarea_dir = mysqli_fetch_assoc($query_tarea_dir);
+                $partes_dir = [];
+                if (!empty(trim($row_tarea_dir['calle']))) $partes_dir[] = trim($row_tarea_dir['calle']);
+                if (!empty(trim($row_tarea_dir['no_exterior']))) $partes_dir[] = "No. Ext. " . trim($row_tarea_dir['no_exterior']);
+                if (!empty(trim($row_tarea_dir['no_interior']))) $partes_dir[] = "No. Int. " . trim($row_tarea_dir['no_interior']);
+                if (!empty(trim($row_tarea_dir['colonia']))) $partes_dir[] = "Col. " . trim($row_tarea_dir['colonia']);
+                if (!empty(trim($row_tarea_dir['municipio_alcaldia']))) $partes_dir[] = trim($row_tarea_dir['municipio_alcaldia']);
+                if (!empty(trim($row_tarea_dir['estado']))) $partes_dir[] = trim($row_tarea_dir['estado']);
+                if (!empty(trim($row_tarea_dir['cp']))) $partes_dir[] = "C.P. " . trim($row_tarea_dir['cp']);
+                
+                $dir_completa = implode(", ", $partes_dir);
+                if (!empty($dir_completa)) {
+                    $pre_direccion = $dir_completa;
+                }
+            }
             ?>
 
             <?php
@@ -197,12 +226,14 @@ include("../inc/navbar.php");
             <li>
                 <button class="dropdown-item" type="button" id="btnGenerarEscritoInicial" 
                     data-id-cuenta="<?php echo htmlspecialchars($datos['id_cuenta']); ?>"
+                    data-expediente="<?php echo htmlspecialchars($expediente); ?>"
                     data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>" 
                     data-estado="<?php echo htmlspecialchars($est_juz); ?>" 
                     data-municipio="<?php echo htmlspecialchars($mun_juz); ?>" 
                     data-id-juzgado="<?php echo htmlspecialchars($id_juz_fk); ?>" 
                     data-principal="<?php echo htmlspecialchars($pre_valor_pagare); ?>" 
                     data-fechafirma="<?php echo htmlspecialchars($pre_fecha_firma); ?>" 
+                    data-fechamora="<?php echo htmlspecialchars($pre_fecha_venc); ?>" 
                     data-direccion="<?php echo htmlspecialchars($pre_direccion); ?>">
                     Generar Escrito Inicial
                 </button>
@@ -211,7 +242,7 @@ include("../inc/navbar.php");
     </div>
     
     <script src="demanda.js"></script>
-    <script src="escrito_inicial.js"></script>
+    <script src="escrito_inicial.js?v=11"></script>
     <?php } ?>
 
 </div>
