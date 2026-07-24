@@ -258,7 +258,8 @@ include("../inc/navbar.php");
     
     <script src="demanda.js"></script>
     <script src="escrito_inicial.js?v=11"></script>
-    <script src="demanda_segac.js"></script>
+    <script>const segacSessionId = "<?php echo session_id(); ?>";</script>
+    <script src="demanda_segac.js?v=<?php echo time(); ?>"></script>
     <?php } ?>
 
 </div>

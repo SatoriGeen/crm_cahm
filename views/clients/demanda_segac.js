@@ -1,4 +1,13 @@
 document.addEventListener('DOMContentLoaded', function() {
+    // Limpiar borradores antiguos de SEGAC de otras sesiones
+    if (typeof segacSessionId !== 'undefined') {
+        Object.keys(sessionStorage).forEach(key => {
+            if (key.startsWith('draft_segac_') && !key.endsWith('_' + segacSessionId)) {
+                sessionStorage.removeItem(key);
+            }
+        });
+    }
+
     const btn = document.getElementById('btnGenerarDemandaSegac');
     if (!btn) return;
 
@@ -58,7 +67,15 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="col-md-12 mb-2"><label class="form-label mb-0 fw-bold">Domicilio del Demandado:</label><textarea id="e_domicilio_dem" class="form-control form-control-sm" rows="2">${preDireccion}</textarea></div>
                     
                     <div class="col-md-12 mb-2">
-                        <label class="form-label mb-0 fw-bold">Nombre del Aval (Dejar en blanco si no aplica):</label>
+                        <label class="form-label mb-0 fw-bold">¿Cuenta con Aval?:</label>
+                        <select id="e_tiene_aval" class="form-select form-select-sm">
+                            <option value="no">No</option>
+                            <option value="si">Sí</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-12 mb-2" id="div_aval_nombre" style="display:none;">
+                        <label class="form-label mb-0 fw-bold">Nombre del Aval:</label>
                         <input type="text" id="e_ingreso_futuro_aval" class="form-control form-control-sm" placeholder="EJ. JUAN PEREZ LOPEZ">
                     </div>
 
@@ -95,13 +112,6 @@ document.addEventListener('DOMContentLoaded', function() {
                         <label class="form-label mb-0 fw-bold">Fecha de endosos secundarios:</label>
                         <input type="date" id="e_fecha_endoso_secundarios" class="form-control form-control-sm">
                     </div>
-                    <div class="col-md-6 mb-2">
-                        <label class="form-label mb-0 fw-bold">¿Incluye Tabla Amortización?:</label>
-                        <select id="e_incluye_tabla" class="form-select form-select-sm">
-                            <option value="si">Sí</option>
-                            <option value="no">No</option>
-                        </select>
-                    </div>
                 </div>
 
                 <h6 class="fw-bold border-bottom pb-1">3. Cantidades y Fechas Clave</h6>
@@ -117,9 +127,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 <h6 class="fw-bold border-bottom pb-1">4. Cálculo Interés Ordinario</h6>
                 <div class="row mb-3">
-                    <div class="col-md-3 mb-2"><label class="form-label mb-0 fw-bold">% Anual Reducido:</label><input type="number" id="e_tasa_anual" class="form-control form-control-sm calc-trigger" value="53"></div>
+                    <div class="col-md-3 mb-2"><label class="form-label mb-0 fw-bold">% Anual Reducido:</label><input type="number" id="e_tasa_anual" class="form-control form-control-sm calc-trigger" value="36"></div>
                     <div class="col-md-5 mb-2"><label class="form-label mb-0 fw-bold">% Anual (En letras):</label><input type="text" id="e_tasa_anual_letra" class="form-control form-control-sm bg-light" readonly></div>
-                    <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">% Mensual Aplicable:</label><input type="number" id="e_tasa_mensual" class="form-control form-control-sm bg-light" readonly></div>
+                    <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">% Mensual Aplicable:</label><input type="number" id="e_tasa_mensual" class="form-control form-control-sm calc-trigger" value="3"></div>
                     
                     <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Interés Mensual ($):</label><input type="number" id="e_int_mensual" class="form-control form-control-sm bg-light" readonly></div>
                     <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Total Interés Acumulado ($):</label><input type="number" id="e_int_total" class="form-control form-control-sm bg-light" readonly><input type="hidden" id="e_int_total_letra"></div>
@@ -144,12 +154,23 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 const tipoDomSelect = document.getElementById("e_tipo_domicilio");
                 const divOtroDom = document.getElementById("div_otro_domicilio");
+                const tieneAvalSelect = document.getElementById("e_tiene_aval");
+                const divAvalNombre = document.getElementById("div_aval_nombre");
 
                 tipoDomSelect.addEventListener("change", function() {
                     if(this.value === 'otro') {
                         divOtroDom.style.display = 'block';
                     } else {
                         divOtroDom.style.display = 'none';
+                    }
+                });
+
+                tieneAvalSelect.addEventListener("change", function() {
+                    if(this.value === 'si') {
+                        divAvalNombre.style.display = 'block';
+                    } else {
+                        divAvalNombre.style.display = 'none';
+                        document.getElementById('e_ingreso_futuro_aval').value = '';
                     }
                 });
 
@@ -162,27 +183,41 @@ document.addEventListener('DOMContentLoaded', function() {
                 const triggers = document.querySelectorAll('.calc-trigger');
                 const inputPrincipal = document.getElementById('e_principal');
                 const inputLetra = document.getElementById('e_principal_letra');
+                const inputAnual = document.getElementById('e_tasa_anual');
+                const inputMensual = document.getElementById('e_tasa_mensual');
+
+                inputAnual.addEventListener('input', function() {
+                    let val = parseFloat(this.value) || 0;
+                    inputMensual.value = Number((val / 12).toFixed(2));
+                });
+                inputMensual.addEventListener('input', function() {
+                    let val = parseFloat(this.value) || 0;
+                    inputAnual.value = Number((val * 12).toFixed(2));
+                });
 
                 function calcularTodo() {
                     let principal = parseFloat(inputPrincipal.value) || 0;
                     inputLetra.value = (!isNaN(principal) && principal > 0) ? numeroALetras(principal) : '';
-                    let tasaAnual = parseFloat(document.getElementById('e_tasa_anual').value) || 0;
+                    let tasaAnual = parseFloat(inputAnual.value) || 0;
+                    let tasaMensual = parseFloat(inputMensual.value) || 0;
                     document.getElementById('e_tasa_anual_letra').value = tasaAnual > 0 ? numeroALetrasPorcentaje(tasaAnual) + ' por ciento' : '';
-                    let tasaMensual = tasaAnual / 12;
-                    document.getElementById('e_tasa_mensual').value = Number(tasaMensual.toFixed(4));
                     let fechaInicio = document.getElementById('e_fecha_firma').value;
                     let fechaFin = document.getElementById('e_fecha_calculo').value;
                     let mesesCompletos = 0;
+                    let diasCompletos = 0;
                     if (fechaInicio && fechaFin) {
                         let f1 = new Date(fechaInicio + 'T00:00:00');
                         let f2 = new Date(fechaFin + 'T00:00:00');
+                        diasCompletos = Math.floor((f2 - f1) / (1000 * 60 * 60 * 24));
+                        if (diasCompletos < 0) diasCompletos = 0;
+
                         let m = (f2.getFullYear() - f1.getFullYear()) * 12 + (f2.getMonth() - f1.getMonth());
                         if (f2.getDate() < f1.getDate()) m--;
                         if (m < 0) m = 0;
                         mesesCompletos = m;
                         let anios = Math.floor(mesesCompletos / 12);
                         let mesesRestantes = mesesCompletos % 12;
-                        document.getElementById('e_anios_meses').value = `${anios} años con ${mesesRestantes} meses (${mesesCompletos} meses completos)`;
+                        document.getElementById('e_anios_meses').value = `${anios} años con ${mesesRestantes} meses (${mesesCompletos} meses completos y ${diasCompletos} días totales transcurridos)`;
                     } else {
                         document.getElementById('e_anios_meses').value = '';
                     }
@@ -192,8 +227,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         intMensual = principal * (tasaMensual / 100);
                         intTotal = intMensual * mesesCompletos;
                     }
-                    document.getElementById('e_int_mensual').value = Number(intMensual.toFixed(4));
-                    document.getElementById('e_int_total').value = Number(intTotal.toFixed(4));
+                    document.getElementById('e_int_mensual').value = Number(intMensual.toFixed(2));
+                    document.getElementById('e_int_total').value = Number(intTotal.toFixed(2));
                     document.getElementById('e_int_total_letra').value = intTotal > 0 ? numeroALetras(intTotal) : '';
                     let granTotal = principal + intTotal;
                     function formatearMoneda(numero) { return Number(numero).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 4 }); }
@@ -206,13 +241,15 @@ document.addEventListener('DOMContentLoaded', function() {
                     input.addEventListener('change', calcularTodo);
                 });
                 
-                const draftKey = `draft_segac_${idCuenta}`;
+                const draftKey = (typeof segacSessionId !== 'undefined') 
+                    ? `draft_segac_${idCuenta}_${segacSessionId}` 
+                    : `draft_segac_${idCuenta}`;
 
                 try {
                     let draft = sessionStorage.getItem(draftKey);
                     if (draft) {
                         draft = JSON.parse(draft);
-                        const camposText = ['e_titular_original', 'e_primer_endosante', 'e_fecha_endoso_secundarios', 'e_incluye_tabla', 'e_tipo_domicilio', 'e_domicilio_embargo', 'e_fecha_firma_pagare', 'e_fecha_firma', 'e_fecha_calculo', 'e_vencimiento_final_credito', 'e_principal', 'e_tasa_anual', 'e_ingreso_futuro_aval'];
+                        const camposText = ['e_titular_original', 'e_primer_endosante', 'e_fecha_endoso_secundarios', 'e_tipo_domicilio', 'e_domicilio_embargo', 'e_fecha_firma_pagare', 'e_fecha_firma', 'e_fecha_calculo', 'e_vencimiento_final_credito', 'e_principal', 'e_tasa_anual', 'e_tasa_mensual', 'e_tiene_aval', 'e_ingreso_futuro_aval'];
                         camposText.forEach(c => {
                             if (draft[c] !== undefined && document.getElementById(c)) {
                                 document.getElementById(c).value = draft[c];
@@ -220,6 +257,9 @@ document.addEventListener('DOMContentLoaded', function() {
                         });
                         if(draft.e_tipo_domicilio === 'otro' && document.getElementById("div_otro_domicilio")) {
                             document.getElementById("div_otro_domicilio").style.display = 'block';
+                        }
+                        if(draft.e_tiene_aval === 'si' && document.getElementById("div_aval_nombre")) {
+                            document.getElementById("div_aval_nombre").style.display = 'block';
                         }
                     }
                 } catch(e) { console.error("Error al cargar borrador", e); }
@@ -229,7 +269,6 @@ document.addEventListener('DOMContentLoaded', function() {
                         e_titular_original: document.getElementById('e_titular_original') ? document.getElementById('e_titular_original').value : '',
                         e_primer_endosante: document.getElementById('e_primer_endosante') ? document.getElementById('e_primer_endosante').value : '',
                         e_fecha_endoso_secundarios: document.getElementById('e_fecha_endoso_secundarios') ? document.getElementById('e_fecha_endoso_secundarios').value : '',
-                        e_incluye_tabla: document.getElementById('e_incluye_tabla') ? document.getElementById('e_incluye_tabla').value : 'si',
                         e_tipo_domicilio: document.getElementById('e_tipo_domicilio') ? document.getElementById('e_tipo_domicilio').value : '',
                         e_domicilio_embargo: document.getElementById('e_domicilio_embargo') ? document.getElementById('e_domicilio_embargo').value : '',
                         e_fecha_firma_pagare: document.getElementById('e_fecha_firma_pagare') ? document.getElementById('e_fecha_firma_pagare').value : '',
@@ -238,6 +277,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         e_vencimiento_final_credito: document.getElementById('e_vencimiento_final_credito') ? document.getElementById('e_vencimiento_final_credito').value : '',
                         e_principal: document.getElementById('e_principal') ? document.getElementById('e_principal').value : '',
                         e_tasa_anual: document.getElementById('e_tasa_anual') ? document.getElementById('e_tasa_anual').value : '',
+                        e_tasa_mensual: document.getElementById('e_tasa_mensual') ? document.getElementById('e_tasa_mensual').value : '',
+                        e_tiene_aval: document.getElementById('e_tiene_aval') ? document.getElementById('e_tiene_aval').value : 'no',
                         e_ingreso_futuro_aval: document.getElementById('e_ingreso_futuro_aval') ? document.getElementById('e_ingreso_futuro_aval').value : ''
                     };
                     sessionStorage.setItem(draftKey, JSON.stringify(currentDraft));
@@ -277,8 +318,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     domicilio_embargo: domicilioEmbargo,
                     titular_original: document.getElementById('e_titular_original').value,
                     primer_endosante: document.getElementById('e_primer_endosante').value,
-                    incluye_tabla: document.getElementById('e_incluye_tabla').value,
+                    incluye_tabla: 'si',
                     
+                    tiene_aval: document.getElementById('e_tiene_aval') ? document.getElementById('e_tiene_aval').value : 'no',
                     ingreso_futuro_aval: document.getElementById('e_ingreso_futuro_aval') ? document.getElementById('e_ingreso_futuro_aval').value : '',
 
                     suerte_principal: principal,
@@ -293,8 +335,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     porcentaje_anual_letra: document.getElementById('e_tasa_anual_letra').value,
                     porcentaje_mensual: document.getElementById('e_tasa_mensual').value,
                     
-                    meses: document.getElementById('e_anios_meses').value.match(/\((\d+) meses completos\)/) ? document.getElementById('e_anios_meses').value.match(/\((\d+) meses completos\)/)[1] : 0,
-                    anios_meses: document.getElementById('e_anios_meses').value,
+                    meses: document.getElementById('e_anios_meses').value.match(/\((\d+) meses completos/) ? document.getElementById('e_anios_meses').value.match(/\((\d+) meses completos/)[1] : 0,
+                    dias: document.getElementById('e_anios_meses').value.match(/y (\d+) días totales/) ? document.getElementById('e_anios_meses').value.match(/y (\d+) días totales/)[1] : 0,
+                    anios_meses: document.getElementById('e_anios_meses').value.split(' (')[0],
                     
                     monto_int_mensual: document.getElementById('e_int_mensual').value,
                     monto_int_calculado: document.getElementById('e_int_total').value,

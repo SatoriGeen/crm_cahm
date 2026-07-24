@@ -48,7 +48,7 @@ function formatoPorcentaje($numero) {
 $varsComunes = [
     'expediente_cu', 'juzgado', 'demandado', 'domicilio_demandado', 
     'domicilio_embargo', 'titular_original', 'primer_endosante',
-    'meses', 'años_meses' // a veces viene en datos['anios_meses']
+    'meses', 'años_meses', 'dias' // a veces viene en datos['anios_meses']
 ];
 
 foreach ($varsComunes as $var) {
@@ -113,12 +113,35 @@ if (isset($datos['porcentaje_mensual'])) {
     $templateProcessor->setValue('porcentaje_mensual', number_format((float)$datos['porcentaje_mensual'], 4, '.', ''));
 }
 
-// Datos específicos (Aval manual)
-if (!empty($datos['ingreso_futuro_aval'])) {
-    $templateProcessor->setValue('INGRESO_FUTURO_AVAL', $datos['ingreso_futuro_aval']);
+// Textos dinámicos para el Aval y gramática (Plural vs Singular)
+$tieneAval = $datos['tiene_aval'] ?? 'no';
+$nombreAval = $datos['ingreso_futuro_aval'] ?? '';
+$demandado = $datos['demandado'] ?? '';
+
+if ($tieneAval === 'si' && !empty($nombreAval)) {
+    // Escenario con Aval (Plural)
+    $textoIntro = 'C. ' . $demandado . ' en su calidad de obligado principal Y/O ' . $nombreAval . ' en su calidad de aval quienes se obligaron de manera solidaria y/o mancomunada, quienes tienen su domicilio en:';
+    
+    $textoHecho1 = 'las personas hoy demandadas C. ' . $demandado . ' en su calidad de obligado principal Y/O ' . $nombreAval . ' en su calidad de aval quienes se obligaron de manera solidaria y/o mancomunada, suscribieron';
+    
+    $textoHecho3 = 'las personas demandadas se han negado';
+    
+    $textoPruebas = 'C. ' . $demandado . ' en su calidad de obligado principal Y/O ' . $nombreAval . ' en su calidad de aval';
 } else {
-    $templateProcessor->setValue('INGRESO_FUTURO_AVAL', ''); // Si no hay aval, lo dejamos vacío
+    // Escenario sin Aval (Singular)
+    $textoIntro = 'C. ' . $demandado . ' en su calidad de obligado principal, quien se obligó al pago y tiene su domicilio en:';
+    
+    $textoHecho1 = 'la persona hoy demandada C. ' . $demandado . ' en su calidad de obligado principal, suscribió';
+    
+    $textoHecho3 = 'la persona demandada se ha negado';
+    
+    $textoPruebas = 'C. ' . $demandado . ' en su calidad de obligado principal';
 }
+
+$templateProcessor->setValue('texto_intro', $textoIntro);
+$templateProcessor->setValue('texto_hecho1', $textoHecho1);
+$templateProcessor->setValue('texto_hecho3', $textoHecho3);
+$templateProcessor->setValue('texto_pruebas', $textoPruebas);
 
 // Bloques condicionales (Tabla de amortización)
 $incluyeTabla = $datos['incluye_tabla'] ?? 'si';
