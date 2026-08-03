@@ -1,51 +1,84 @@
 <?php
 require_once("../../config/conexion.php");
 
-// Configurar las cabeceras para un archivo CSV con codificación UTF-8
+session_start();
+if (!isset($_SESSION['rol'])) {
+    http_response_code(403);
+    exit('Acceso no autorizado.');
+}
+
+// Cabeceras para descarga de CSV con UTF-8
 header("Content-Type: text/csv; charset=utf-8");
-header("Content-Disposition: attachment; filename=Historico_de_pagos.csv");
+header("Content-Disposition: attachment; filename=Pagos_SEGAC_" . date('Y-m-d') . ".csv");
 header("Pragma: no-cache");
 header("Expires: 0");
 
-// Abre el archivo de salida en modo de escritura con codificación UTF-8
-$archivo = fopen("php://output", "w,ccs=UTF-8");
+$archivo = fopen("php://output", "w");
 
-// Escribe los encabezados de la tabla en el archivo CSV
-fputcsv($archivo, array(
-    'ID_PAGO', 'ID_CAHM', 'CONTRATO', 'MONTO', 'FECHA DE PAGO', 'FOLIO', 'CUENTA_PAGO', 'TIPO_PAGO', 'ESTATUS',  'FECHA DE VALIDACION', 'EXPEDIENTE', 'NOMBRE CLIENTE'
-));
+// BOM UTF-8 para que Excel lo abra correctamente sin problemas de acentos
+fprintf($archivo, chr(0xEF) . chr(0xBB) . chr(0xBF));
 
-// Consulta la base de datos y escribe los datos en el archivo CSV
-$consulta = "SELECT HPS.id_pago, HPS.id_cuenta, C.id_operacion, HPS.monto_ps, HPS.fecha_ps, HPS.folio_ps, HPS.cuenta_pago_ps, HPS.tipo_pago, HPS.estatus_ps, HPS.fecha_validacion_ps, C.expediente_cu, C.nombre_cu
-            FROM HISTORICO_PAGOS_SEGAC HPS
-            JOIN CUENTAS C ON HPS.id_cuenta = C.id_cuenta";
-$historicosPagos = mysqli_query($conexion, $consulta);
+// Encabezados del CSV
+fputcsv($archivo, [
+    'ID_PAGO',
+    'ID_CAHM',
+    'CONTRATO',
+    'NOMBRE CLIENTE',
+    'EXPEDIENTE',
+    'MONTO PAGADO',
+    'FECHA DE PAGO',
+    'FOLIO',
+    'CUENTA',
+    'TIPO PAGO',
+    'ESTATUS PAGO',
+    'FECHA VALIDACION'
+]);
 
-if (!$historicosPagos) {
-    die('Error en la consulta a la base de datos: ' . mysqli_error($conexion));
+// Query original limpia
+$consulta = "
+    SELECT
+        HPS.id_pago,
+        HPS.id_cuenta,
+        C.id_operacion,
+        C.nombre_cu,
+        C.expediente_cu,
+        HPS.monto_ps,
+        HPS.fecha_ps,
+        HPS.folio_ps,
+        HPS.cuenta_pago_ps,
+        HPS.tipo_pago,
+        HPS.estatus_ps,
+        HPS.fecha_validacion_ps
+    FROM HISTORICO_PAGOS_SEGAC HPS
+    JOIN CUENTAS C ON HPS.id_cuenta = C.id_cuenta
+    ORDER BY HPS.fecha_ps DESC
+";
+
+$resultado = mysqli_query($conexion, $consulta);
+
+if (!$resultado) {
+    fputcsv($archivo, ['ERROR AL CONSULTAR LA BASE DE DATOS: ' . mysqli_error($conexion)]);
+    fclose($archivo);
+    exit();
 }
 
-while ($pago = mysqli_fetch_assoc($historicosPagos)) {
-    // Escritura de datos en el archivo CSV con codificación UTF-8
-    fputcsv($archivo, array_map('utf8_decode', array(
+while ($pago = mysqli_fetch_assoc($resultado)) {
+    fputcsv($archivo, [
         $pago['id_pago'],
         $pago['id_cuenta'],
         $pago['id_operacion'],
+        $pago['nombre_cu'],
+        $pago['expediente_cu'],
         $pago['monto_ps'],
         $pago['fecha_ps'],
         $pago['folio_ps'],
         $pago['cuenta_pago_ps'],
         $pago['tipo_pago'],
         $pago['estatus_ps'],
-        $pago['fecha_validacion_ps'],
-        $pago['expediente_cu'],
-        $pago['nombre_cu']
-    )));
+        $pago['fecha_validacion_ps'] ?? ''
+    ]);
 }
 
-// Cierra el archivo CSV
 fclose($archivo);
-
-// Termina la ejecución del script
 exit();
-?>
+

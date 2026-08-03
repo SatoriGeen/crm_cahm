@@ -1237,13 +1237,22 @@ include("../inc/navbar.php");
                                 <th>CUENTA</th>
                                 <th>TIPO PAGO</th>
                                 <th>ESTATUS</th>
+                                <th>PRÓXIMO PAGO</th>
                                 <th></th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php
-                            $usuarioActual = $_SESSION['usuario']; // Suponiendo que 'HEMJ870304' es el identificador único del usuario
-                            $ref = mysqli_query($conexion, "SELECT * FROM vistahiseg WHERE expediente_cu='$expediente' ORDER BY fecha_ps DESC ");
+                            $usuarioActual = $_SESSION['usuario'];
+                            $ref = mysqli_query($conexion, "
+                                SELECT v.*, 
+                                       PP.fecha_pp AS fecha_proximo_pago,
+                                       PP.monto_pp AS monto_proximo_pago
+                                FROM vistahiseg v
+                                LEFT JOIN PAGOS_PENDIENTES PP ON PP.id_pago_segac = v.id_pago
+                                WHERE v.expediente_cu='$expediente' 
+                                ORDER BY v.fecha_ps DESC
+                            ");
                             while ($pagseg = mysqli_fetch_assoc($ref)) {
                                 // Verificar el usuario y el estatus
                                 if ($usuarioActual === 'HEMJ870304' || $usuarioActual === 'HEMR890328') {
@@ -1263,12 +1272,25 @@ include("../inc/navbar.php");
                                                 </button>
                                             <?php } ?>
                                         </td>
-                                        <td><?php echo '$' . number_format($pagseg['monto_ps'], 2, '.', ','); ?></td>
+                                        <td><?php echo $pagseg['monto_ps'] !== null ? '$' . number_format($pagseg['monto_ps'], 2, '.', ',') : ''; ?></td>
                                         <td><?php echo $pagseg['fecha_ps']; ?></td>
                                         <td><?php echo $pagseg['folio_ps']; ?></td>
                                         <td><?php echo $pagseg['cuenta_pago_ps']; ?></td>
                                         <td><?php echo $pagseg['tipo_pago']; ?></td>
                                         <td><?php echo $pagseg['estatus_ps']; ?></td>
+                                        <td>
+                                            <?php if (!empty($pagseg['fecha_proximo_pago']) && $pagseg['monto_proximo_pago'] > 0): ?>
+                                                <span class="badge bg-info text-dark d-block mb-1">
+                                                    <i class="bi bi-calendar-check"></i>
+                                                    <?php echo date('d/m/Y', strtotime($pagseg['fecha_proximo_pago'])); ?>
+                                                </span>
+                                                <span class="fw-bold text-success small">
+                                                    $<?php echo number_format($pagseg['monto_proximo_pago'], 2, '.', ','); ?>
+                                                </span>
+                                            <?php else: ?>
+                                                <span class="text-muted small">-</span>
+                                            <?php endif; ?>
+                                        </td>
                                         <td>
                                             <?php
                                             if ($pagseg['estatus_ps'] !== 'Validado' && ($_SESSION['rol'] == 1 || $usuarioActual === 'HEMJ870304')) { // verifica si estatus esta "validado"
@@ -1340,6 +1362,19 @@ include("../inc/navbar.php");
                                         <td><?php echo $pagseg['cuenta_pago_ps']; ?></td>
                                         <td><?php echo $pagseg['tipo_pago']; ?></td>
                                         <td><?php echo $pagseg['estatus_ps']; ?></td>
+                                        <td>
+                                            <?php if (!empty($pagseg['fecha_proximo_pago']) && $pagseg['monto_proximo_pago'] > 0): ?>
+                                                <span class="badge bg-info text-dark d-block mb-1">
+                                                    <i class="bi bi-calendar-check"></i>
+                                                    <?php echo date('d/m/Y', strtotime($pagseg['fecha_proximo_pago'])); ?>
+                                                </span>
+                                                <span class="fw-bold text-success small">
+                                                    $<?php echo number_format($pagseg['monto_proximo_pago'], 2, '.', ','); ?>
+                                                </span>
+                                            <?php else: ?>
+                                                <span class="text-muted small">-</span>
+                                            <?php endif; ?>
+                                        </td>
                                         <td>
 
                                         </td>

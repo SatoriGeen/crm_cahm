@@ -83,7 +83,39 @@ while ($conexion->more_results()) {
     $conexion->next_result();
 }
 
-// 2. ✅ Verificar que la acción existe
+// 2a. ✅ Recuperar el id_pago recién creado por SP_PAGOSEG
+//     No usamos LAST_INSERT_ID() porque los SP remotos pueden resetearlo.
+//     Buscamos el registro más reciente de esta cuenta con la misma fecha de pago.
+$id_pago_segac_nuevo = 0;
+if ($insert) {
+    $stmtGetId = $conexion->prepare(
+        "SELECT id_pago FROM HISTORICO_PAGOS_SEGAC 
+         WHERE id_cuenta = ? AND fecha_ps = ? 
+         ORDER BY id_pago DESC LIMIT 1"
+    );
+    $stmtGetId->bind_param("is", $id_cuenta, $fecha_ps);
+    $stmtGetId->execute();
+    $rowId = $stmtGetId->get_result()->fetch_assoc();
+    $stmtGetId->close();
+    $id_pago_segac_nuevo = (int)($rowId['id_pago'] ?? 0);
+}
+
+// 2b. ✅ Insertar en PAGOS_PENDIENTES si hay próximo pago
+$id_pago_pendiente_nuevo = 0;
+if ($id_pago_segac_nuevo > 0 && !empty($fecha_pendiente_ps) && $monto_pendiente_ps > 0) {
+    $stmtPend = $conexion->prepare(
+        "INSERT INTO PAGOS_PENDIENTES (id_cuenta, id_pago_segac, fecha_pp, monto_pp)
+         VALUES (?, ?, ?, ?)"
+    );
+    if ($stmtPend) {
+        $stmtPend->bind_param("iisd", $id_cuenta, $id_pago_segac_nuevo, $fecha_pendiente_ps, $monto_pendiente_ps);
+        $stmtPend->execute();
+        $id_pago_pendiente_nuevo = (int)$conexion->insert_id;
+        $stmtPend->close();
+    }
+}
+
+// 3. ✅ Verificar que la acción existe
 $stmtCheck = $conexion->prepare("SELECT id_accion FROM ACCIONES WHERE id_accion = ? LIMIT 1");
 $stmtCheck->bind_param("i", $accion);
 $stmtCheck->execute();
@@ -91,7 +123,7 @@ $exists = $stmtCheck->get_result()->num_rows;
 $stmtCheck->close();
 
 if ($exists > 0) {
-    // 3. ✅ Insertar en GESTIONES
+    // 4. ✅ Insertar en GESTIONES
     $stmtGes = $conexion->prepare("CALL SP_GESTION(?, ?, ?, ?, ?, ?)");
     $stmtGes->bind_param("iiisss", $u, $id_cuenta, $accion, $resultado, $DateAndTime, $comentario);
     $inserta = $stmtGes->execute();
@@ -101,24 +133,27 @@ if ($exists > 0) {
     }
 
     if ($inserta) {
-        // 4. Lógica para agregar tarea automática de seguimiento
-        if (!empty($fecha_pendiente_ps)) {
+        // 5. ✅ Crear tarea de seguimiento vinculada al pago pendiente
+        if (!empty($fecha_pendiente_ps) && $id_pago_pendiente_nuevo > 0) {
             $usuario_asignado = 'HEMJ870304';
             $descripcion_tarea = "SEGUIMIENTO DE PAGO PENDIENTE: " . $monto_pendiente_ps_formato;
             $estatus_tarea     = 'PENDIENTE';
             $tipo_tarea        = 'Seguimiento de Pago';
 
-            // ✅ Prepared Statement para INSERT en TAREAS
+            // ✅ INSERT en TAREAS con vínculo al id del pago pendiente
             $stmtTarea = $conexion->prepare(
-                "INSERT INTO TAREAS (id_cuenta, expediente_cu, descripcion_tarea, estatus_tarea,
-                 tipo_tarea, fecha_tarea, usuario_asignado_a_tarea, fecha_inp_usuario, usuario_ingreso)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                "INSERT INTO TAREAS 
+                    (id_cuenta, expediente_cu, descripcion_tarea, estatus_tarea,
+                     tipo_tarea, fecha_tarea, usuario_asignado_a_tarea,
+                     fecha_inp_usuario, usuario_ingreso, id_pago_pendiente)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             );
             if ($stmtTarea) {
                 $stmtTarea->bind_param(
-                    "issssssss",
+                    "issssssssi",
                     $id_cuenta, $expediente_numero, $descripcion_tarea, $estatus_tarea,
-                    $tipo_tarea, $fecha_pendiente_ps, $usuario_asignado, $DateAndTime, $usuario
+                    $tipo_tarea, $fecha_pendiente_ps, $usuario_asignado,
+                    $DateAndTime, $usuario, $id_pago_pendiente_nuevo
                 );
                 $stmtTarea->execute();
                 $stmtTarea->close();
