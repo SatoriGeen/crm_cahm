@@ -253,11 +253,27 @@ include("../inc/navbar.php");
                     Generar Escrito Inicial SEGAC
                 </button>
             </li>
+            <li>
+                <button class="dropdown-item" type="button" id="btnGenerarPagare"
+                    data-id-cuenta="<?php echo htmlspecialchars($datos['id_cuenta']); ?>"
+                    data-expediente="<?php echo htmlspecialchars($expediente); ?>"
+                    data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>"
+                    data-estado="<?php echo htmlspecialchars($est_juz); ?>"
+                    data-municipio="<?php echo htmlspecialchars($mun_juz); ?>"
+                    data-principal="<?php echo htmlspecialchars($pre_valor_pagare); ?>"
+                    data-fechafirma="<?php echo htmlspecialchars($pre_fecha_firma); ?>"
+                    data-fechamora="<?php echo htmlspecialchars($pre_fecha_venc); ?>"
+                    data-direccion="<?php echo htmlspecialchars($pre_direccion); ?>">
+                    Generar Pagaré
+                </button>
+            </li>
         </ul>
     </div>
     
     <script src="demanda.js"></script>
     <script src="escrito_inicial.js?v=11"></script>
+    <script src="generar_documento.js"></script>
+    <script src="pagare.js"></script>
     <script>const segacSessionId = "<?php echo session_id(); ?>";</script>
     <script src="demanda_segac.js?v=<?php echo time(); ?>"></script>
     <?php } ?>

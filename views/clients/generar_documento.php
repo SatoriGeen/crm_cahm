@@ -30,6 +30,9 @@ switch($tipoDoc) {
     case 'promocion':
         $rutaPlantilla = '../../plantillas/plantilla_promocion.docx';
         break;
+    case 'pagare':
+        $rutaPlantilla = '../../plantillas/formato_pagare_AEF.docx';
+        break;
     default:
         die("Error: Tipo de documento no reconocido ($tipoDoc).");
 }
@@ -83,6 +86,11 @@ if (!empty($datos['municipio'])) {
     $templateProcessor->setValue('municipio', mb_convert_case(mb_strtolower($datos['municipio'], 'UTF-8'), MB_CASE_TITLE, 'UTF-8'));
 }
 
+// Estado (plain text — usado en Pagaré y cualquier doc futuro)
+if (!empty($datos['estado'])) {
+    $templateProcessor->setValue('estado', $datos['estado']);
+}
+
 // Fechas
 $fechasAFormatear = [
     'fecha_firma_pagare' => 'fecha_firma_pagare',
@@ -99,6 +107,10 @@ foreach ($fechasAFormatear as $key => $varName) {
         if ($key === 'fecha_firma') {
             $templateProcessor->setValue('fecha_mora', $fechaFormato); // Alias
             $templateProcessor->setValue('firma_fecha', $fechaFormato); // Alias
+        }
+        // Para el Pagaré: fecha_firma_pagare también rellena ${fecha_firma} del template AEF
+        if ($key === 'fecha_firma_pagare') {
+            $templateProcessor->setValue('fecha_firma', $fechaFormato); // Alias para formato_pagare_AEF
         }
     }
 }
