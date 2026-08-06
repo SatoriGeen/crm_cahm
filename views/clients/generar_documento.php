@@ -33,6 +33,9 @@ switch($tipoDoc) {
     case 'pagare':
         $rutaPlantilla = '../../plantillas/formato_pagare_AEF.docx';
         break;
+    case 'pagare_cb':
+        $rutaPlantilla = '../../plantillas/formato_pagare_AEF_codigoBarras.docx';
+        break;
     default:
         die("Error: Tipo de documento no reconocido ($tipoDoc).");
 }
@@ -89,6 +92,14 @@ if (!empty($datos['municipio'])) {
 // Estado (plain text — usado en Pagaré y cualquier doc futuro)
 if (!empty($datos['estado'])) {
     $templateProcessor->setValue('estado', $datos['estado']);
+}
+
+// Variables de configuración de periodo (exclusivas de pagare_cb)
+if (isset($datos['dias_pago'])) {
+    $templateProcessor->setValue('dias_pago', $datos['dias_pago']);
+}
+if (isset($datos['periodo_dias'])) {
+    $templateProcessor->setValue('periodo_dias', $datos['periodo_dias']);
 }
 
 // Fechas
