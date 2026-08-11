@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 showCancelButton: true,
                 confirmButtonColor: '#198754',
                 cancelButtonColor: '#d33',
-                confirmButtonText: 'Generar Demanda',
+                confirmButtonText: 'Generar Escrito Inicial AEF',
                 cancelButtonText: 'Cancelar',
 
                 didOpen: () => {
@@ -193,6 +193,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
 
                     return {
+                        tipo_documento: 'demanda',
                         juzgado: textoJuzgado,
                         demandado: demandado,
                         domicilio_dem: document.getElementById('d_domicilio_dem').value,

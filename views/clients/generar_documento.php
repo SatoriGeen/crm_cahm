@@ -21,8 +21,8 @@ switch($tipoDoc) {
     case 'escrito_inicial':
         $rutaPlantilla = '../../plantillas/plantilla_escrito_inicial.docx';
         break;
-    case 'aef':
-        $rutaPlantilla = '../../plantillas/plantilla_aef.docx';
+    case 'demanda':
+        $rutaPlantilla = '../../plantillas/plantilla_demanda.docx';
         break;
     case 'demanda_segac':
         $rutaPlantilla = '../../plantillas/plantilla_demanda_segac.docx';
@@ -72,13 +72,26 @@ function formatoPorcentaje($numero) {
 $varsComunes = [
     'expediente_cu', 'juzgado', 'demandado', 'domicilio_demandado', 
     'domicilio_embargo', 'titular_original', 'primer_endosante',
-    'meses', 'años_meses' // a veces viene en datos['anios_meses']
+    'meses', 'años_meses', 'expediente_interno', 'tipo_expediente', 
+    'actor', 'expediente', 'promovente', 'caracter', 'peticion'
 ];
 
 foreach ($varsComunes as $var) {
     if (isset($datos[$var])) {
         $templateProcessor->setValue($var, $datos[$var]);
+    } else {
+        $templateProcessor->setValue($var, ''); // Default a vacío si no existe
     }
+}
+// Alias manuales para demanda y promocion
+if (isset($datos['domicilio_dem'])) {
+    $templateProcessor->setValue('domicilio_dem', $datos['domicilio_dem']);
+}
+if (isset($datos['tasa_ordinaria'])) {
+    $templateProcessor->setValue('tasa_ordinaria', $datos['tasa_ordinaria']);
+}
+if (isset($datos['tasa_mora_mensual'])) {
+    $templateProcessor->setValue('tasa_mora_mensual', formatoPorcentaje($datos['tasa_mora_mensual']));
 }
 if (isset($datos['anios_meses'])) {
     $templateProcessor->setValue('años_meses', $datos['anios_meses']);
@@ -119,9 +132,9 @@ foreach ($fechasAFormatear as $key => $varName) {
             $templateProcessor->setValue('fecha_mora', $fechaFormato); // Alias
             $templateProcessor->setValue('firma_fecha', $fechaFormato); // Alias
         }
-        // Para el Pagaré: fecha_firma_pagare también rellena ${fecha_firma} del template AEF
-        if ($key === 'fecha_firma_pagare') {
-            $templateProcessor->setValue('fecha_firma', $fechaFormato); // Alias para formato_pagare_AEF
+        // Para el Pagaré: fecha_firma_pagare también rellena ${fecha_firma} de la plantilla
+        if ($key === 'fecha_firma_pagare' && in_array($tipoDoc, ['pagare', 'pagare_cb'])) {
+            $templateProcessor->setValue('fecha_firma', $fechaFormato); // Alias exclusivo para Pagaré
         }
     }
 }
@@ -131,7 +144,11 @@ $monedasAFormatear = [
     'suerte_principal' => ['suerte_principal', 'suerte_principal_letra'],
     'monto_int_mensual' => ['monto_int_mensual', ''],
     'monto_int_calculado' => ['monto_int_calculado', 'monto_int_calculado_letra'],
-    'total' => ['total', 'total_letra']
+    'total' => ['total', 'total_letra'],
+    // Alias para la demanda
+    'principal' => ['principal', 'principal_letra'],
+    'int_mensual' => ['int_mensual', ''],
+    'int_total' => ['int_total', 'int_total_letra']
 ];
 
 foreach ($monedasAFormatear as $key => $nombres) {
@@ -163,13 +180,25 @@ if (!empty($datos['ingreso_futuro_aval'])) {
 
 // Bloques condicionales (Tabla de amortización)
 $incluyeTabla = $datos['incluye_tabla'] ?? 'si';
-if ($incluyeTabla === 'no') {
-    @$templateProcessor->cloneBlock('bloque_tabla_hechos', 0, true, false);
-    @$templateProcessor->cloneBlock('bloque_tabla_pruebas', 0, true, false);
-} else {
-    // Si dice "si", dejamos el bloque con el texto borrando las etiquetas
-    @$templateProcessor->cloneBlock('bloque_tabla_hechos', 1, true, false);
-    @$templateProcessor->cloneBlock('bloque_tabla_pruebas', 1, true, false);
+
+try {
+    if ($incluyeTabla === 'no') {
+        $templateProcessor->cloneBlock('bloque_tabla_hechos', 0, true, false);
+    } else {
+        $templateProcessor->cloneBlock('bloque_tabla_hechos', 1, true, false);
+    }
+} catch (\Exception $e) {
+    // Ignorar si el bloque no existe en la plantilla
+}
+
+try {
+    if ($incluyeTabla === 'no') {
+        $templateProcessor->cloneBlock('bloque_tabla_pruebas', 0, true, false);
+    } else {
+        $templateProcessor->cloneBlock('bloque_tabla_pruebas', 1, true, false);
+    }
+} catch (\Exception $e) {
+    // Ignorar si el bloque no existe en la plantilla
 }
 
 // Limpiar nombre para el archivo final

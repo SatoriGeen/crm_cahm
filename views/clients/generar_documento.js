@@ -390,8 +390,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Attach listeners
     attachGenerador('btnGenerarEscritoInicial', 'escrito_inicial');
-    attachGenerador('btnGenerarDemanda', 'aef');
     attachGenerador('btnGenerarDemandaSegac', 'demanda_segac');
-    attachGenerador('btnGenerarDoc', 'promocion');
 
 });

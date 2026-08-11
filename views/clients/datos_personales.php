@@ -206,7 +206,7 @@ include("../inc/navbar.php");
                     data-estado="<?php echo htmlspecialchars($est_juz); ?>" 
                     data-municipio="<?php echo htmlspecialchars($mun_juz); ?>" 
                     data-id-juzgado="<?php echo htmlspecialchars($id_juz_fk); ?>">
-                    Generar Formato
+                    Generar Promoción
                 </button>
             </li>
             <li>
@@ -220,7 +220,7 @@ include("../inc/navbar.php");
                     data-fechafirma="<?php echo htmlspecialchars($pre_fecha_firma); ?>" 
                     data-fechamora="<?php echo htmlspecialchars($pre_fecha_venc); ?>" 
                     data-direccion="<?php echo htmlspecialchars($pre_direccion); ?>">
-                    Generar Demanda
+                    Generar Escrito Inicial AEF
                 </button>
             </li>
             <li>
@@ -2150,6 +2150,7 @@ include("../inc/navbar.php");
 
                         // Empaquetamos todo en un objeto
                         return {
+                            tipo_documento: 'promocion',
                             id_cuenta: idCuenta,
                             expediente_interno: numExpedienteInterno,
                             tipo_expediente: tipo_expediente,
