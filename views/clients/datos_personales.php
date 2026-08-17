@@ -164,7 +164,7 @@ include("../inc/navbar.php");
             Vistas y Consultas
         </button>
         <ul class="dropdown-menu">
-            <?php if ($_SESSION['rol'] == 4 || in_array((int)$_SESSION['rol'], [1, 7])  ) { ?>
+            <?php if ($_SESSION['rol'] == 4 || in_array((int)$_SESSION['rol'], [1, 7, 8])  ) { ?>
                 <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop">Búsqueda</button></li>
             <?php } ?>
             
@@ -178,19 +178,19 @@ include("../inc/navbar.php");
             Operaciones
         </button>
         <ul class="dropdown-menu">
-            <?php if (in_array((int)$_SESSION['rol'], [1, 7])     ) { ?>
+            <?php if (in_array((int)$_SESSION['rol'], [1, 7, 8])     ) { ?>
                 <li><button class="dropdown-item" type="button" data-bs-toggle="offcanvas" data-bs-target="#registro">Registrar Pago</button></li>
             <?php } ?>
             
             <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#tareas">Registrar tarea</button></li>
             
-            <?php if (in_array((int)$_SESSION['rol'], [1, 7])    ) { ?>
+            <?php if (in_array((int)$_SESSION['rol'], [1, 7, 8])    ) { ?>
                 <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#tareas_registradas" data-expediente="<?php echo $expediente; ?>">Tareas registradas</button></li>
             <?php } ?>
         </ul>
     </div>
 
-    <?php if (in_array((int)$_SESSION['rol'], [1, 7])    ) { ?>
+    <?php if (in_array((int)$_SESSION['rol'], [1, 7, 8])    ) { ?>
     <div class="dropdown">
         <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
             Documentos Legales
@@ -382,7 +382,7 @@ include("../inc/navbar.php");
                     </a>
                 </li>
 
-                <?php if (in_array((int)$_SESSION['rol'], [1, 7])     ) { ?>
+                <?php if (in_array((int)$_SESSION['rol'], [1, 7, 8])     ) { ?>
 
                     <li class="nav-item" role="presentation">
                         <a class="nav-link" data-bs-toggle="tab" href="#pagseg" aria-selected="false" role="tab" tabindex="-1">Pagos registrados segac</a>
@@ -390,7 +390,7 @@ include("../inc/navbar.php");
 
                 <?php } ?>
 
-                <?php if (in_array((int)$_SESSION['rol'], [1, 7])      ) { ?>
+                <?php if (in_array((int)$_SESSION['rol'], [1, 7, 8])      ) { ?>
 
                     <li class="nav-item" role="presentation">
                         <a class="nav-link" data-bs-toggle="tab" href="#demandas" aria-selected="false" role="tab" tabindex="-1">Proceso para demandas</a>
@@ -665,7 +665,7 @@ include("../inc/navbar.php");
                 <!-- Datos historico de pagos -->
                 <div class="tab-pane fade" id="pagos" role="tabpanel">
 
-                    <?php if (in_array((int)$_SESSION['rol'], [1, 7])) { ?>
+                    <?php if (in_array((int)$_SESSION['rol'], [1, 7, 8])) { ?>
                         <div class="mb-2">
                             <a href="../../app/clients/excel_descargar_pagos.php?id=<?php echo $id; ?>" class="btn btn-success" role="button">Descargar</a>
                         </div>
@@ -850,7 +850,7 @@ include("../inc/navbar.php");
 
                         <div class="row">
                             <div>
-                                <?php if (in_array((int)$_SESSION['rol'], [1, 7])  ) { ?>
+                                <?php if (in_array((int)$_SESSION['rol'], [1, 7, 8])  ) { ?>
                                     <button type="button" class="btn btn-success" data-bs-toggle="offcanvas" href="#intereses" role="button" aria-controls="offcanvasExample">
                                         Cálculo de intereses
                                     </button>
@@ -1482,7 +1482,7 @@ include("../inc/navbar.php");
 
                                 <div class="row">
                                     <div>
-                                        <?php if (in_array((int)$_SESSION['rol'], [1, 7])  ) { ?>
+                                        <?php if (in_array((int)$_SESSION['rol'], [1, 7, 8])  ) { ?>
                                             <button type="button" class="btn btn-success" data-bs-toggle="offcanvas" href="#intereses" role="button" aria-controls="offcanvasExample">
                                                 Cálculo de intereses
                                             </button>

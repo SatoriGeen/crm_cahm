@@ -123,7 +123,7 @@ if (!$stmtN) {
           <?php
           $rol_sesion = (int)$_SESSION['rol'];
           // ✅ Verificación pura basada en roles (evita conflictos futuros de hardcode)
-          $tiene_historicos = in_array($rol_sesion, [1, 6, 7]);
+          $tiene_historicos = in_array($rol_sesion, [1, 6, 7, 8]);
           $es_historicos = $tiene_historicos;
           ?>
           <?php if ($tiene_historicos) { ?>
@@ -139,7 +139,7 @@ if (!$stmtN) {
                 <?php if ((int)$rol_sesion === 1) { ?>
                   <li><a class="dropdown-item" href="../historicos/dat_pag.php">Pago a cuentas</a></li>
                 <?php } ?>
-                <?php if (in_array((int)$rol_sesion, [1, 7])) { ?>
+                <?php if (in_array((int)$rol_sesion, [1, 7, 8])) { ?>
                   <li><a class="dropdown-item" href="../historicos/agregar_juzgados.php">Agregar nuevo juzgado</a></li>
                 <?php } ?>
               </ul>

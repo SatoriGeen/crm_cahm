@@ -1,6 +1,6 @@
 <?php
 session_start();
-if (!isset($_SESSION['rol'], $_SESSION['estado']) || (int)$_SESSION['estado'] !== 1 || !in_array((int)$_SESSION['rol'], [1, 7])) {  session_destroy();
+if (!isset($_SESSION['rol'], $_SESSION['estado']) || (int)$_SESSION['estado'] !== 1 || !in_array((int)$_SESSION['rol'], [1, 7, 8])) {  session_destroy();
     header("Location: ../../index.php");
     exit();
 }
@@ -231,23 +231,25 @@ $juzgados = mysqli_query($conexion, $query_juzgados);
                                 <td><?= htmlspecialchars($j['municipio_juzgado'] ?? '') ?></td>
                                 <td><?= htmlspecialchars($j['estado_juzgado'] ?? '') ?></td>
                                 <td class="text-center">
-                                    <button class="btn btn-sm btn-warning"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#modalEditar"
-                                        data-id="<?= $j['id_juzgado'] ?>"
-                                        data-principal="<?= htmlspecialchars($j['juzgado_principal'] ?? '') ?>"
-                                        data-asignado="<?= htmlspecialchars($j['juzgado_asignado'] ?? '') ?>"
-                                        data-num_juzgado="<?= htmlspecialchars($j['num_juzgado'] ?? '') ?>"
-                                        data-num_piso="<?= htmlspecialchars($j['num_piso'] ?? '') ?>"
-                                        data-municipio="<?= htmlspecialchars($j['municipio_juzgado'] ?? '') ?>"
-                                        data-estado="<?= htmlspecialchars($j['estado_juzgado'] ?? '') ?>">
-                                        Editar
-                                    </button>
-                                    <form method="post" style="display:inline;" onsubmit="return confirm('¿Seguro de eliminar este juzgado?')">
-                                        <input type="hidden" name="accion" value="eliminar">
-                                        <input type="hidden" name="id_juzgado" value="<?= $j['id_juzgado'] ?>">
-                                        <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
-                                    </form>
+                                    <?php if ((int)$_SESSION['rol'] !== 8): ?>
+                                        <button class="btn btn-sm btn-warning"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalEditar"
+                                            data-id="<?= $j['id_juzgado'] ?>"
+                                            data-principal="<?= htmlspecialchars($j['juzgado_principal'] ?? '') ?>"
+                                            data-asignado="<?= htmlspecialchars($j['juzgado_asignado'] ?? '') ?>"
+                                            data-num_juzgado="<?= htmlspecialchars($j['num_juzgado'] ?? '') ?>"
+                                            data-num_piso="<?= htmlspecialchars($j['num_piso'] ?? '') ?>"
+                                            data-municipio="<?= htmlspecialchars($j['municipio_juzgado'] ?? '') ?>"
+                                            data-estado="<?= htmlspecialchars($j['estado_juzgado'] ?? '') ?>">
+                                            Editar
+                                        </button>
+                                        <form method="post" style="display:inline;" onsubmit="return confirm('¿Seguro de eliminar este juzgado?')">
+                                            <input type="hidden" name="accion" value="eliminar">
+                                            <input type="hidden" name="id_juzgado" value="<?= $j['id_juzgado'] ?>">
+                                            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                                        </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endwhile; ?>

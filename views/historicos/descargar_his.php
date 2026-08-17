@@ -33,7 +33,7 @@ include("../inc/navbar.php");
 <br>
 
 <section class="container p-5">
-  <?php if (in_array((int)$_SESSION['rol'], [1, 7])): ?>
+  <?php if (in_array((int)$_SESSION['rol'], [1, 7, 8])): ?>
     <div class="mb-3">
       <h5 class="mb-3">Descargas de Macros y Búsquedas</h5>
       <a href="../../app/clients/excel_busqueda_macro.php" class="btn btn-success mb-2">Datos de búsquedas para macro "cuentas en general"</a>

@@ -503,7 +503,7 @@ include("../inc/navbar.php");
                                                         </form>
                                                     </div>
 
-                                                    <?php if ($estatus_bd !== 'hecha'): ?>
+                                                    <?php if ($estatus_bd !== 'hecha' && (!isset($_SESSION['rol']) || (int)$_SESSION['rol'] !== 8)): ?>
                                                         <div class="dropdown">
                                                             <button class="btn btn-outline-secondary btn-sm dropdown-toggle px-3" type="button" data-bs-toggle="dropdown" aria-expanded="false">Calificar</button>
                                                             <ul class="dropdown-menu p-2 menu-calificar shadow">

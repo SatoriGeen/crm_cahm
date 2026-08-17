@@ -192,7 +192,7 @@ $result = $stmt->get_result();
                         <td class="text-center" style="min-width: 130px;">
                             <div class="d-flex flex-column gap-1">
 
-                                <?php if ($estatus_bd !== 'hecha'): ?>
+                                <?php if ($estatus_bd !== 'hecha' && (!isset($_SESSION['rol']) || (int)$_SESSION['rol'] !== 8)): ?>
                                     <div class="dropdown">
                                         <button class="btn btn-outline-success btn-sm dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" aria-expanded="false">Calificar</button>
                                         <ul class="dropdown-menu p-2 shadow-lg" style="min-width: 250px; z-index: 1055;">
