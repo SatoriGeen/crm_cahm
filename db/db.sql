@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.2
+-- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: localhost:3306
--- Tiempo de generación: 17-06-2026 a las 11:31:29
+-- Tiempo de generación: 21-08-2026 a las 09:37:21
 -- Versión del servidor: 5.7.44-48
--- Versión de PHP: 8.3.31
+-- Versión de PHP: 8.4.24
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -544,6 +544,7 @@ CREATE TABLE `PAGOS_PENDIENTES` (
   `id_pago` int(11) UNSIGNED NOT NULL,
   `id_cuenta` int(11) UNSIGNED DEFAULT NULL,
   `id_acumulado` int(11) UNSIGNED DEFAULT NULL,
+  `id_pago_segac` int(11) UNSIGNED DEFAULT NULL,
   `fecha_pp` date DEFAULT NULL,
   `monto_pp` float DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
@@ -651,7 +652,7 @@ CREATE TABLE `TAREAS` (
   `expediente_cu` varchar(15) COLLATE utf8_unicode_ci DEFAULT NULL,
   `descripcion_tarea` text COLLATE utf8_unicode_ci,
   `estatus_tarea` varchar(15) COLLATE utf8_unicode_ci DEFAULT NULL,
-  `tipo_tarea` varchar(15) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `tipo_tarea` varchar(50) COLLATE utf8_unicode_ci DEFAULT NULL,
   `juzgado_tarea` text COLLATE utf8_unicode_ci,
   `id_juzgado_fk` int(11) DEFAULT NULL,
   `expediente_juzgado` varchar(15) COLLATE utf8_unicode_ci DEFAULT NULL,
@@ -662,7 +663,10 @@ CREATE TABLE `TAREAS` (
   `fecha_inp_usuario` datetime DEFAULT NULL,
   `usuario_ingreso` varchar(15) COLLATE utf8_unicode_ci DEFAULT NULL,
   `secretaria` varchar(255) COLLATE utf8_unicode_ci DEFAULT NULL,
-  `fecha_ultima_publicacion` date DEFAULT NULL
+  `fecha_ultima_publicacion` date DEFAULT NULL,
+  `tarea_previa_id` int(11) DEFAULT NULL,
+  `id_pago_pendiente` int(11) UNSIGNED DEFAULT NULL,
+  `notas_cierre` text COLLATE utf8_unicode_ci
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 -- --------------------------------------------------------

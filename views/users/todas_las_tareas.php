@@ -375,32 +375,82 @@ include("../inc/navbar.php");
                                                     <input type="hidden" name="expediente" value="<?php echo htmlspecialchars($t['expediente_cu']); ?>">
                                                     <input type="hidden" name="buscar" value="Buscar">
                                                     <input type="hidden" name="expediente_interno" value="<?php echo htmlspecialchars($t['expediente_cu']); ?>">
-                                                    <button type="submit" class="btn btn-outline-primary btn-sm px-3">Exp: <?php echo htmlspecialchars($t['expediente_cu']); ?></button>
+                                                    <button type="submit" class="btn btn-outline-primary btn-sm px-3 w-100">Exp: <?php echo htmlspecialchars($t['expediente_cu']); ?></button>
                                                 </form>
 
-                                                <form action="../../views/clients/datos_personales.php" method="get">
-                                                    <input type="hidden" name="expediente" value="<?php echo htmlspecialchars($t['expediente_cu']); ?>">
-                                                    <input type="hidden" name="buscar" value="Buscar">
-                                                    <input type="hidden" name="seguimiento_id" value="<?php echo $t['id_tarea']; ?>">
-                                                    <button type="submit" class="btn btn-info btn-sm px-3 text-white shadow-sm" title="Crear nueva tarea a partir de esta">
-                                                        <i class="bi bi-diagram-3"></i> Seguimiento
-                                                    </button>
-                                                </form>
+                                                <?php if ($estatus_bd !== 'hecha'): ?>
+                                                    <div class="dropdown w-100">
+                                                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" aria-expanded="false">Calificar</button>
+                                                        <ul class="dropdown-menu p-2 shadow-lg" style="min-width: 250px; z-index: 1055;">
+                                                            <?php if (!isset($_SESSION['rol']) || (int)$_SESSION['rol'] !== 8): ?>
+                                                                <?php if ($t['tipo_tarea'] === 'Confirmar Dirección' || $t['tipo_tarea'] === 'Confirmar Direc'): ?>
+                                                                    <li>
+                                                                        <button type="button" class="btn btn-success btn-sm w-100 btn-abrir-modal-dir"
+                                                                            data-id="<?php echo $t['id_tarea']; ?>"
+                                                                            data-calle="<?php echo htmlspecialchars($t['calle'] ?? ''); ?>"
+                                                                            data-noext="<?php echo htmlspecialchars($t['no_exterior'] ?? ''); ?>"
+                                                                            data-noint="<?php echo htmlspecialchars($t['no_interior'] ?? ''); ?>"
+                                                                            data-colonia="<?php echo htmlspecialchars($t['colonia'] ?? ''); ?>"
+                                                                            data-cp="<?php echo htmlspecialchars($t['cp'] ?? ''); ?>"
+                                                                            data-municipio="<?php echo htmlspecialchars($t['municipio_dir'] ?? ''); ?>"
+                                                                            data-estado="<?php echo htmlspecialchars($t['estado_dir'] ?? ''); ?>"
+                                                                            data-entre="<?php echo htmlspecialchars($t['entre_calles'] ?? ''); ?>"
+                                                                            data-coordenadas="<?php echo htmlspecialchars($t['coordenadas'] ?? ''); ?>"
+                                                                            data-tipodir="<?php echo htmlspecialchars($t['tipo_dir'] ?? ''); ?>"
+                                                                            data-referencias="<?php echo htmlspecialchars($t['referencias'] ?? ''); ?>">
+                                                                            <i class="bi bi-geo-alt"></i> Validar Dirección y Cerrar
+                                                                        </button>
+                                                                    </li>
+                                                                <?php else: ?>
+                                                                    <li>
+                                                                        <form method="POST" action="../../app/clients/calificar_tarea_completada.php" class="px-2 py-1">
+                                                                            <input type="hidden" name="id_tarea" value="<?php echo $t['id_tarea']; ?>">
+                                                                            <input type="hidden" name="accion" value="completada">
+                                                                            <label class="form-label small mb-1 fw-bold ">Marcar como Hecha:</label>
+                                                                            <textarea name="comentarios_completada" class="form-control form-control-sm mb-2" rows="2" placeholder="Notas..." required></textarea>
+                                                                            <button type="submit" class="btn btn-success btn-sm w-100">✔ Completada</button>
+                                                                        </form>
+                                                                    </li>
+                                                                <?php endif; ?>
+                                                                <li><hr class="dropdown-divider"></li>
+                                                            <?php endif; ?>
+
+                                                            <li>
+                                                                <form action="../../views/clients/datos_personales.php" method="get" class="px-2 py-1">
+                                                                    <input type="hidden" name="expediente" value="<?php echo htmlspecialchars($t['expediente_cu']); ?>">
+                                                                    <input type="hidden" name="buscar" value="Buscar">
+                                                                    <input type="hidden" name="seguimiento_id" value="<?php echo $t['id_tarea']; ?>">
+                                                                    <label class="form-label small mb-1 fw-bold text-info">Derivar nueva tarea:</label>
+                                                                    <button type="submit" class="btn btn-info btn-sm w-100 text-white shadow-sm"><i class="bi bi-diagram-3"></i> Crear Seguimiento</button>
+                                                                </form>
+                                                            </li>
+
+                                                            <li>
+                                                                <form method="POST" action="../../app/clients/solicitar_posponer_tarea.php" class="px-2 py-1">
+                                                                    <input type="hidden" name="id_tarea" value="<?php echo $t['id_tarea']; ?>">
+                                                                    <div class="px-2 py-1">
+                                                                        <label class="form-label small mb-1 fw-bold ">Aplazar:</label>
+                                                                        <input type="date" name="nueva_fecha" class="form-control form-control-sm mb-2" required>
+                                                                        <textarea name="motivo" class="form-control form-control-sm mb-2" rows="2" required></textarea>
+                                                                        <button type="submit" class="btn btn-warning btn-sm w-100 text-dark">Enviar Solicitud</button>
+                                                                    </div>
+                                                                </form>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                <?php endif; ?>
 
                                                 <?php if (in_array((int)$_SESSION['rol'], [1, 7])) { ?>
-
-                                                    <form action="../clients/editar_tarea.php" method="GET">
+                                                    <form action="../clients/editar_tarea.php" method="GET" class="w-100">
                                                         <input type="hidden" name="id_tarea" value="<?php echo $t['id_tarea']; ?>">
-                                                        <button type="submit" class="btn btn-primary btn-sm px-3">Editar</button>
+                                                        <button type="submit" class="btn btn-primary btn-sm px-3 w-100">Editar</button>
                                                     </form>
 
-                                                    <form action="../../app/clients/eliminar_tarea.php" method="POST" onsubmit="return confirm('¿Estás seguro de eliminar esta tarea? Esta acción no se puede deshacer.');">
+                                                    <form action="../../app/clients/eliminar_tarea.php" method="POST" onsubmit="return confirm('¿Estás seguro de eliminar esta tarea? Esta acción no se puede deshacer.');" class="w-100">
                                                         <input type="hidden" name="id_tarea" value="<?php echo $t['id_tarea']; ?>">
-                                                        <button type="submit" class="btn btn-danger btn-sm px-3">Eliminar</button>
+                                                        <button type="submit" class="btn btn-danger btn-sm px-3 w-100">Eliminar</button>
                                                     </form>
-
                                                 <?php } ?>
-
                                             </div>
                                         </td>
                                     </tr>

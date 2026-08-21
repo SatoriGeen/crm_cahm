@@ -116,27 +116,48 @@ if (isset($datos['periodo_dias'])) {
 }
 
 // Fechas
-$fechasAFormatear = [
-    'fecha_firma_pagare' => 'fecha_firma_pagare',
-    'fecha_firma' => 'fecha_firma', // mora
-    'fecha_ingreso_demanda' => 'fecha_ingreso_demanda',
-    'fecha_endoso_secundarios' => 'fecha_endoso_secundarios',
-    'vencimiento_final_credito' => 'vencimiento_final_credito'
-];
 
-foreach ($fechasAFormatear as $key => $varName) {
-    if (!empty($datos[$key])) {
-        $fechaFormato = formatearFechaLarga($datos[$key]);
-        $templateProcessor->setValue($varName, $fechaFormato);
-        if ($key === 'fecha_firma') {
-            $templateProcessor->setValue('fecha_mora', $fechaFormato); // Alias
-            $templateProcessor->setValue('firma_fecha', $fechaFormato); // Alias
-        }
-        // Para el Pagaré: fecha_firma_pagare también rellena ${fecha_firma} de la plantilla
-        if ($key === 'fecha_firma_pagare' && in_array($tipoDoc, ['pagare', 'pagare_cb'])) {
-            $templateProcessor->setValue('fecha_firma', $fechaFormato); // Alias exclusivo para Pagaré
-        }
-    }
+// Extraemos las fechas del payload
+$fechaFirmaPagare = formatearFechaLarga(isset($datos['fecha_firma_pagare']) ? $datos['fecha_firma_pagare'] : '');
+$fechaMora = formatearFechaLarga(isset($datos['fecha_firma']) ? $datos['fecha_firma'] : ''); // Nota: fecha_firma en el payload es la fecha de Mora
+$fechaIngresoDemanda = formatearFechaLarga(isset($datos['fecha_ingreso_demanda']) ? $datos['fecha_ingreso_demanda'] : '');
+$fechaEndosoSec = formatearFechaLarga(isset($datos['fecha_endoso_secundarios']) ? $datos['fecha_endoso_secundarios'] : '');
+$fechaVencFinal = formatearFechaLarga(isset($datos['vencimiento_final_credito']) ? $datos['vencimiento_final_credito'] : '');
+
+// Asignaciones de fechas exactas
+if ($fechaFirmaPagare) {
+    $templateProcessor->setValue('fecha_firma_pagare', $fechaFirmaPagare);
+    $templateProcessor->setValue('fecha_firma', $fechaFirmaPagare); // alias para Escrito Inicial y formato_pagare_AEF
+    $templateProcessor->setValue('firma_fecha', $fechaFirmaPagare); // alias
+} else {
+    // Si dejaron en blanco, limpiamos para no tener literales feas en el word
+    $templateProcessor->setValue('fecha_firma_pagare', '');
+    $templateProcessor->setValue('fecha_firma', '');
+    $templateProcessor->setValue('firma_fecha', '');
+}
+
+if ($fechaMora) {
+    $templateProcessor->setValue('fecha_mora', $fechaMora); // Variable exclusiva para mora
+} else {
+    $templateProcessor->setValue('fecha_mora', '');
+}
+
+if ($fechaIngresoDemanda) {
+    $templateProcessor->setValue('fecha_ingreso_demanda', $fechaIngresoDemanda);
+} else {
+    $templateProcessor->setValue('fecha_ingreso_demanda', '');
+}
+
+if ($fechaEndosoSec) {
+    $templateProcessor->setValue('fecha_endoso_secundarios', $fechaEndosoSec);
+} else {
+    $templateProcessor->setValue('fecha_endoso_secundarios', '');
+}
+
+if ($fechaVencFinal) {
+    $templateProcessor->setValue('vencimiento_final_credito', $fechaVencFinal);
+} else {
+    $templateProcessor->setValue('vencimiento_final_credito', '');
 }
 
 // Monedas

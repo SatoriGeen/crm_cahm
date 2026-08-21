@@ -285,12 +285,10 @@ include("../inc/navbar.php");
     </div>
     
     <script src="demanda.js"></script>
-    <script src="escrito_inicial.js?v=11"></script>
-    <script src="generar_documento.js"></script>
+    <script src="generar_documento.js?v=<?php echo time(); ?>"></script>
     <script src="pagare.js"></script>
     <script src="pagare_cb.js"></script>
     <script>const segacSessionId = "<?php echo session_id(); ?>";</script>
-    <script src="demanda_segac.js?v=<?php echo time(); ?>"></script>
     <?php } ?>
 
 </div>

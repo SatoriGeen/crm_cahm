@@ -25,9 +25,7 @@ fputcsv($archivo, [
     'CARTERA',
     'DATOS BANCARIOS',
     'FECHA PAGO ESPERADO',
-    'MONTO ESPERADO',
-    'ID TAREA SEGUIMIENTO',
-    'ESTATUS TAREA'
+    'MONTO ESPERADO'
 ]);
 
 // Query especializada: todos los pagos futuros/esperados con nombre de cartera
@@ -38,13 +36,12 @@ $consulta = "
         CAR.nom_car                     AS cartera,
         C.datos_bancarios_cu,
         PP.fecha_pp                     AS fecha_pago_esperado,
-        PP.monto_pp                     AS monto_esperado,
-        T.id_tarea,
-        T.estatus_tarea
+        PP.monto_pp                     AS monto_esperado
     FROM PAGOS_PENDIENTES PP
     JOIN  CUENTAS C         ON PP.id_cuenta        = C.id_cuenta
     LEFT JOIN CARTERAS CAR  ON C.id_cartera         = CAR.id_cartera
-    LEFT JOIN TAREAS T      ON T.id_pago_pendiente  = PP.id_pago
+    LEFT JOIN HISTORICO_PAGOS_SEGAC HPS ON PP.id_pago_segac = HPS.id_pago
+    WHERE HPS.estatus_ps IS NULL OR HPS.estatus_ps != 'Validado'
     ORDER BY PP.fecha_pp ASC
 ";
 
@@ -63,9 +60,7 @@ while ($pago = mysqli_fetch_assoc($resultado)) {
         $pago['cartera']                ?? '',
         $pago['datos_bancarios_cu']     ?? '',
         $pago['fecha_pago_esperado']    ?? '',
-        $pago['monto_esperado']         ?? '',
-        $pago['id_tarea']               ?? '',
-        $pago['estatus_tarea']          ?? ''
+        $pago['monto_esperado']         ?? ''
     ]);
 }
 

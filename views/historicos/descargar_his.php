@@ -54,7 +54,8 @@ include("../inc/navbar.php");
     <div class="mb-3 mt-4">
       <h5 class="mb-3">Financieras, Judiciales y Consultas</h5>
       <a href="../../app/clients/excel_descargarpagseg.php" class="btn btn-success mb-2">Pagos SEGAC registrados</a>
-      <a href="../../app/clients/excel_pagos_esperados.php" class="btn btn-primary mb-2"><i class="bi bi-calendar-event"></i> Pagos pendientes</a>
+      <a href="../../app/clients/excel_pagos_esperados.php" class="btn btn-primary mb-2"><i class="bi bi-calendar-event"></i> Pagos pendientes por validar</a>
+      <a href="../../app/clients/excel_pagos_tareas.php" class="btn btn-warning mb-2"><i class="bi bi-list-check"></i> Pagos incumplidos y pendientes</a>
       <a href="../../app/clients/excel_descargar_cartera_seg.php" class="btn btn-success mb-2">Cuentas SEGAC</a>
       <a href="../../app/clients/excel_descargar_p_gen.php" class="btn btn-success mb-2">Pagos "cuentas en general"</a>
       <a href="../../app/clients/excel_descargar_dem.php" class="btn btn-success mb-2">Demandas en proceso</a>

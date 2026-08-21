@@ -192,36 +192,41 @@ $result = $stmt->get_result();
                         <td class="text-center" style="min-width: 130px;">
                             <div class="d-flex flex-column gap-1">
 
-                                <?php if ($estatus_bd !== 'hecha' && (!isset($_SESSION['rol']) || (int)$_SESSION['rol'] !== 8)): ?>
+                                <?php if ($estatus_bd !== 'hecha'): ?>
                                     <div class="dropdown">
                                         <button class="btn btn-outline-success btn-sm dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" aria-expanded="false">Calificar</button>
                                         <ul class="dropdown-menu p-2 shadow-lg" style="min-width: 250px; z-index: 1055;">
-                                            <?php if ($row['tipo_tarea'] === 'Confirmar Dirección' || $row['tipo_tarea'] === 'Confirmar Direc'): ?>
+                                            <?php if (!isset($_SESSION['rol']) || (int)$_SESSION['rol'] !== 8): ?>
+                                                <?php if ($row['tipo_tarea'] === 'Confirmar Dirección' || $row['tipo_tarea'] === 'Confirmar Direc'): ?>
+                                                    <li>
+                                                        <button type="button" class="btn btn-success btn-sm w-100 btn-abrir-modal-dir"
+                                                            data-id="<?= $row['id_tarea']; ?>" data-calle="<?= htmlspecialchars($row['calle'] ?? ''); ?>" data-noext="<?= htmlspecialchars($row['no_exterior'] ?? ''); ?>" data-noint="<?= htmlspecialchars($row['no_interior'] ?? ''); ?>" data-colonia="<?= htmlspecialchars($row['colonia'] ?? ''); ?>" data-cp="<?= htmlspecialchars($row['cp'] ?? ''); ?>" data-municipio="<?= htmlspecialchars($row['municipio_dir'] ?? ''); ?>" data-estado="<?= htmlspecialchars($row['estado_dir'] ?? ''); ?>" data-entre="<?= htmlspecialchars($row['entre_calles'] ?? ''); ?>" data-coordenadas="<?= htmlspecialchars($row['coordenadas'] ?? ''); ?>" data-tipodir="<?= htmlspecialchars($row['tipo_dir'] ?? ''); ?>" data-referencias="<?= htmlspecialchars($row['referencias'] ?? ''); ?>"><i class="bi bi-geo-alt"></i> Validar Dirección</button>
+                                                    </li>
+                                                <?php else: ?>
+                                                    <li>
+                                                        <form method="POST" action="../../app/clients/calificar_tarea_completada.php" class="px-2 py-1"><input type="hidden" name="id_tarea" value="<?= $row['id_tarea']; ?>"><input type="hidden" name="accion" value="completada"><label class="form-label small mb-1 fw-bold ">Marcar como Hecha:</label><textarea name="comentarios_completada" class="form-control form-control-sm mb-2" rows="2" placeholder="Notas..." required></textarea><button type="submit" class="btn btn-success btn-sm w-100">✔ Completada</button></form>
+                                                    </li>
+                                                <?php endif; ?>
                                                 <li>
-                                                    <button type="button" class="btn btn-success btn-sm w-100 btn-abrir-modal-dir"
-                                                        data-id="<?= $row['id_tarea']; ?>" data-calle="<?= htmlspecialchars($row['calle'] ?? ''); ?>" data-noext="<?= htmlspecialchars($row['no_exterior'] ?? ''); ?>" data-noint="<?= htmlspecialchars($row['no_interior'] ?? ''); ?>" data-colonia="<?= htmlspecialchars($row['colonia'] ?? ''); ?>" data-cp="<?= htmlspecialchars($row['cp'] ?? ''); ?>" data-municipio="<?= htmlspecialchars($row['municipio_dir'] ?? ''); ?>" data-estado="<?= htmlspecialchars($row['estado_dir'] ?? ''); ?>" data-entre="<?= htmlspecialchars($row['entre_calles'] ?? ''); ?>" data-coordenadas="<?= htmlspecialchars($row['coordenadas'] ?? ''); ?>" data-tipodir="<?= htmlspecialchars($row['tipo_dir'] ?? ''); ?>" data-referencias="<?= htmlspecialchars($row['referencias'] ?? ''); ?>"><i class="bi bi-geo-alt"></i> Validar Dirección</button>
-                                                </li>
-                                            <?php else: ?>
-                                                <li>
-                                                    <form method="POST" action="../../app/clients/calificar_tarea_completada.php" class="px-2 py-1"><input type="hidden" name="id_tarea" value="<?= $row['id_tarea']; ?>"><input type="hidden" name="accion" value="completada"><label class="form-label small mb-1 fw-bold ">Marcar como Hecha:</label><textarea name="comentarios_completada" class="form-control form-control-sm mb-2" rows="2" placeholder="Notas..." required></textarea><button type="submit" class="btn btn-success btn-sm w-100">✔ Completada</button></form>
+                                                    <hr class="dropdown-divider">
                                                 </li>
                                             <?php endif; ?>
                                             <li>
-                                                <hr class="dropdown-divider">
+                                                <div class="px-2 py-1">
+                                                    <label class="form-label small mb-1 fw-bold text-info">Derivar nueva tarea:</label>
+                                                    <button type="button" class="btn btn-info btn-sm w-100 shadow-sm text-white btn-seguimiento" data-id="<?= $row['id_tarea'] ?>" data-bs-toggle="modal" data-bs-target="#tareas">
+                                                        <i class="bi bi-clock-history"></i> Crear Seguimiento
+                                                    </button>
+                                                </div>
                                             </li>
                                             <li>
                                                 <form method="POST" action="../../app/clients/solicitar_posponer_tarea.php" class="px-2 py-1"><input type="hidden" name="id_tarea" value="<?= $row['id_tarea']; ?>">
-                                                    <div class="px-2 py-1"><label class="form-label small mb-1 fw-bold ">Aplazar:</label><input type="date" name="nueva_fecha" class="form-control form-control-sm mb-2" required><textarea name="motivo" class="form-control form-control-sm mb-2" rows="2" required></textarea><button type="submit" class="btn btn-warning btn-sm w-100 text-dark">Enviar</button></div>
+                                                    <div class="px-2 py-1"><label class="form-label small mb-1 fw-bold ">Aplazar:</label><input type="date" name="nueva_fecha" class="form-control form-control-sm mb-2" required><textarea name="motivo" class="form-control form-control-sm mb-2" rows="2" required></textarea><button type="submit" class="btn btn-warning btn-sm w-100 text-dark">Enviar Solicitud</button></div>
                                                 </form>
                                             </li>
                                         </ul>
                                     </div>
                                 <?php endif; ?>
-
-                                <!-- BOTÓN DE SEGUIMIENTO (BITÁCORA) -->
-                                <button type="button" class="btn btn-info btn-sm w-100 shadow-sm text-white btn-seguimiento" data-id="<?= $row['id_tarea'] ?>" data-bs-toggle="modal" data-bs-target="#tareas">
-                                    <i class="bi bi-clock-history"></i> Seguimiento
-                                </button>
 
                                 <?php
                                 if (isset($_SESSION['rol']) && in_array((int)$_SESSION['rol'], [1, 7])):
