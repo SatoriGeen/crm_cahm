@@ -37,6 +37,15 @@ require_once("../../config/conexion.php");
                                 </select>
                             </div>
                             <div class="col-md-2"><input type="date" class="form-control form-control-sm filtro" data-campo="fecha_tarea"></div>
+                            <div class="col-md-2">
+                                <select class="form-select form-select-sm filtro" data-campo="prioridad_tarea">
+                                    <option value="">Prioridad...</option>
+                                    <option value="alta">Alta</option>
+                                    <option value="media">Media</option>
+                                    <option value="normal">Normal</option>
+                                    <option value="baja">Baja</option>
+                                </select>
+                            </div>
                             <div class="col-md-3"><input type="text" class="form-control form-control-sm filtro" data-campo="usuario_asignado_a_tarea" placeholder="Asignado a (Usuario)"></div>
 
                             <div class="col-md-2"><input type="text" class="form-control form-control-sm filtro" data-campo="expediente_juzgado" placeholder="Exp. Juzgado"></div>

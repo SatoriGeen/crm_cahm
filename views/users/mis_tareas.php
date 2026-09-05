@@ -19,7 +19,7 @@ db_verificar_conexion();
 // 1. TAREAS DEL USUARIO — Prepared Statement (elimina SQL Injection en WHERE)
 $stmt_tareas = $conexion->prepare("
   SELECT
-    t.id_tarea, t.expediente_cu, t.descripcion_tarea, t.estatus_tarea,
+    t.id_tarea, t.expediente_cu, t.descripcion_tarea, t.estatus_tarea, t.prioridad_tarea,
     t.tipo_tarea, t.juzgado_tarea, t.expediente_juzgado, t.numero_exhorto, t.fecha_tarea,
     t.usuario_asignado_a_tarea, t.comentarios_tarea, t.id_juzgado_fk,
     t.secretaria, t.fecha_ultima_publicacion,
@@ -40,6 +40,7 @@ $stmt_tareas = $conexion->prepare("
   LEFT JOIN USUARIOS ui ON t.usuario_ingreso = ui.usuario
   LEFT JOIN CATALOGO_JUZGADOS cj ON t.id_juzgado_fk = cj.id_juzgado
   WHERE t.usuario_asignado_a_tarea = ?
+  ORDER BY FIELD(IFNULL(t.prioridad_tarea, 'Normal'), 'Alta', 'Media', 'Normal', 'Baja'), t.fecha_tarea ASC
 ");
 
 $tareas_bd = [];
@@ -277,6 +278,16 @@ include("../inc/navbar.php");
                         <div class="col-12 col-md-2"><label for="filtroExpediente" class="form-label">Expediente CAHM</label><input type="text" class="form-control" id="filtroExpediente" placeholder="Buscar exp..."></div>
                         <div class="col-12 col-md-2"><label for="filtroExhorto" class="form-label">No. Exhorto</label><input type="text" class="form-control" id="filtroExhorto" placeholder="Buscar exh..."></div>
                         <div class="col-12 col-md-2"><label for="filtroFecha" class="form-label">Fecha</label><input type="date" class="form-control" id="filtroFecha"></div>
+                        <div class="col-12 col-md-2">
+                            <label for="filtroPrioridad" class="form-label">Prioridad</label>
+                            <select id="filtroPrioridad" class="form-select">
+                                <option value="">Todas</option>
+                                <option value="alta">Alta</option>
+                                <option value="media">Media</option>
+                                <option value="normal">Normal</option>
+                                <option value="baja">Baja</option>
+                            </select>
+                        </div>
                         <div class="col-12 col-md-3">
                             <label for="filtroTipo" class="form-label">Tipo de tarea</label>
                             <select id="filtroTipo" class="form-select">
@@ -363,6 +374,7 @@ include("../inc/navbar.php");
                             <thead class="bg-formal-blue">
                                 <tr>
                                     <th>No. Tarea</th>
+                                    <th>Prioridad</th>
                                     <th>Descripción</th>
                                     <th>Tipo</th>
                                     <th>Juzgado <button type="button" class="btn btn-sm btn-outline-light ms-1 border-0 p-0" onclick="ordenarTareas('numero')" title="Ordenar por No. de Juzgado">⇅</button></th>
@@ -409,8 +421,16 @@ include("../inc/navbar.php");
                                             $clase = 'bg-secondary';
                                             $texto_badge = ucfirst($estatus_bd);
                                         }
+                                        // Prioridad
+                                        $prioridad = $t['prioridad_tarea'] ?? 'Normal';
+                                        $clase_prioridad = 'bg-secondary';
+                                        if ($prioridad == 'Alta') $clase_prioridad = 'bg-danger';
+                                        elseif ($prioridad == 'Media') $clase_prioridad = 'bg-warning text-dark';
+                                        elseif ($prioridad == 'Normal') $clase_prioridad = 'bg-success';
+                                        elseif ($prioridad == 'Baja') $clase_prioridad = 'bg-info text-dark';
                                     ?>
                                         <tr data-status="<?php echo $estatus_bd; ?>"
+                                            data-prioridad="<?php echo htmlspecialchars(strtolower($prioridad)); ?>"
                                             data-fecha="<?php echo $fecha_limpia; ?>"
                                             data-tipo="<?php echo htmlspecialchars(strtolower($t['tipo_tarea'])); ?>"
                                             data-exhorto="<?php echo htmlspecialchars(strtolower($t['numero_exhorto'] ?? '')); ?>"
@@ -422,6 +442,7 @@ include("../inc/navbar.php");
                                             data-tipodir="<?php echo htmlspecialchars(strtolower($t['tipo_dir'] ?? '')); ?>">
 
                                             <td class="text-center fw-bold"><?php echo htmlspecialchars($t['id_tarea']); ?></td>
+                                            <td class="text-center"><span class="badge <?php echo $clase_prioridad; ?>"><?php echo htmlspecialchars($prioridad); ?></span></td>
                                             <td style="min-width: 250px;"><?php echo htmlspecialchars($t['descripcion_tarea']); ?></td>
                                             <td><?php echo htmlspecialchars($t['tipo_tarea']); ?></td>
 
@@ -830,6 +851,7 @@ include("../inc/navbar.php");
                 const fNombreJz = limpiarTexto(document.getElementById('filtroNombreJz')?.value);
                 const fNum = limpiarTexto(document.getElementById('filtroNumJz')?.value);
                 const fPiso = limpiarTexto(document.getElementById('filtroPisoJz')?.value);
+                const prioridadFiltro = limpiarTexto(document.getElementById('filtroPrioridad')?.value);
 
                 filasFiltradasGlobal = []; // Limpiamos la lista en cada nuevo filtro
                 let contador = 0;
@@ -854,6 +876,7 @@ include("../inc/navbar.php");
                     const tipoTarea = limpiarTexto(fila.getAttribute("data-tipo"));
                     const tipoDirTarea = limpiarTexto(fila.getAttribute("data-tipodir"));
                     const estadoBD = fila.getAttribute("data-status");
+                    const prioridadBD = limpiarTexto(fila.getAttribute("data-prioridad"));
 
                     const dEstado = limpiarTexto(fila.getAttribute("data-estadojz"));
                     const dMunicipio = limpiarTexto(fila.getAttribute("data-municipiojz"));
@@ -868,6 +891,7 @@ include("../inc/navbar.php");
                     const cFec = fechaFiltro === "" || fechaTarea === fechaFiltro;
                     const cTip = tipo === "" || tipoTarea.includes(tipo);
                     const cTDi = tipoDir === "" || tipoDirTarea.includes(tipoDir);
+                    const cPrio = prioridadFiltro === "" || prioridadBD === prioridadFiltro;
 
                     const cEst = fEstado === "" || dEstado === fEstado;
                     const cMun = fMunicipio === "" || dMunicipio === fMunicipio;
@@ -882,7 +906,7 @@ include("../inc/navbar.php");
                     else if (filtroEstatus === "hecha") cEstatus = (estadoBD === "hecha");
 
                     // Si cumple los filtros, la metemos a la lista de "Aprobadas"
-                    if (cExp && cExh && cFec && cTip && cTDi && cEst && cMun && cNom && cNum && cPis && cEstatus) {
+                    if (cExp && cExh && cFec && cTip && cTDi && cEst && cMun && cNom && cNum && cPis && cEstatus && cPrio) {
                         filasFiltradasGlobal.push(fila);
                         contador++;
                     }

@@ -44,7 +44,7 @@ $count_pendientes = $query_count ? (int)$query_count->fetch_assoc()['total'] : 0
 // TODAS LAS TAREAS DEL SISTEMA
 $query_todas_tareas = $conexion->query("
   SELECT
-    t.id_tarea, t.expediente_cu, t.descripcion_tarea, t.estatus_tarea,
+    t.id_tarea, t.expediente_cu, t.descripcion_tarea, t.estatus_tarea, t.prioridad_tarea,
     t.tipo_tarea, t.juzgado_tarea, t.expediente_juzgado, t.numero_exhorto, t.fecha_tarea,
     t.usuario_ingreso, CONCAT(ui.nom_u, ' ', ui.apellidop_u, ' ', ui.apellidom_u) AS nombre_usuario_ingreso,
     t.usuario_asignado_a_tarea, CONCAT(ua.nom_u, ' ', ua.apellidop_u, ' ', ua.apellidom_u) AS nombre_asignado,
@@ -63,7 +63,7 @@ $query_todas_tareas = $conexion->query("
   LEFT JOIN USUARIOS ui ON t.usuario_ingreso = ui.usuario
   LEFT JOIN TAREAS_DIRECCIONES td ON t.id_tarea = td.id_tarea_fk
   LEFT JOIN CATALOGO_JUZGADOS cj ON t.id_juzgado_fk = cj.id_juzgado
-  ORDER BY t.id_tarea DESC
+  ORDER BY FIELD(IFNULL(t.prioridad_tarea, 'Normal'), 'Alta', 'Media', 'Normal', 'Baja'), t.fecha_tarea ASC
 ");
 
 $todas_las_tareas = [];
@@ -144,6 +144,17 @@ include("../inc/navbar.php");
                     <div class="col-12 col-md-2">
                         <label for="filtroModalFecha" class="form-label">Fecha</label>
                         <input type="date" class="form-control" id="filtroModalFecha">
+                    </div>
+                    
+                    <div class="col-12 col-md-2">
+                        <label for="filtroModalPrioridad" class="form-label">Prioridad</label>
+                        <select class="form-select" id="filtroModalPrioridad">
+                            <option value="">Todas</option>
+                            <option value="alta">Alta</option>
+                            <option value="media">Media</option>
+                            <option value="normal">Normal</option>
+                            <option value="baja">Baja</option>
+                        </select>
                     </div>
                     <div class="col-12 col-md-2">
                         <label for="filtroModalTipo" class="form-label">Tipo de Tarea</label>
@@ -255,6 +266,7 @@ include("../inc/navbar.php");
                         <thead class="bg-formal-blue text-white">
                             <tr>
                                 <th>No. Tarea</th>
+                                <th>Prioridad</th>
                                 <th>Descripción</th>
                                 <th>Tipo</th>
                                 <th>Juzgado <button type="button" class="btn btn-sm btn-outline-light ms-1 border-0 p-0" onclick="ordenarTareas('numero')" title="Ordenar por No. de Juzgado">⇅</button></th>
@@ -297,8 +309,16 @@ include("../inc/navbar.php");
                                         $clase = 'bg-secondary';
                                         $texto_badge = ucfirst($estatus_bd);
                                     }
+                                    
+                                    $prioridad = $t['prioridad_tarea'] ?? 'Normal';
+                                    $clase_prioridad = 'bg-secondary';
+                                    if ($prioridad == 'Alta') $clase_prioridad = 'bg-danger';
+                                    elseif ($prioridad == 'Media') $clase_prioridad = 'bg-warning text-dark';
+                                    elseif ($prioridad == 'Normal') $clase_prioridad = 'bg-success';
+                                    elseif ($prioridad == 'Baja') $clase_prioridad = 'bg-info text-dark';
                                 ?>
                                     <tr data-status="<?php echo $estatus_bd; ?>"
+                                        data-prioridad="<?php echo htmlspecialchars(strtolower($prioridad)); ?>"
                                         data-fecha="<?php echo $fecha_limpia; ?>"
                                         data-tipo="<?php echo htmlspecialchars(strtolower($t['tipo_tarea'])); ?>"
                                         data-exhorto="<?php echo htmlspecialchars(strtolower($t['numero_exhorto'] ?? '')); ?>"
@@ -311,6 +331,7 @@ include("../inc/navbar.php");
                                         data-tipodir="<?php echo htmlspecialchars(strtolower($t['tipo_dir'] ?? '')); ?>">
 
                                         <td class="text-center fw-bold"><?php echo htmlspecialchars($t['id_tarea']); ?></td>
+                                        <td class="text-center"><span class="badge <?php echo $clase_prioridad; ?>"><?php echo htmlspecialchars($prioridad); ?></span></td>
                                         <td style="min-width: 250px;"><?php echo htmlspecialchars($t['descripcion_tarea']); ?></td>
                                         <td><?php echo htmlspecialchars($t['tipo_tarea']); ?></td>
 
@@ -379,9 +400,9 @@ include("../inc/navbar.php");
                                                 </form>
 
                                                 <?php if ($estatus_bd !== 'hecha'): ?>
-                                                    <div class="dropdown w-100">
-                                                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" aria-expanded="false">Calificar</button>
-                                                        <ul class="dropdown-menu p-2 shadow-lg" style="min-width: 250px; z-index: 1055;">
+                                                    <div class="dropdown">
+                                                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle px-3 w-100" type="button" data-bs-toggle="dropdown" aria-expanded="false">Calificar</button>
+                                                        <ul class="dropdown-menu p-2 menu-calificar shadow">
                                                             <?php if (!isset($_SESSION['rol']) || (int)$_SESSION['rol'] !== 8): ?>
                                                                 <?php if ($t['tipo_tarea'] === 'Confirmar Dirección' || $t['tipo_tarea'] === 'Confirmar Direc'): ?>
                                                                     <li>
@@ -407,12 +428,15 @@ include("../inc/navbar.php");
                                                                             <input type="hidden" name="id_tarea" value="<?php echo $t['id_tarea']; ?>">
                                                                             <input type="hidden" name="accion" value="completada">
                                                                             <label class="form-label small mb-1 fw-bold ">Marcar como Hecha:</label>
-                                                                            <textarea name="comentarios_completada" class="form-control form-control-sm mb-2" rows="2" placeholder="Notas..." required></textarea>
+                                                                            <textarea name="comentarios_completada" class="form-control form-control-sm mb-2" rows="2" placeholder="Notas de la gestión..." required></textarea>
                                                                             <button type="submit" class="btn btn-success btn-sm w-100">✔ Completada</button>
                                                                         </form>
                                                                     </li>
                                                                 <?php endif; ?>
-                                                                <li><hr class="dropdown-divider"></li>
+
+                                                                <li>
+                                                                    <hr class="dropdown-divider">
+                                                                </li>
                                                             <?php endif; ?>
 
                                                             <li>
@@ -429,10 +453,10 @@ include("../inc/navbar.php");
                                                                 <form method="POST" action="../../app/clients/solicitar_posponer_tarea.php" class="px-2 py-1">
                                                                     <input type="hidden" name="id_tarea" value="<?php echo $t['id_tarea']; ?>">
                                                                     <div class="px-2 py-1">
-                                                                        <label class="form-label small mb-1 fw-bold ">Aplazar:</label>
+                                                                        <label class="form-label small mb-1 fw-bold ">Solicitar Aplazamiento:</label>
                                                                         <input type="date" name="nueva_fecha" class="form-control form-control-sm mb-2" required>
-                                                                        <textarea name="motivo" class="form-control form-control-sm mb-2" rows="2" required></textarea>
-                                                                        <button type="submit" class="btn btn-warning btn-sm w-100 text-dark">Enviar Solicitud</button>
+                                                                        <textarea name="motivo" class="form-control form-control-sm mb-2" rows="2" placeholder="Motivo del aplazamiento..." required></textarea>
+                                                                        <button type="submit" class="btn btn-warning btn-sm w-100 text-dark">📨 Enviar Solicitud</button>
                                                                     </div>
                                                                 </form>
                                                             </li>
@@ -789,6 +813,7 @@ include("../inc/navbar.php");
                 const fNombreJz = limpiarTexto(document.getElementById('filtroNombreJz')?.value);
                 const fNum = limpiarTexto(document.getElementById('filtroNumJz')?.value);
                 const fPiso = limpiarTexto(document.getElementById('filtroPisoJz')?.value);
+                const prioridadFiltro = limpiarTexto(document.getElementById('filtroModalPrioridad')?.value);
 
                 filasFiltradasGlobal = [];
                 let contador = 0;
@@ -809,8 +834,9 @@ include("../inc/navbar.php");
                     const fechaTarea = (fila.getAttribute("data-fecha") || "").trim().substring(0, 10);
                     const tipoTarea = limpiarTexto(fila.getAttribute("data-tipo"));
                     const tipoDirTarea = limpiarTexto(fila.getAttribute("data-tipodir"));
-                    const estadoBD = fila.getAttribute("data-status");
                     const usuarioTarea = limpiarTexto(fila.getAttribute("data-usuario"));
+                    const estadoBD = fila.getAttribute("data-status");
+                    const prioridadBD = limpiarTexto(fila.getAttribute("data-prioridad"));
 
                     const dEstado = limpiarTexto(fila.getAttribute("data-estadojz"));
                     const dMunicipio = limpiarTexto(fila.getAttribute("data-municipiojz"));
@@ -826,6 +852,7 @@ include("../inc/navbar.php");
                     const cTip = tipo === "" || tipoTarea.includes(tipo);
                     const cTDi = tipoDir === "" || tipoDirTarea.includes(tipoDir);
                     const cUsu = usuario === "" || usuarioTarea.includes(usuario);
+                    const cPrio = prioridadFiltro === "" || prioridadBD === prioridadFiltro;
 
                     const cEst = fEstado === "" || dEstado === fEstado;
                     const cMun = fMunicipio === "" || dMunicipio === fMunicipio;
@@ -839,7 +866,7 @@ include("../inc/navbar.php");
                     else if (estatusFiltro === "pendiente") cEstatus = (estadoBD === "pendiente" && !esAtrasada);
                     else if (estatusFiltro === "hecha") cEstatus = (estadoBD === "hecha");
 
-                    if (cExp && cExh && cFec && cTip && cTDi && cUsu && cEst && cMun && cNom && cNum && cPis && cEstatus) {
+                    if (cExp && cExh && cFec && cTip && cTDi && cUsu && cEst && cMun && cNom && cNum && cPis && cEstatus && cPrio) {
                         filasFiltradasGlobal.push(fila);
                         contador++;
                     }

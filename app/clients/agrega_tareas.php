@@ -55,6 +55,7 @@ if (empty($usuario_asignado_a_tarea)) {
 
 $estatus_tarea = 'Pendiente';
 $comentarios_tarea = '';
+$prioridad_tarea = isset($_POST['prioridad_tarea']) ? mysqli_real_escape_string($conexion, $_POST['prioridad_tarea']) : 'Normal';
 
 $date = date('Y-m-d H:i:s');
 $Object = new DateTime();
@@ -73,6 +74,7 @@ $insert_query = "INSERT INTO TAREAS (
     descripcion_tarea,
     estatus_tarea,
     tipo_tarea,
+    prioridad_tarea,
     juzgado_tarea,    
     id_juzgado_fk,    
     expediente_juzgado,
@@ -91,6 +93,7 @@ $insert_query = "INSERT INTO TAREAS (
     '$descripcion',
     '$estatus_tarea',
     '$tipo_tarea',
+    '$prioridad_tarea',
     '$nombre_juzgado', 
     $id_juzgado_fk,    
     '$expediente_juzgado',
@@ -146,6 +149,7 @@ if ($tipo_tarea === 'Confirmar Dirección') {
 
 $comentario_gestion = "Nueva Tarea registrada | " .
     "Desc: " . (!empty($descripcion) ? $descripcion : "N/A") . " | " .
+    "Prioridad: " . (!empty($prioridad_tarea) ? $prioridad_tarea : "Normal") . " | " .
     "Fecha: " . (!empty($fecha_tarea) ? $fecha_tarea : "N/A") . " | " .
     "Tipo: " . (!empty($tipo_tarea) ? $tipo_tarea : "N/A") . " | " .
     "Juzgado: " . (!empty($nombre_juzgado) ? $nombre_juzgado : "N/A") . " | " .

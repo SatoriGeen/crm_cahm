@@ -27,7 +27,8 @@ $campos_t = [
     "fecha_tarea" => "t.fecha_tarea",
     "comentarios_tarea" => "t.comentarios_tarea",
     "expediente_juzgado" => "t.expediente_juzgado",
-    "numero_exhorto" => "t.numero_exhorto"
+    "numero_exhorto" => "t.numero_exhorto",
+    "prioridad_tarea" => "t.prioridad_tarea"
 ];
 // Campos directos de CATALOGO
 $campos_cj = [
@@ -91,7 +92,7 @@ $query = "SELECT t.*,
     FROM TAREAS t
     LEFT JOIN TAREAS_DIRECCIONES td ON t.id_tarea = td.id_tarea_fk
     LEFT JOIN CATALOGO_JUZGADOS cj ON t.id_juzgado_fk = cj.id_juzgado
-    WHERE $where_sql ORDER BY t.id_tarea DESC LIMIT ? OFFSET ?";
+    WHERE $where_sql ORDER BY FIELD(IFNULL(t.prioridad_tarea, 'Normal'), 'Alta', 'Media', 'Normal', 'Baja'), t.fecha_tarea ASC LIMIT ? OFFSET ?";
 $params_reg = $params;
 $types_reg = $types . "ii";
 $params_reg[] = $limite;
@@ -111,6 +112,7 @@ $result = $stmt->get_result();
         <thead style="background-color: #1f3b73; color: white; position: sticky; top: 0; z-index: 10;" class="text-center shadow-sm">
             <tr>
                 <th>ID</th>
+                <th>Prioridad</th>
                 <th>Descripción</th>
                 <th>Tipo</th>
                 <th>Juzgado</th>
@@ -144,9 +146,17 @@ $result = $stmt->get_result();
                         $clase = 'bg-secondary';
                         $texto_badge = ucfirst($estatus_bd);
                     }
+
+                    $prioridad = $row['prioridad_tarea'] ?? 'Normal';
+                    if ($prioridad === 'Alta')       $clase_p = 'bg-danger';
+                    elseif ($prioridad === 'Media')  $clase_p = 'bg-warning text-dark';
+                    elseif ($prioridad === 'Normal') $clase_p = 'bg-success';
+                    elseif ($prioridad === 'Baja')   $clase_p = 'bg-info text-dark';
+                    else                             $clase_p = 'bg-secondary';
             ?>
                     <tr>
                         <td class="text-center fw-bold"><?= $row['id_tarea'] ?></td>
+                        <td class="text-center"><span class="badge <?= $clase_p ?>"><?= htmlspecialchars($prioridad) ?></span></td>
 
                         <td style="min-width: 250px;"><?= htmlspecialchars($row['descripcion_tarea']) ?></td>
 

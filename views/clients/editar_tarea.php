@@ -117,6 +117,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $usuario_asig = mysqli_real_escape_string($conexion, $_POST['usuario_asignado_a_tarea']);
     $comentarios = mysqli_real_escape_string($conexion, $_POST['comentarios_tarea']);
     $estatus = mysqli_real_escape_string($conexion, $_POST['estatus_tarea']);
+    $prioridad_tarea = mysqli_real_escape_string($conexion, $_POST['prioridad_tarea'] ?? 'Normal');
     $url_redireccion = $_POST['url_origen'] ?? '';
 
     // 2. Escapar y asignar variables de dirección para usarlas en la comparación e inserción
@@ -138,6 +139,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Tarea Principal
     if ($tarea['descripcion_tarea'] != $_POST['descripcion_tarea']) $cambios[] = "Desc: '{$tarea['descripcion_tarea']}' -> '{$_POST['descripcion_tarea']}'";
     if ($tarea['tipo_tarea'] != $_POST['tipo_tarea']) $cambios[] = "Tipo: '{$tarea['tipo_tarea']}' -> '{$_POST['tipo_tarea']}'";
+    if (($tarea['prioridad_tarea'] ?? 'Normal') != $prioridad_tarea) $cambios[] = "Prioridad: '" . ($tarea['prioridad_tarea'] ?? 'Normal') . "' -> '$prioridad_tarea'";
     if ($tarea['juzgado_tarea'] != $_POST['nombre_juzgado_texto']) $cambios[] = "Juzgado: '{$tarea['juzgado_tarea']}' -> '{$_POST['nombre_juzgado_texto']}'";
     if ($tarea['expediente_juzgado'] != $_POST['expediente_juzgado']) $cambios[] = "Expediente: '{$tarea['expediente_juzgado']}' -> '{$_POST['expediente_juzgado']}'";
 
@@ -175,6 +177,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $fecha_pub_val = !empty($fecha_ultima_publicacion) ? "'$fecha_ultima_publicacion'" : "NULL";
     $sql_update = "UPDATE TAREAS SET 
         descripcion_tarea = '$descripcion', tipo_tarea = '$tipo',
+        prioridad_tarea = '$prioridad_tarea',
         juzgado_tarea = '$nombre_juzgado_nuevo', id_juzgado_fk = $id_juzgado_nuevo, 
         expediente_juzgado = '$exp_juzgado', 
         numero_exhorto = '$numero_exhorto', 
@@ -298,11 +301,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             <option value="Presencial" <?php if ($tarea['tipo_tarea'] == 'Presencial') echo 'selected'; ?>>Presencial</option>
                             <option value="Remota/En línea" <?php if ($tarea['tipo_tarea'] == 'Remota/En línea') echo 'selected'; ?>>Remota/En línea</option>
                             <option value="Confirmar Dirección" <?php if ($tarea['tipo_tarea'] == 'Confirmar Dirección') echo 'selected'; ?>>Confirmar Dirección</option>
-                            <option value="Seguimiento de Pago">Seguimiento de Pago</option>
+                            <option value="Seguimiento de Pago" <?php if ($tarea['tipo_tarea'] == 'Seguimiento de Pago') echo 'selected'; ?>>Seguimiento de Pago</option>
                         </select>
                     </div>
-
                     <div class="col-md-6">
+                        <label class="form-label mt-2">Prioridad</label>
+                        <select name="prioridad_tarea" id="prioridad_tarea" class="form-select" required>
+                            <option value="Normal" <?php if (($tarea['prioridad_tarea'] ?? 'Normal') == 'Normal') echo 'selected'; ?>>Normal</option>
+                            <option value="Baja" <?php if (($tarea['prioridad_tarea'] ?? '') == 'Baja') echo 'selected'; ?>>Baja</option>
+                            <option value="Media" <?php if (($tarea['prioridad_tarea'] ?? '') == 'Media') echo 'selected'; ?>>Media</option>
+                            <option value="Alta" <?php if (($tarea['prioridad_tarea'] ?? '') == 'Alta') echo 'selected'; ?>>Alta</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-12">
                         <label for="estatus_tarea" class="form-label mt-2">Estatus</label>
                         <select id="estatus_tarea" name="estatus_tarea" class="form-select" required>
                             <option value="Pendiente" <?php if (strtolower($tarea['estatus_tarea']) == 'pendiente') echo 'selected'; ?>>Pendiente</option>

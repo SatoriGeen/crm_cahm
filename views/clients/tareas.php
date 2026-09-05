@@ -175,9 +175,18 @@ if ($resultado_u && mysqli_num_rows($resultado_u) > 0) {
                                     <textarea class="form-control" name="referencias" rows="2" placeholder="Color de fachada, portón, negocios cercanos..."></textarea>
                                 </div>
                             </div>
-                        </div>
+                        </div><!-- /divDireccion -->
+                    </div><!-- /col tipo_tarea -->
+                    <div class="col-auto mb-3" style="min-width:160px;">
+                        <label class="form-label mt-4">Prioridad</label>
+                        <select name="prioridad_tarea" class="form-select" required>
+                            <option value="Normal" selected>Normal</option>
+                            <option value="Baja">Baja</option>
+                            <option value="Media">Media</option>
+                            <option value="Alta">Alta</option>
+                        </select>
                     </div>
-                </div>
+                </div><!-- /row tipo+prioridad -->
 
                 <div class="row">
                     <div class="col mb-3">
