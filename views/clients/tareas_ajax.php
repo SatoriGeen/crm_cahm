@@ -242,30 +242,10 @@ $result = $stmt->get_result();
                                 if (isset($_SESSION['rol']) && in_array((int)$_SESSION['rol'], [1, 7])):
                                 ?>
                                     <a href="../clients/editar_tarea.php?id_tarea=<?= $row['id_tarea'] ?>" class="btn btn-primary btn-sm w-100 shadow-sm">Editar</a>
-                                    <button type="button" class="btn btn-danger btn-sm w-100 shadow-sm" data-bs-toggle="modal" data-bs-target="#eliminarTarea<?= $row['id_tarea'] ?>">Eliminar</button>
-
-                                    <!-- Modal Confirmar Eliminar Tarea -->
-                                    <div class="modal fade text-dark text-start" id="eliminarTarea<?= $row['id_tarea'] ?>" tabindex="-1" aria-hidden="true" style="z-index: 1060;">
-                                        <div class="modal-dialog modal-dialog-centered">
-                                            <div class="modal-content border-0 shadow-lg">
-                                                <div class="modal-header bg-danger text-white">
-                                                    <h5 class="modal-title"><i class="bi bi-exclamation-triangle"></i> ¿Eliminar esta tarea?</h5>
-                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                </div>
-                                                <div class="modal-body bg-light">
-                                                    <p class="mb-1">Estás a punto de eliminar permanentemente la tarea del <strong><?= htmlspecialchars($row['fecha_creacion']) ?></strong>.</p>
-                                                    <small class="text-danger">Esta acción no se puede deshacer.</small>
-                                                </div>
-                                                <div class="modal-footer">
-                                                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancelar</button>
-                                                    <form action="../../app/clients/eliminar_tarea.php" method="POST" class="m-0">
-                                                        <input type="hidden" name="id_tarea" value="<?= $row['id_tarea'] ?>">
-                                                        <button type="submit" class="btn btn-danger px-4">Sí, Eliminar</button>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    <form action="../../app/clients/eliminar_tarea.php" method="POST" class="m-0 mt-1" onsubmit="return confirm('¿Estás a punto de eliminar permanentemente esta tarea. Esta acción no se puede deshacer. ¿Deseas continuar?');">
+                                        <input type="hidden" name="id_tarea" value="<?= $row['id_tarea'] ?>">
+                                        <button type="submit" class="btn btn-danger btn-sm w-100 shadow-sm">Eliminar</button>
+                                    </form>
                                 <?php endif; ?>
 
                             </div>

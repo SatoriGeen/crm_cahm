@@ -73,6 +73,8 @@ document.addEventListener('DOMContentLoaded', function() {
             let idCuenta = (this.getAttribute('data-id-cuenta') || '').trim();
             let expedienteCu = (this.getAttribute('data-expediente-interno') || this.getAttribute('data-expediente') || '').trim();
             let nombreDemandado = (this.getAttribute('data-demandado') || '').trim();
+            let rfcDemandado = (this.getAttribute('data-rfc') || '').trim();
+            let curpDemandado = (this.getAttribute('data-curp') || '').trim();
             let preEstado = (this.getAttribute('data-estado') || '').trim();
             let preMunicipio = (this.getAttribute('data-municipio') || '').trim();
             let preIdJuzgado = (this.getAttribute('data-id-juzgado') || '').trim();
@@ -93,8 +95,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="row mb-3"> 
                         <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Estado:</label><select id="e_estado" class="form-select form-select-sm"><option value="">Cargando...</option></select></div>
                         <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Municipio:</label><select id="e_municipio" class="form-select form-select-sm" disabled><option value="">Selecciona</option></select></div>
-                        <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Juzgado en Turno:</label><select id="e_juzgado" class="form-select form-select-sm" disabled><option value="">Selecciona</option></select></div>
+                        <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Juzgado Asignado:</label><select id="e_juzgado" class="form-select form-select-sm" disabled><option value="">Selecciona</option></select></div>
                         <div class="col-md-12 mb-2 mt-2"><label class="form-label mb-0 fw-bold">Demandado:</label><input type="text" id="e_demandado" class="form-control form-control-sm" value="${nombreDemandado}"></div>
+                        <div class="col-md-6 mb-2 mt-2"><label class="form-label mb-0 fw-bold">RFC Demandado:</label><input type="text" id="e_rfc_demandado" class="form-control form-control-sm" value="${rfcDemandado}" placeholder="Opcional"></div>
+                        <div class="col-md-6 mb-2 mt-2"><label class="form-label mb-0 fw-bold">CURP Demandado:</label><input type="text" id="e_curp_demandado" class="form-control form-control-sm" value="${curpDemandado}" placeholder="Opcional"></div>
                         <div class="col-md-12 mb-2"><label class="form-label mb-0 fw-bold">Domicilio del Demandado:</label><textarea id="e_domicilio_dem" class="form-control form-control-sm" rows="2">${preDireccion}</textarea></div>
                         
                         ${config.htmlCamposExtra}
@@ -195,7 +199,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     estadoSelect.addEventListener("change", function() { cargarMunicipios(this.value); });
                     function cargarMunicipios(estado) { municipioSelect.disabled = true; juzgadoSelect.disabled = true; municipioSelect.innerHTML = '<option value="">Cargando...</option>'; juzgadoSelect.innerHTML = '<option value="">Selecciona un municipio</option>'; if (estado) { fetch(`../../app/clients/get_municipios.php?estado=${encodeURIComponent(estado)}`).then(res => res.json()).then(municipios => { municipioSelect.disabled = false; let opciones = '<option value="">Selecciona</option>'; municipios.forEach(m => { opciones += `<option value="${m}">${m}</option>`; }); municipioSelect.innerHTML = opciones; if (preMunicipio && estado === preEstado) { municipioSelect.value = preMunicipio; cargarJuzgados(estado, preMunicipio); } }); } }
                     municipioSelect.addEventListener("change", function() { cargarJuzgados(estadoSelect.value, this.value); });
-                    function cargarJuzgados(estado, municipio) { juzgadoSelect.disabled = true; juzgadoSelect.innerHTML = '<option value="">Cargando...</option>'; if (municipio) { fetch(`../../app/clients/get_juzgados.php?estado=${encodeURIComponent(estado)}&municipio=${encodeURIComponent(municipio)}`).then(res => res.json()).then(juzgados => { juzgadoSelect.disabled = false; let opciones = '<option value="">Selecciona</option>'; juzgados.forEach(j => { opciones += `<option value="${j.id}">${j.nombre}</option>`; }); juzgadoSelect.innerHTML = opciones; if (preIdJuzgado && municipio === preMunicipio) { juzgadoSelect.value = preIdJuzgado; } }); } }
+                    function cargarJuzgados(estado, municipio) { juzgadoSelect.disabled = true; juzgadoSelect.innerHTML = '<option value="">Cargando...</option>'; if (municipio) { fetch(`../../app/clients/get_juzgados.php?estado=${encodeURIComponent(estado)}&municipio=${encodeURIComponent(municipio)}`).then(res => res.json()).then(juzgados => { juzgadoSelect.disabled = false; let opciones = '<option value="">Selecciona</option>'; juzgados.forEach(j => { opciones += `<option value="${j.id}" data-principal="${j.principal || ''}">${j.nombre}</option>`; }); juzgadoSelect.innerHTML = opciones; if (preIdJuzgado && municipio === preMunicipio) { juzgadoSelect.value = preIdJuzgado; } }); } }
 
                     const triggers = document.querySelectorAll('.calc-trigger');
                     const inputPrincipal = document.getElementById('e_principal');
@@ -227,7 +231,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                             let anios = Math.floor(mesesCompletos / 12);
                             let mesesRestantes = mesesCompletos % 12;
-                            document.getElementById('e_anios_meses').value = `${anios} años con ${mesesRestantes} meses (${mesesCompletos} meses completos)`;
+                            document.getElementById('e_anios_meses').value = `${anios} a\u00f1os con ${mesesRestantes} meses (${mesesCompletos} meses completos)`;
                         } else {
                             document.getElementById('e_anios_meses').value = '';
                         }
@@ -305,7 +309,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 preConfirm: () => {
                     const selectJuzgado = document.getElementById('e_juzgado');
                     const selectMunicipio = document.getElementById('e_municipio');
-                    const textoJuzgado = selectJuzgado.options[selectJuzgado.selectedIndex] ? selectJuzgado.options[selectJuzgado.selectedIndex].text : '';
+                    const selectedOptionJuzgado = selectJuzgado.options[selectJuzgado.selectedIndex];
+                    const textoJuzgado = selectedOptionJuzgado ? (selectedOptionJuzgado.getAttribute('data-principal') || selectedOptionJuzgado.text) : '';
                     const textoMunicipio = selectMunicipio.options[selectMunicipio.selectedIndex] ? selectMunicipio.options[selectMunicipio.selectedIndex].text : '';
                     const demandado = document.getElementById('e_demandado').value;
                     const principal = document.getElementById('e_principal').value;
@@ -326,6 +331,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         juzgado: textoJuzgado,
                         municipio: textoMunicipio,
                         demandado: demandado,
+                        rfc_demandado: document.getElementById('e_rfc_demandado').value,
+                        curp_demandado: document.getElementById('e_curp_demandado').value,
                         domicilio_demandado: domicilioDemandado,
                         domicilio_embargo: domicilioEmbargo,
                         titular_original: document.getElementById('e_titular_original').value,
@@ -347,7 +354,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         porcentaje_mensual: document.getElementById('e_tasa_mensual').value,
                         
                         meses: document.getElementById('e_anios_meses').value.match(/\((\d+) meses completos\)/) ? document.getElementById('e_anios_meses').value.match(/\((\d+) meses completos\)/)[1] : 0,
-                        anios_meses: document.getElementById('e_anios_meses').value,
+                        anios_meses: document.getElementById('e_anios_meses').value.split(' (')[0],
                         
                         monto_int_mensual: document.getElementById('e_int_mensual').value,
                         monto_int_calculado: document.getElementById('e_int_total').value,
@@ -390,6 +397,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Attach listeners
     attachGenerador('btnGenerarEscritoInicial', 'escrito_inicial');
-    attachGenerador('btnGenerarDemandaSegac', 'demanda_segac');
+    // Nota: btnGenerarDemandaSegac lo maneja demanda_segac.js (tiene lógica especial de Aval)
 
 });

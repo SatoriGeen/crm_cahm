@@ -63,7 +63,15 @@ if (isset($datos['anios_meses'])) {
 // Municipio normalizado
 if (!empty($datos['municipio'])) {
     $templateProcessor->setValue('municipio', mb_convert_case(mb_strtolower($datos['municipio'], 'UTF-8'), MB_CASE_TITLE, 'UTF-8'));
+} else {
+    $templateProcessor->setValue('municipio', '');
 }
+
+// RFC y CURP (textos dinamicos)
+$texto_rfc = !empty($datos['rfc_demandado']) ? ', con Registro Federal de Contribuyentes (RFC): ' . trim($datos['rfc_demandado']) : '';
+$texto_curp = !empty($datos['curp_demandado']) ? ', con Clave Unica de Registro de Poblacion (CURP): ' . trim($datos['curp_demandado']) : '';
+$templateProcessor->setValue('texto_rfc', $texto_rfc);
+$templateProcessor->setValue('texto_curp', $texto_curp);
 
 // Fechas
 $fechasAFormatear = [
@@ -81,6 +89,13 @@ foreach ($fechasAFormatear as $key => $varName) {
         if ($key === 'fecha_firma') {
             $templateProcessor->setValue('fecha_mora', $fechaFormato); // Alias
             $templateProcessor->setValue('firma_fecha', $fechaFormato); // Alias
+        }
+    } else {
+        // Si no hay fecha, limpiamos para que no queden placeholders ${...} en el Word
+        $templateProcessor->setValue($varName, '');
+        if ($key === 'fecha_firma') {
+            $templateProcessor->setValue('fecha_mora', '');
+            $templateProcessor->setValue('firma_fecha', '');
         }
     }
 }
@@ -110,7 +125,26 @@ if (isset($datos['porcentaje_anual'])) {
     }
 }
 if (isset($datos['porcentaje_mensual'])) {
-    $templateProcessor->setValue('porcentaje_mensual', number_format((float)$datos['porcentaje_mensual'], 4, '.', ''));
+    $templateProcessor->setValue('porcentaje_mensual', number_format((float)$datos['porcentaje_mensual'], 2, '.', ''));
+}
+
+// Variables de tiempo
+if (!empty($datos['anios_meses'])) {
+    $templateProcessor->setValue('años_meses', $datos['anios_meses']);
+    $templateProcessor->setValue('anios_meses', $datos['anios_meses']);
+} else {
+    $templateProcessor->setValue('años_meses', '');
+    $templateProcessor->setValue('anios_meses', '');
+}
+if (!empty($datos['meses'])) {
+    $templateProcessor->setValue('meses', $datos['meses']);
+} else {
+    $templateProcessor->setValue('meses', '');
+}
+if (!empty($datos['dias'])) {
+    $templateProcessor->setValue('dias', $datos['dias']);
+} else {
+    $templateProcessor->setValue('dias', '');
 }
 
 // Textos dinámicos para el Aval y gramática (Plural vs Singular)

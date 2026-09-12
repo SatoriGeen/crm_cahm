@@ -93,14 +93,34 @@ if (isset($datos['tasa_ordinaria'])) {
 if (isset($datos['tasa_mora_mensual'])) {
     $templateProcessor->setValue('tasa_mora_mensual', formatoPorcentaje($datos['tasa_mora_mensual']));
 }
-if (isset($datos['anios_meses'])) {
-    $templateProcessor->setValue('años_meses', $datos['anios_meses']);
+if (!empty($datos['anios_meses'])) {
+    // Sanitizar texto corrupto proveniente de caché JS
+    $saneado = str_replace(['aos', 'aos', "\xEF\xBF\xBD"], 'años', $datos['anios_meses']);
+    $saneado = mb_convert_encoding($saneado, 'UTF-8', 'UTF-8'); // Limpia caracteres inválidos extra
+    $templateProcessor->setValue('años_meses', $saneado);
+    $templateProcessor->setValue('anios_meses', $saneado);
+} else {
+    $templateProcessor->setValue('años_meses', '');
+    $templateProcessor->setValue('anios_meses', '');
+}
+if (!empty($datos['meses'])) {
+    $templateProcessor->setValue('meses', $datos['meses']);
+} else {
+    $templateProcessor->setValue('meses', '');
 }
 
 // Municipio normalizado
 if (!empty($datos['municipio'])) {
     $templateProcessor->setValue('municipio', mb_convert_case(mb_strtolower($datos['municipio'], 'UTF-8'), MB_CASE_TITLE, 'UTF-8'));
+} else {
+    $templateProcessor->setValue('municipio', '');
 }
+
+// RFC y CURP (textos dinamicos)
+$texto_rfc = !empty($datos['rfc_demandado']) ? ', con Registro Federal de Contribuyentes (RFC): ' . trim($datos['rfc_demandado']) : '';
+$texto_curp = !empty($datos['curp_demandado']) ? ', con Clave Unica de Registro de Poblacion (CURP): ' . trim($datos['curp_demandado']) : '';
+$templateProcessor->setValue('texto_rfc', $texto_rfc);
+$templateProcessor->setValue('texto_curp', $texto_curp);
 
 // Estado (plain text — usado en Pagaré y cualquier doc futuro)
 if (!empty($datos['estado'])) {

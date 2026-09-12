@@ -26,6 +26,7 @@ fputs($archivo, chr(0xEF) . chr(0xBB) . chr(0xBF));
 // Encabezados CSV
 fputcsv($archivo, array(
     'ID Tarea',
+    'Prioridad',
     'ID Cuenta',
     'Expediente CAHM',
     'Nombre Cliente',
@@ -53,6 +54,7 @@ fputcsv($archivo, array(
 $consulta = "
     SELECT 
         t.id_tarea,
+        t.prioridad_tarea,
         t.id_cuenta,
         t.expediente_cu,
         c.nombre_cu,
@@ -101,6 +103,7 @@ while ($fila = mysqli_fetch_assoc($resultado)) {
 
     fputcsv($archivo, array(
         $fila['id_tarea'],
+        $fila['prioridad_tarea'],
         $fila['id_cuenta'],
         $fila['expediente_cu'],
         $fila['nombre_cu'],

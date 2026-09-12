@@ -202,7 +202,9 @@ include("../inc/navbar.php");
                     data-expediente="<?php echo htmlspecialchars($exp_real); ?>" 
                     data-expediente-interno="<?php echo htmlspecialchars($expediente); ?>" 
                     data-id-cuenta="<?php echo htmlspecialchars($datos['id_cuenta']); ?>" 
-                    data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>" 
+                    data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>"
+                    data-rfc="<?php echo htmlspecialchars($datos['rfc_cu'] ?? ''); ?>"
+                    data-curp="<?php echo htmlspecialchars($datos['curp_cu'] ?? ''); ?>" 
                     data-estado="<?php echo htmlspecialchars($est_juz); ?>" 
                     data-municipio="<?php echo htmlspecialchars($mun_juz); ?>" 
                     data-id-juzgado="<?php echo htmlspecialchars($id_juz_fk); ?>">
@@ -211,7 +213,9 @@ include("../inc/navbar.php");
             </li>
             <li>
                 <button class="dropdown-item" type="button" id="btnGenerarDemanda" 
-                    data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>" 
+                    data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>"
+                    data-rfc="<?php echo htmlspecialchars($datos['rfc_cu'] ?? ''); ?>"
+                    data-curp="<?php echo htmlspecialchars($datos['curp_cu'] ?? ''); ?>" 
                     data-estado="<?php echo htmlspecialchars($est_juz); ?>" 
                     data-municipio="<?php echo htmlspecialchars($mun_juz); ?>" 
                     data-id-juzgado="<?php echo htmlspecialchars($id_juz_fk); ?>" 
@@ -227,7 +231,9 @@ include("../inc/navbar.php");
                 <button class="dropdown-item" type="button" id="btnGenerarEscritoInicial" 
                     data-id-cuenta="<?php echo htmlspecialchars($datos['id_cuenta']); ?>"
                     data-expediente="<?php echo htmlspecialchars($expediente); ?>"
-                    data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>" 
+                    data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>"
+                    data-rfc="<?php echo htmlspecialchars($datos['rfc_cu'] ?? ''); ?>"
+                    data-curp="<?php echo htmlspecialchars($datos['curp_cu'] ?? ''); ?>" 
                     data-estado="<?php echo htmlspecialchars($est_juz); ?>" 
                     data-municipio="<?php echo htmlspecialchars($mun_juz); ?>" 
                     data-id-juzgado="<?php echo htmlspecialchars($id_juz_fk); ?>" 
@@ -242,7 +248,9 @@ include("../inc/navbar.php");
                 <button class="dropdown-item" type="button" id="btnGenerarDemandaSegac" 
                     data-id-cuenta="<?php echo htmlspecialchars($datos['id_cuenta']); ?>"
                     data-expediente="<?php echo htmlspecialchars($expediente); ?>"
-                    data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>" 
+                    data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>"
+                    data-rfc="<?php echo htmlspecialchars($datos['rfc_cu'] ?? ''); ?>"
+                    data-curp="<?php echo htmlspecialchars($datos['curp_cu'] ?? ''); ?>" 
                     data-estado="<?php echo htmlspecialchars($est_juz); ?>" 
                     data-municipio="<?php echo htmlspecialchars($mun_juz); ?>" 
                     data-id-juzgado="<?php echo htmlspecialchars($id_juz_fk); ?>" 
@@ -258,6 +266,8 @@ include("../inc/navbar.php");
                     data-id-cuenta="<?php echo htmlspecialchars($datos['id_cuenta']); ?>"
                     data-expediente="<?php echo htmlspecialchars($expediente); ?>"
                     data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>"
+                    data-rfc="<?php echo htmlspecialchars($datos['rfc_cu'] ?? ''); ?>"
+                    data-curp="<?php echo htmlspecialchars($datos['curp_cu'] ?? ''); ?>"
                     data-estado="<?php echo htmlspecialchars($est_juz); ?>"
                     data-municipio="<?php echo htmlspecialchars($mun_juz); ?>"
                     data-principal="<?php echo htmlspecialchars($pre_valor_pagare); ?>"
@@ -272,6 +282,8 @@ include("../inc/navbar.php");
                     data-id-cuenta="<?php echo htmlspecialchars($datos['id_cuenta']); ?>"
                     data-expediente="<?php echo htmlspecialchars($expediente); ?>"
                     data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>"
+                    data-rfc="<?php echo htmlspecialchars($datos['rfc_cu'] ?? ''); ?>"
+                    data-curp="<?php echo htmlspecialchars($datos['curp_cu'] ?? ''); ?>"
                     data-estado="<?php echo htmlspecialchars($est_juz); ?>"
                     data-municipio="<?php echo htmlspecialchars($mun_juz); ?>"
                     data-principal="<?php echo htmlspecialchars($pre_valor_pagare); ?>"
@@ -289,6 +301,7 @@ include("../inc/navbar.php");
     <script src="pagare.js"></script>
     <script src="pagare_cb.js"></script>
     <script>const segacSessionId = "<?php echo session_id(); ?>";</script>
+    <script src="demanda_segac.js?v=<?php echo time(); ?>"></script>
     <?php } ?>
 
 </div>
@@ -2242,3 +2255,4 @@ document.addEventListener("DOMContentLoaded", function() {
 <?php
 include("../inc/scripts.php");
 ?>
+

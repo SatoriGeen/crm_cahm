@@ -180,10 +180,11 @@ if ($resultado_u && mysqli_num_rows($resultado_u) > 0) {
                     <div class="col-auto mb-3" style="min-width:160px;">
                         <label class="form-label mt-4">Prioridad</label>
                         <select name="prioridad_tarea" class="form-select" required>
-                            <option value="Normal" selected>Normal</option>
-                            <option value="Baja">Baja</option>
-                            <option value="Media">Media</option>
+                            <option value="">Selecciona</option>
                             <option value="Alta">Alta</option>
+                            <option value="Media">Media</option>
+                            <option value="Normal">Normal</option>
+                            <option value="Baja">Baja</option>
                         </select>
                     </div>
                 </div><!-- /row tipo+prioridad -->

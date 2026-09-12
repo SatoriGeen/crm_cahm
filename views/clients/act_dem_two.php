@@ -52,6 +52,25 @@ if (isset($_POST['limpiar_datos_proceso_dos'])) {
                     <?php
                     $query = mysqli_query($conexion, "SELECT * FROM VISTA_DEMANDAS_P2 WHERE ID_DEMANDA='$id_p_two'");
                     $proceso_dos = mysqli_fetch_assoc($query);
+
+                    // -- LÓGICA DE JUZGADOS --
+                    $estado_pre_p2 = "";
+                    $municipio_pre_p2 = "";
+                    $id_juzgado_pre_p2 = "";
+                    $nombre_juzgado_pre_p2 = $proceso_dos['JUZGADO'] ?? '';
+
+                    if (!empty($nombre_juzgado_pre_p2)) {
+                        $nombre_busqueda = mysqli_real_escape_string($conexion, $nombre_juzgado_pre_p2);
+                        $sql_cat = "SELECT * FROM CATALOGO_JUZGADOS WHERE juzgado_asignado = '$nombre_busqueda' OR juzgado_principal = '$nombre_busqueda' LIMIT 1";
+                        $query_cat = mysqli_query($conexion, $sql_cat);
+                        
+                        if ($query_cat && $fila_cat = mysqli_fetch_assoc($query_cat)) {
+                            $estado_pre_p2 = $fila_cat['estado_juzgado'];
+                            $municipio_pre_p2 = $fila_cat['municipio_juzgado'];
+                            $id_juzgado_pre_p2 = $fila_cat['id_juzgado'];
+                            $nombre_juzgado_pre_p2 = $fila_cat['juzgado_asignado'];
+                        }
+                    }
                     ?>
 
                     <div class="row">
@@ -78,17 +97,6 @@ if (isset($_POST['limpiar_datos_proceso_dos'])) {
                     </div>
 
                     <div class="row">
-
-                        <div class="col mb-3">
-                            <label class="form-label mt-4">Lugar</label>
-                            <input type="text" name="LUGAR" class="form-control" value="<?= $proceso_dos['LUGAR'] ?? ''; ?>">
-                        </div>
-
-                        <div class="col mb-3">
-                            <label class="form-label mt-4">Juzgado</label>
-                            <input type="text" name="JUZGADO" class="form-control" value="<?= $proceso_dos['JUZGADO'] ?? ''; ?>">
-                        </div>
-
                         <div class="col mb-3">
                             <label class="form-label mt-4">Fecha ingreso de exhorto</label>
                             <input type="date" class="form-control" name="FECHA_IN_EXHORTO" value="<?= $proceso_dos['FECHA_IN_EXHORTO'] ?? ''; ?>">
@@ -98,7 +106,29 @@ if (isset($_POST['limpiar_datos_proceso_dos'])) {
                             <label class="form-label mt-4">Fecha fin exhorto</label>
                             <input type="date" class="form-control" name="FIN_EXHORTO" value="<?= $proceso_dos['FIN_EXHORTO'] ?? ''; ?>">
                         </div>
+                    </div>
 
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label mt-4">Estado del Juzgado</label>
+                            <select id="select-estado-proceso2_<?= $id_p_two ?>" class="form-select">
+                                <option value="">Selecciona</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label mt-4">Municipio del Juzgado</label>
+                            <select id="select-municipio-proceso2_<?= $id_p_two ?>" class="form-select" disabled>
+                                <option value="">Selecciona estado primero</option>
+                            </select>
+                            <input type="hidden" name="LUGAR" id="lugar_hidden_proceso2_<?= $id_p_two ?>" value="<?= htmlspecialchars($proceso_dos['LUGAR'] ?? ''); ?>">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label mt-4">Juzgado</label>
+                            <select id="select-juzgado-proceso2_<?= $id_p_two ?>" class="form-select" disabled>
+                                <option value="">Selecciona municipio</option>
+                            </select>
+                            <input type="hidden" name="JUZGADO" id="juzgado_hidden_proceso2_<?= $id_p_two ?>" value="<?= htmlspecialchars($nombre_juzgado_pre_p2); ?>">
+                        </div>
                     </div>
 
 
@@ -221,4 +251,88 @@ if (isset($_POST['limpiar_datos_proceso_dos'])) {
                 offcanvas.show();
             }, 300);
         }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const id_p_two = "<?= $id_p_two ?>";
+            const estadoSelect = document.getElementById("select-estado-proceso2_" + id_p_two);
+            const municipioSelect = document.getElementById("select-municipio-proceso2_" + id_p_two);
+            const juzgadoSelect = document.getElementById("select-juzgado-proceso2_" + id_p_two);
+            const nombreJuzgadoHidden = document.getElementById("juzgado_hidden_proceso2_" + id_p_two);
+            const lugarHidden = document.getElementById("lugar_hidden_proceso2_" + id_p_two);
+
+            if (!estadoSelect) return;
+
+            const estadoDB = "<?= $estado_pre_p2 ?>";
+            const municipioDB = "<?= $municipio_pre_p2 ?>";
+            const juzgadoID_DB = "<?= $id_juzgado_pre_p2 ?>";
+
+            fetch("../../app/clients/get_estados.php")
+                .then(res => res.json())
+                .then(estados => {
+                    estadoSelect.innerHTML = '<option value="">Selecciona</option>';
+                    estados.forEach(est => {
+                        const isSelected = (est === estadoDB) ? 'selected' : '';
+                        estadoSelect.innerHTML += `<option value="${est}" ${isSelected}>${est}</option>`;
+                    });
+                    if (estadoDB) cargarMunicipios(estadoDB, municipioDB, juzgadoID_DB);
+                });
+
+            function cargarMunicipios(estado, munActual, juzIDActual) {
+                municipioSelect.disabled = true;
+                juzgadoSelect.disabled = true;
+                municipioSelect.innerHTML = '<option value="">Cargando...</option>';
+
+                fetch(`../../app/clients/get_municipios.php?estado=${encodeURIComponent(estado)}`)
+                    .then(res => res.json())
+                    .then(municipios => {
+                        municipioSelect.disabled = false;
+                        municipioSelect.innerHTML = '<option value="">Selecciona</option>';
+                        municipios.forEach(m => {
+                            const isSelected = (m === munActual) ? 'selected' : '';
+                            municipioSelect.innerHTML += `<option value="${m}" ${isSelected}>${m}</option>`;
+                        });
+                        if (munActual) cargarJuzgados(estado, munActual, juzIDActual);
+                    });
+            }
+
+            function cargarJuzgados(estado, municipio, juzIDActual) {
+                juzgadoSelect.disabled = true;
+                juzgadoSelect.innerHTML = '<option value="">Cargando...</option>';
+
+                fetch(`../../app/clients/get_juzgados.php?estado=${encodeURIComponent(estado)}&municipio=${encodeURIComponent(municipio)}`)
+                    .then(res => res.json())
+                    .then(juzgados => {
+                        juzgadoSelect.disabled = false;
+                        juzgadoSelect.innerHTML = '<option value="">Selecciona</option>';
+                        juzgados.forEach(j => {
+                            let idVal = (typeof j === 'object') ? j.id : j;
+                            let nombreVal = (typeof j === 'object') ? j.nombre : j;
+                            const isSelected = (String(idVal) === String(juzIDActual)) ? 'selected' : '';
+                            juzgadoSelect.innerHTML += `<option value="${idVal}" ${isSelected}>${nombreVal}</option>`;
+                        });
+                    });
+            }
+
+            estadoSelect.addEventListener("change", function() {
+                cargarMunicipios(this.value, null, null);
+                juzgadoSelect.innerHTML = '<option value="">Selecciona municipio primero</option>';
+                juzgadoSelect.disabled = true;
+                nombreJuzgadoHidden.value = "";
+                lugarHidden.value = "";
+            });
+
+            municipioSelect.addEventListener("change", function() {
+                cargarJuzgados(estadoSelect.value, this.value, null);
+                nombreJuzgadoHidden.value = "";
+                lugarHidden.value = this.value;
+            });
+
+            juzgadoSelect.addEventListener("change", function() {
+                if (juzgadoSelect.selectedIndex > 0) {
+                    nombreJuzgadoHidden.value = juzgadoSelect.options[juzgadoSelect.selectedIndex].text;
+                } else {
+                    nombreJuzgadoHidden.value = "";
+                }
+            });
+        });
     </script>
