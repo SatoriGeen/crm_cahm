@@ -157,6 +157,16 @@ if ($resultado && mysqli_num_rows($resultado) > 0) {
                         <option value="Remota/En línea">Remota/En línea</option>
                     </select>
                 </div>
+            <div class="col mb-3">
+                <label class="form-label mt-4">Prioridad</label>
+                <select name="prioridad_tarea" class="form-select" required>
+                    <option value="Normal">Normal</option>
+                    <option value="Baja">Baja</option>
+                    <option value="Media">Media</option>
+                    <option value="Alta">Alta</option>
+                </select>
+            </div>
+
 
                 <div class="row">
                     <div class="col-md-4 mb-3">

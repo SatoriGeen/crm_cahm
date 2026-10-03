@@ -14,7 +14,12 @@ if (!$datos) {
     die("Error: No se recibieron datos del documento.");
 }
 
-$rutaPlantilla = '../../plantillas/plantilla_demanda_segac.docx';
+$jurisdiccion = $datos['jurisdiccion'] ?? 'edomex';
+if ($jurisdiccion === 'cdmx') {
+    $rutaPlantilla = '../../plantillas/plantilla_demanda_segac_cdmx.docx';
+} else {
+    $rutaPlantilla = '../../plantillas/plantilla_demanda_segac.docx';
+}
 
 if (!file_exists($rutaPlantilla)) {
     die("Error: No se encontró la plantilla en $rutaPlantilla. Por favor súbela.");
@@ -33,7 +38,7 @@ function formatearFechaLarga($fecha_string) {
     $dia = date('d', $timestamp);
     $mes_num = (int)date('m', $timestamp);
     $anio = date('Y', $timestamp);
-    return $dia . ' del mes de ' . $meses[$mes_num] . ' del año ' . $anio;
+    return $dia . " del mes de " . $meses[$mes_num] . " del a" . chr(195) . chr(177) . "o " . $anio;
 }
 
 function formatoMoneda($numero) {
@@ -188,10 +193,82 @@ if ($incluyeTabla === 'no') {
     @$templateProcessor->cloneBlock('bloque_tabla_pruebas', 1, true, false);
 }
 
+
+// ==========================================
+// DOCUMENTACION ADICIONAL (Hechos 3 y 4)
+// ==========================================
+$docsSeleccionados = $datos['docs_seleccionados'] ?? [];
+$tieneTablaAmort   = in_array('tabla_amort',       $docsSeleccionados);
+$tieneSolicitud    = in_array('solicitud_credito',  $docsSeleccionados);
+$tieneFormato      = in_array('formato_visita',     $docsSeleccionados);
+$tieneIne          = in_array('ine',                $docsSeleccionados);
+$tieneCheque       = in_array('cheque',             $docsSeleccionados);
+$tieneComprobante  = in_array('comprobante',        $docsSeleccionados);
+
+$fechaInicioAmort  = $datos['fecha_inicio_amort']  ?? '';
+$periodicidadAmort = $datos['periodicidad_amort']  ?? '';
+$fechaChequeRaw    = $datos['fecha_cheque']         ?? '';
+$tipoComprobante   = $datos['tipo_comprobante']     ?? '';
+$emisorComprobante = $datos['emisor_comprobante']   ?? '';
+
+// --- HECHO 3: Parrafo de amortizacion + documentos adjuntos en hecho 3 ---
+$textDocsHecho3 = '';
+if ($tieneTablaAmort || $tieneSolicitud || $tieneFormato || $tieneIne || $tieneCheque) {
+    $partes = [];
+    if ($tieneTablaAmort) {
+        $base = 'De igual forma, se aclara a su Senoria que la relacion juridica se robustece con la solicitud de credito que se adjunta al presente ocurso como anexo.';
+        if (!empty($fechaInicioAmort) && !empty($periodicidadAmort)) {
+            $fechaInicioFmt = formatearFechaLarga($fechaInicioAmort);
+            $base .= ' Si bien el documento base de la accion no establece que el inicio de las amortizaciones comenzaria el dia ' . $fechaInicioFmt . ' con una periodicidad de ' . $periodicidadAmort . ', omitiendo plasmar de forma literal la cantidad liquida de cada abono sucesivo, dicha circunstancia queda plenamente subsanada, integrada y perfeccionada mediante la Tabla de Amortizacion que se adjunta, la cual constituye un binomio indisoluble con el pagare de merito.';
+        }
+        $partes[] = $base;
+    }
+
+    $docsExhibidos = [];
+    if ($tieneSolicitud)   $docsExhibidos[] = 'copia de la solicitud de credito';
+    if ($tieneFormato)     $docsExhibidos[] = '"FORMATO DE VISITA A DOMICILIO"';
+    if ($tieneIne)         $docsExhibidos[] = 'copia cotejada de la credencial para votar, documental que contiene la firma autografa del demandado';
+    if ($tieneCheque) {
+        $fmtCheque = !empty($fechaChequeRaw) ? ', de fecha ' . formatearFechaLarga($fechaChequeRaw) : '';
+        $docsExhibidos[] = 'copia del cheque emitido por la institucion BBVA BANCOMER' . $fmtCheque . ', documental que contiene la firma autografa del demandado, su nombre y la leyenda expresa "Recibi Cheque Original"';
+    }
+
+    if (!empty($docsExhibidos)) {
+        $intro = (!empty($partes)) ? ' Aunado a lo anterior, y para acreditar de manera fehaciente la solicitud de dicho prestamo, se exhibe ' : 'Para acreditar la solicitud de prestamo, se exhibe ';
+        $partes[] = $intro . implode(', y se exhibe ', $docsExhibidos) . '.';
+    }
+
+    if ($tieneTablaAmort && !empty($datos['vencimiento_final_credito'])) {
+        $fechaVencFmt = formatearFechaLarga($datos['vencimiento_final_credito']);
+        $partes[] = 'En consecuencia, en dicha tabla se desglosan con absoluta precision los montos y las fechas de los pagos periodicos, concatenando la exigibilidad de la obligacion y fijando de manera indubitable como fecha de vencimiento final del credito el dia ' . $fechaVencFmt . '; razon por la cual la presente accion cambiaria directa se ejercita plenamente dentro del termino legal de tres anos aplicable a la via ejecutiva mercantil.';
+    }
+
+    $textDocsHecho3 = ' ' . implode(' ', $partes);
+}
+$templateProcessor->setValue('texto_docs_hecho3', $textDocsHecho3);
+
+// --- HECHO 4 / GESTIONES: Insercion de documentos de identidad dentro del parrafo de gestiones ---
+$textDocsGestiones = '';
+if ($tieneIne || $tieneComprobante) {
+    $docsIdentidad = [];
+    if ($tieneIne) {
+        $docsIdentidad[] = 'la copia de la credencial para votar (INE)';
+    }
+    if ($tieneComprobante) {
+        $textoComp = 'el comprobante de domicilio';
+        if (!empty($emisorComprobante)) $textoComp .= ' emitido por ' . strtoupper($emisorComprobante);
+        if (!empty($tipoComprobante))   $textoComp .= ' (Comprobante de pago de ' . strtoupper($tipoComprobante) . ')';
+        $docsIdentidad[] = $textoComp;
+    }
+    $textDocsGestiones = ' - identidad y ubicacion que quedan plenamente acreditadas con ' . implode(' y ', $docsIdentidad) . ', documentales que se anexan al presente libelo- ';
+}
+$templateProcessor->setValue('texto_docs_gestiones', $textDocsGestiones);
+
 // Limpiar nombre para el archivo final
 $nombreDemandado = !empty($datos['demandado']) ? $datos['demandado'] : 'Documento';
 $nombreLimpio = str_replace(' ', '_', $nombreDemandado);
-$nombreArchivoFinal = 'SEGAC_' . $nombreLimpio . '.docx';
+$prefijo = ($jurisdiccion === 'cdmx') ? 'SEGAC_CDMX_' : 'SEGAC_EDOMEX_';
+$nombreArchivoFinal = $prefijo . $nombreLimpio . '.docx';
 
 $rutaTemporal = tempnam(sys_get_temp_dir(), 'word') . '.docx';
 $templateProcessor->saveAs($rutaTemporal);

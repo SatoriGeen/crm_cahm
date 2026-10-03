@@ -170,6 +170,62 @@ document.addEventListener('DOMContentLoaded', function() {
                             <input type="text" id="e_gran_total" class="form-control form-control-lg bg-light fw-bold text-end" readonly><input type="hidden" id="e_gran_total_letra">
                         </div>
                     </div>
+
+                    <h6 class="fw-bold border-bottom pb-1">5. Documentación Adicional a Adjuntar</h6>
+                    <div class="row mb-3">
+                        <div class="col-md-12 mb-2">
+                            <div class="border rounded p-2 bg-light">
+                                <p class="small text-muted mb-2">Selecciona los documentos que se anexan al escrito. Cada selección agrega el texto correspondiente a los hechos automáticamente.</p>
+
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input seg-doc-check" type="checkbox" id="doc_tabla_amort" value="tabla_amort">
+                                    <label class="form-check-label fw-bold" for="doc_tabla_amort">Tabla de Amortización</label>
+                                </div>
+                                <div id="campos_tabla_amort" class="ms-4 mb-2 p-2 border rounded bg-white" style="display:none">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-1"><label class="form-label mb-0 small fw-bold">Fecha inicio de amortizaciones:</label><input type="date" id="e_fecha_inicio_amort" class="form-control form-control-sm"></div>
+                                        <div class="col-md-6 mb-1"><label class="form-label mb-0 small fw-bold">Periodicidad de pagos:</label><input type="text" id="e_periodicidad_amort" class="form-control form-control-sm" placeholder="ej: 15 días naturales, mensual..."></div>
+                                    </div>
+                                </div>
+
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input seg-doc-check" type="checkbox" id="doc_solicitud_credito" value="solicitud_credito">
+                                    <label class="form-check-label fw-bold" for="doc_solicitud_credito">Solicitud de Crédito</label>
+                                </div>
+
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input seg-doc-check" type="checkbox" id="doc_formato_visita" value="formato_visita">
+                                    <label class="form-check-label fw-bold" for="doc_formato_visita">Formato de Visita a Domicilio</label>
+                                </div>
+
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input seg-doc-check" type="checkbox" id="doc_ine" value="ine">
+                                    <label class="form-check-label fw-bold" for="doc_ine">Copia Credencial para Votar (INE)</label>
+                                </div>
+
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input seg-doc-check" type="checkbox" id="doc_cheque" value="cheque">
+                                    <label class="form-check-label fw-bold" for="doc_cheque">Cheque BBVA BANCOMER</label>
+                                </div>
+                                <div id="campos_cheque" class="ms-4 mb-2 p-2 border rounded bg-white" style="display:none">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-1"><label class="form-label mb-0 small fw-bold">Fecha del Cheque:</label><input type="date" id="e_fecha_cheque" class="form-control form-control-sm"></div>
+                                    </div>
+                                </div>
+
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input seg-doc-check" type="checkbox" id="doc_comprobante" value="comprobante">
+                                    <label class="form-check-label fw-bold" for="doc_comprobante">Comprobante de Domicilio</label>
+                                </div>
+                                <div id="campos_comprobante" class="ms-4 mb-2 p-2 border rounded bg-white" style="display:none">
+                                    <div class="row">
+                                        <div class="col-md-5 mb-1"><label class="form-label mb-0 small fw-bold">Tipo:</label><input type="text" id="e_tipo_comprobante" class="form-control form-control-sm" placeholder="ej: CFE, PREDIO, TELMEX..."></div>
+                                        <div class="col-md-7 mb-1"><label class="form-label mb-0 small fw-bold">Emisor (Quien lo emite):</label><input type="text" id="e_emisor_comprobante" class="form-control form-control-sm" placeholder="ej: SECRETARIA DE ADMINISTRACION Y FINANZAS"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </form>
                 `,
                 showCancelButton: true,
@@ -192,6 +248,14 @@ document.addEventListener('DOMContentLoaded', function() {
                         } else {
                             divOtroDom.style.display = 'none';
                         }
+                    });
+
+                    // Mostrar/ocultar campos de documentacion adicional
+                    const docFieldMap = { 'doc_tabla_amort': 'campos_tabla_amort', 'doc_cheque': 'campos_cheque', 'doc_comprobante': 'campos_comprobante' };
+                    document.querySelectorAll('.seg-doc-check').forEach(cb => {
+                        cb.addEventListener('change', function() {
+                            if (docFieldMap[this.id]) document.getElementById(docFieldMap[this.id]).style.display = this.checked ? 'block' : 'none';
+                        });
                     });
 
                     // Cargar Estados/Municipios/Juzgados
@@ -361,7 +425,15 @@ document.addEventListener('DOMContentLoaded', function() {
                         monto_int_calculado_letra: document.getElementById('e_int_total_letra').value,
 
                         total: document.getElementById('e_gran_total').value.replace(/[^0-9.-]+/g,""),
-                        total_letra: document.getElementById('e_gran_total_letra').value
+                        total_letra: document.getElementById('e_gran_total_letra').value,
+
+                        // Documentacion adicional
+                        docs_seleccionados: Array.from(document.querySelectorAll('.seg-doc-check:checked')).map(cb => cb.value),
+                        fecha_inicio_amort: document.getElementById('e_fecha_inicio_amort') ? document.getElementById('e_fecha_inicio_amort').value : '',
+                        periodicidad_amort: document.getElementById('e_periodicidad_amort') ? document.getElementById('e_periodicidad_amort').value : '',
+                        fecha_cheque: document.getElementById('e_fecha_cheque') ? document.getElementById('e_fecha_cheque').value : '',
+                        tipo_comprobante: document.getElementById('e_tipo_comprobante') ? document.getElementById('e_tipo_comprobante').value : '',
+                        emisor_comprobante: document.getElementById('e_emisor_comprobante') ? document.getElementById('e_emisor_comprobante').value : ''
                     };
                 }
             }).then((result) => {

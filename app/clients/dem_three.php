@@ -36,6 +36,7 @@ $id_juzgado_fk            = (is_numeric($id_juzgado_fk_raw) && (int)$id_juzgado_
 $municipio_juzgado        = isset($_POST['municipio_juzgado'])        ? trim($_POST['municipio_juzgado'])        : '';
 $expediente_tarea         = isset($_POST['expediente_juzgado'])       ? trim($_POST['expediente_juzgado'])       : '';
 $tipo_tarea               = isset($_POST['tipo_tarea'])               ? trim($_POST['tipo_tarea'])               : '';
+  $prioridad_tarea = isset($_POST['prioridad_tarea']) ? trim($_POST['prioridad_tarea']) : 'Normal';
 $usuario_asignado_a_tarea = isset($_POST['usuario_asignado_a_tarea']) ? trim($_POST['usuario_asignado_a_tarea']) : '';
 
 $flag_three        = "En proceso";
@@ -63,19 +64,19 @@ if (empty($usuario_asignado_a_tarea)) {
 $stmtTarea = $conexion->prepare(
     "INSERT INTO TAREAS (
         id_cuenta, expediente_cu, descripcion_tarea, estatus_tarea,
-        tipo_tarea, juzgado_tarea, id_juzgado_fk, expediente_juzgado,
+        tipo_tarea, prioridad_tarea, juzgado_tarea, id_juzgado_fk, expediente_juzgado,
         fecha_tarea, usuario_asignado_a_tarea, comentarios_tarea,
         fecha_inp_usuario, usuario_ingreso
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
 );
 if (!$stmtTarea) {
     error_log('[dem_three.php] Prepare INSERT TAREAS falló: ' . $conexion->error);
     die('<script>alert("Error al registrar la tarea."); history.back();</script>');
 }
 $stmtTarea->bind_param(
-    "issssssssssss",
+    "isssssssssssss",
     $id_cuenta, $expediente_cu, $comentarios_dem3, $estatus_tarea,
-    $tipo_tarea, $nombre_juzgado_tarea, $id_juzgado_fk, $expediente_tarea,
+    $tipo_tarea, $prioridad_tarea, $nombre_juzgado_tarea, $id_juzgado_fk, $expediente_tarea,
     $fecha_rev_p3, $usuario_asignado_a_tarea, $comentarios_tarea,
     $DateAndTime, $usuario_nombre
 );
