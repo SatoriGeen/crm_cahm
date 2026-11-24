@@ -3,6 +3,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 require_once("../../config/conexion.php");
+$usuario_sesion = isset($_SESSION['usuario']) ? trim($_SESSION['usuario']) : '';
 
 $expediente_actual = isset($_GET['expediente']) ? trim($_GET['expediente']) : '';
 if (empty($expediente_actual)) {
@@ -28,7 +29,8 @@ $campos_t = [
     "comentarios_tarea" => "t.comentarios_tarea",
     "expediente_juzgado" => "t.expediente_juzgado",
     "numero_exhorto" => "t.numero_exhorto",
-    "prioridad_tarea" => "t.prioridad_tarea"
+    "prioridad_tarea" => "t.prioridad_tarea",
+    "subtipo_tarea"   => "t.subtipo_tarea"
 ];
 // Campos directos de CATALOGO
 $campos_cj = [
@@ -115,6 +117,7 @@ $result = $stmt->get_result();
                 <th>Prioridad</th>
                 <th>Descripción</th>
                 <th>Tipo</th>
+                <th>Sub-tipo</th>
                 <th>Juzgado</th>
                 <th>Secretaría</th>
                 <th>Exp. Juzgado / Exhorto</th>
@@ -162,6 +165,8 @@ $result = $stmt->get_result();
 
                         <td><?= htmlspecialchars($row['tipo_tarea']) ?></td>
 
+                        <td class="text-center"><?php $st = $row['subtipo_tarea'] ?? ''; echo $st ? '<span class="badge bg-info text-dark">' . htmlspecialchars($st) . '</span>' : '<span class="text-muted small">-</span>'; ?></td>
+
                         <td style="min-width: 200px;">
                             <div class="mb-1 text-primary fw-bold"><?= htmlspecialchars($row['juzgado_tarea']) ?></div>
                             <?php if (!empty($row['num_juzgado']) || !empty($row['num_piso'])): ?>
@@ -202,7 +207,10 @@ $result = $stmt->get_result();
                         <td class="text-center" style="min-width: 130px;">
                             <div class="d-flex flex-column gap-1">
 
-                                <?php if ($estatus_bd !== 'hecha'): ?>
+                                <?php
+                                $es_asignado = (!empty($usuario_sesion) && strcasecmp(trim($row['usuario_asignado_a_tarea']), $usuario_sesion) === 0);
+                                $es_admin = (isset($_SESSION['rol']) && (int)$_SESSION['rol'] === 1);
+                                if ($estatus_bd !== 'hecha' && ($es_asignado || $es_admin)): ?>
                                     <div class="dropdown">
                                         <button class="btn btn-outline-success btn-sm dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" aria-expanded="false">Calificar</button>
                                         <ul class="dropdown-menu p-2 shadow-lg" style="min-width: 250px; z-index: 1055;">
@@ -254,7 +262,7 @@ $result = $stmt->get_result();
                 <?php endwhile;
             else: ?>
                 <tr>
-                    <td colspan="11" class="text-center py-4 text-muted">No hay tareas o no coinciden con los filtros.</td>
+                    <td colspan="15" class="text-center py-4 text-muted">No hay tareas o no coinciden con los filtros.</td>
                 </tr>
             <?php endif; ?>
         </tbody>

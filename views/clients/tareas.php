@@ -110,6 +110,19 @@ if ($resultado_u && mysqli_num_rows($resultado_u) > 0) {
                             <option value="Confirmar Dirección">Confirmar Dirección</option>
                             <option value="Seguimiento de Pago">Seguimiento de Pago</option>
                         </select>
+
+                        <!-- Sub-tipo dinámico según el tipo de tarea -->
+                        <div id="divSubtipo" style="display:none; margin-top:12px;">
+                            <label class="form-label">Sub-tipo de tarea</label>
+                            <select name="subtipo_tarea" id="subtipo_tarea_select" class="form-select">
+                                <option value="">Selecciona sub-tipo...</option>
+                            </select>
+                            <!-- Input libre para "Otro" -->
+                            <input type="text" id="subtipo_otro_input" class="form-control mt-2"
+                                   placeholder="Especifica el sub-tipo..." style="display:none;"
+                                   autocomplete="off">
+                        </div>
+
                         <div id="divDireccion" style="display: none; background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 15px; border: 1px solid #dee2e6;">
                             <h6 class="mb-3 text-primary">Detalles de la Dirección a Confirmar</h6>
 
@@ -479,12 +492,73 @@ if ($resultado_u && mysqli_num_rows($resultado_u) > 0) {
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        const selectTipoTarea = document.getElementById('tipo_tarea_select');
-        const divDireccion = document.getElementById('divDireccion');
+        const selectTipoTarea  = document.getElementById('tipo_tarea_select');
+        const divDireccion     = document.getElementById('divDireccion');
+        const divSubtipo       = document.getElementById('divSubtipo');
+        const selectSubtipo    = document.getElementById('subtipo_tarea_select');
+        const inputSubtipoOtro = document.getElementById('subtipo_otro_input');
         const dirRequiredFields = document.querySelectorAll('.dir-required');
+
+        // Catálogo de sub-tipos (cargado dinámicamente desde el backend)
+        let subtipos = {
+            'Presencial': ['Diligencia', 'Audiencia', 'Turnar cédula', 'Sacar cita presencial', 'Otro'],
+            'Remota/En línea': ['Sacar cita desde portal', 'Consulta de expediente', 'Envío de documentos', 'Seguimiento virtual', 'Otro'],
+            'Seguimiento de Pago': ['Llamada de cobranza', 'Acuerdo de pago', 'Recordatorio', 'Otro']
+        };
+
+        // Consultar catálogo en BD para tener siempre los sub-tipos actualizados
+        fetch('../../app/clients/get_subtipos_tarea.php')
+            .then(res => res.json())
+            .then(data => { if (data && Object.keys(data).length > 0) { subtipos = data; } })
+            .catch(err => console.log('Usando catálogo local de subtipos:', err));
+
+        function toggleSubtipo(tipo) {
+            if (subtipos[tipo]) {
+                // Rellenar opciones
+                selectSubtipo.innerHTML = '<option value="">Selecciona sub-tipo...</option>';
+                subtipos[tipo].forEach(function(st) {
+                    const opt = document.createElement('option');
+                    opt.value = st;
+                    opt.textContent = st;
+                    selectSubtipo.appendChild(opt);
+                });
+                divSubtipo.style.display = 'block';
+                selectSubtipo.setAttribute('required', 'required');
+                selectSubtipo.removeAttribute('name'); // lo quitamos hasta saber si es Otro
+                // Reasignar nombre al select (el default)
+                selectSubtipo.setAttribute('name', 'subtipo_tarea');
+                inputSubtipoOtro.style.display = 'none';
+                inputSubtipoOtro.removeAttribute('required');
+                inputSubtipoOtro.removeAttribute('name');
+                inputSubtipoOtro.value = '';
+            } else {
+                // Tipos sin sub-tipo (Confirmar Dirección)
+                divSubtipo.style.display = 'none';
+                selectSubtipo.removeAttribute('required');
+                selectSubtipo.removeAttribute('name');
+                inputSubtipoOtro.style.display = 'none';
+                inputSubtipoOtro.removeAttribute('required');
+                inputSubtipoOtro.removeAttribute('name');
+            }
+        }
+
+        function toggleInputSubtipoOtro() {
+            if (selectSubtipo.value === 'Otro') {
+                inputSubtipoOtro.style.display = 'block';
+                inputSubtipoOtro.setAttribute('required', 'required');
+                inputSubtipoOtro.setAttribute('name', 'subtipo_tarea');
+                selectSubtipo.removeAttribute('name');
+            } else {
+                inputSubtipoOtro.style.display = 'none';
+                inputSubtipoOtro.removeAttribute('required');
+                inputSubtipoOtro.removeAttribute('name');
+                selectSubtipo.setAttribute('name', 'subtipo_tarea');
+            }
+        }
 
         if (selectTipoTarea) {
             selectTipoTarea.addEventListener('change', function() {
+                // Dirección
                 if (this.value === 'Confirmar Dirección') {
                     divDireccion.style.display = 'block';
                     dirRequiredFields.forEach(field => field.setAttribute('required', 'required'));
@@ -492,7 +566,13 @@ if ($resultado_u && mysqli_num_rows($resultado_u) > 0) {
                     divDireccion.style.display = 'none';
                     dirRequiredFields.forEach(field => field.removeAttribute('required'));
                 }
+                // Sub-tipo
+                toggleSubtipo(this.value);
             });
+        }
+
+        if (selectSubtipo) {
+            selectSubtipo.addEventListener('change', toggleInputSubtipoOtro);
         }
     });
 </script>

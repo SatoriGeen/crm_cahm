@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', function() {
+﻿document.addEventListener('DOMContentLoaded', function() {
 
     function numeroALetras(num) {
         const unidades = ['', 'UNO', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE'];
@@ -75,6 +75,7 @@ document.addEventListener('DOMContentLoaded', function() {
             let nombreDemandado = (this.getAttribute('data-demandado') || '').trim();
             let rfcDemandado = (this.getAttribute('data-rfc') || '').trim();
             let curpDemandado = (this.getAttribute('data-curp') || '').trim();
+            let nssDemandado = (this.getAttribute('data-nss') || '').trim();
             let preEstado = (this.getAttribute('data-estado') || '').trim();
             let preMunicipio = (this.getAttribute('data-municipio') || '').trim();
             let preIdJuzgado = (this.getAttribute('data-id-juzgado') || '').trim();
@@ -97,8 +98,9 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Municipio:</label><select id="e_municipio" class="form-select form-select-sm" disabled><option value="">Selecciona</option></select></div>
                         <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Juzgado Asignado:</label><select id="e_juzgado" class="form-select form-select-sm" disabled><option value="">Selecciona</option></select></div>
                         <div class="col-md-12 mb-2 mt-2"><label class="form-label mb-0 fw-bold">Demandado:</label><input type="text" id="e_demandado" class="form-control form-control-sm" value="${nombreDemandado}"></div>
-                        <div class="col-md-6 mb-2 mt-2"><label class="form-label mb-0 fw-bold">RFC Demandado:</label><input type="text" id="e_rfc_demandado" class="form-control form-control-sm" value="${rfcDemandado}" placeholder="Opcional"></div>
-                        <div class="col-md-6 mb-2 mt-2"><label class="form-label mb-0 fw-bold">CURP Demandado:</label><input type="text" id="e_curp_demandado" class="form-control form-control-sm" value="${curpDemandado}" placeholder="Opcional"></div>
+                        <div class="col-md-4 mb-2 mt-2"><label class="form-label mb-0 fw-bold">RFC Demandado:</label><input type="text" id="e_rfc_demandado" class="form-control form-control-sm" value="${rfcDemandado}" placeholder="Opcional"></div>
+                        <div class="col-md-4 mb-2 mt-2"><label class="form-label mb-0 fw-bold">CURP Demandado:</label><input type="text" id="e_curp_demandado" class="form-control form-control-sm" value="${curpDemandado}" placeholder="Opcional"></div>
+                        <div class="col-md-4 mb-2 mt-2"><label class="form-label mb-0 fw-bold">NSS Demandado:</label><input type="text" id="e_nss_demandado" class="form-control form-control-sm" value="${nssDemandado}" placeholder="Opcional"></div>
                         <div class="col-md-12 mb-2"><label class="form-label mb-0 fw-bold">Domicilio del Demandado:</label><textarea id="e_domicilio_dem" class="form-control form-control-sm" rows="2">${preDireccion}</textarea></div>
                         
                         ${config.htmlCamposExtra}
@@ -133,7 +135,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             </select>
                         </div>
                         <div class="col-md-6 mb-2">
-                            <label class="form-label mb-0 fw-bold">Fecha de endosos secundarios:</label>
+                            <label class="form-label mb-0 fw-bold">Fecha de endoso a CAHM:</label>
                             <input type="date" id="e_fecha_endoso_secundarios" class="form-control form-control-sm">
                         </div>
                         <div class="col-md-6 mb-2">
@@ -143,6 +145,20 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <option value="no">No</option>
                             </select>
                         </div>
+
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label mb-0 fw-bold">Endosatarios que ratifican en escrito inicial:</label>
+                            <div id="lista_endosatarios_ratifican" class="border rounded p-2 bg-light" style="max-height:160px;overflow-y:auto;">
+                                <span class="small text-muted">Cargando usuarios...</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label mb-0 fw-bold">Endosatarios pendientes de ratificar:</label>
+                            <div id="lista_endosatarios_pendientes" class="border rounded p-2 bg-light" style="max-height:160px;overflow-y:auto;">
+                                <span class="small text-muted">Cargando usuarios...</span>
+                            </div>
+                        </div>
                     </div>
 
                     <h6 class="fw-bold border-bottom pb-1">3. Cantidades y Fechas Clave</h6>
@@ -150,9 +166,9 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Suerte Principal ($):</label><input type="number" id="e_principal" class="form-control form-control-sm calc-trigger" value="${prePrincipal}"></div>
                         <div class="col-md-8 mb-2"><label class="form-label mb-0 fw-bold">Suerte Principal (En letras):</label><input type="text" id="e_principal_letra" class="form-control form-control-sm bg-light" readonly></div>
                         <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Fecha Firma (Pagaré):</label><input type="date" id="e_fecha_firma_pagare" class="form-control form-control-sm" value="${preFechaFirma}"></div>
-                        <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Fecha Inicio Cobro (Mora):</label><input type="date" id="e_fecha_firma" class="form-control form-control-sm calc-trigger" value=""></div>
+                        <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Fecha Pago Inicial Tabla Amort:</label><input type="date" id="e_fecha_firma" class="form-control form-control-sm calc-trigger" value=""></div>
                         <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Fecha Ingreso Demanda (Cálculo):</label><input type="date" id="e_fecha_calculo" class="form-control form-control-sm calc-trigger"></div>
-                        <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Fecha Vencimiento Final Crédito:</label><input type="date" id="e_vencimiento_final_credito" class="form-control form-control-sm" value="${preFechaMora}"></div>
+                        <div class="col-md-4 mb-2"><label class="form-label mb-0 fw-bold">Fecha Pago Final Tabla Amort:</label><input type="date" id="e_vencimiento_final_credito" class="form-control form-control-sm" value="${preFechaMora}"></div>
                         <div class="col-md-12 mb-2"><label class="form-label mb-0 fw-bold">Tiempo transcurrido (Años y Meses):</label><input type="text" id="e_anios_meses" class="form-control form-control-sm bg-light" readonly></div>
                     </div>
 
@@ -183,8 +199,8 @@ document.addEventListener('DOMContentLoaded', function() {
                                 </div>
                                 <div id="campos_tabla_amort" class="ms-4 mb-2 p-2 border rounded bg-white" style="display:none">
                                     <div class="row">
-                                        <div class="col-md-6 mb-1"><label class="form-label mb-0 small fw-bold">Fecha inicio de amortizaciones:</label><input type="date" id="e_fecha_inicio_amort" class="form-control form-control-sm"></div>
-                                        <div class="col-md-6 mb-1"><label class="form-label mb-0 small fw-bold">Periodicidad de pagos:</label><input type="text" id="e_periodicidad_amort" class="form-control form-control-sm" placeholder="ej: 15 días naturales, mensual..."></div>
+                                        <div class="col-md-6 mb-1"><label class="form-label mb-0 small fw-bold">Fecha inicio de amortizaciones:</label><input type="date" id="e_fecha_inicio_amort" class="form-control form-control-sm bg-light" readonly></div>
+                                        <div class="col-md-6 mb-1"><label class="form-label mb-0 small fw-bold">Periodicidad de pagos:</label><select id="e_periodicidad_amort" class="form-select form-select-sm"><option value="7 días naturales">7 días naturales</option><option value="15 días naturales">15 días naturales</option><option value="30 días naturales">30 días naturales</option></select></div>
                                     </div>
                                 </div>
 
@@ -219,8 +235,24 @@ document.addEventListener('DOMContentLoaded', function() {
                                 </div>
                                 <div id="campos_comprobante" class="ms-4 mb-2 p-2 border rounded bg-white" style="display:none">
                                     <div class="row">
-                                        <div class="col-md-5 mb-1"><label class="form-label mb-0 small fw-bold">Tipo:</label><input type="text" id="e_tipo_comprobante" class="form-control form-control-sm" placeholder="ej: CFE, PREDIO, TELMEX..."></div>
-                                        <div class="col-md-7 mb-1"><label class="form-label mb-0 small fw-bold">Emisor (Quien lo emite):</label><input type="text" id="e_emisor_comprobante" class="form-control form-control-sm" placeholder="ej: SECRETARIA DE ADMINISTRACION Y FINANZAS"></div>
+                                        <div class="col-md-5 mb-1">
+                                            <label class="form-label mb-0 small fw-bold">Tipo:</label>
+                                            <select id="e_tipo_comprobante" class="form-select form-select-sm">
+                                                <option value="CFE">CFE</option>
+                                                <option value="TELMEX">TELMEX</option>
+                                                <option value="IZZI">IZZI</option>
+                                                <option value="TOTALPLAY">TOTALPLAY</option>
+                                                <option value="OTRO">Otro...</option>
+                                            </select>
+                                            <input type="text" id="e_tipo_comprobante_otro" class="form-control form-control-sm mt-1" placeholder="Especifica el tipo..." style="display:none;">
+                                        </div>
+                                        <div class="col-md-7 mb-1">
+                                            <label class="form-label mb-0 small fw-bold">Emisor (Quien lo emite):</label>
+                                            <select id="e_emisor_comprobante" class="form-select form-select-sm">
+                                                <option value="COMISIÓN FEDERAL DE ELECTRICIDAD">COMISIÓN FEDERAL DE ELECTRICIDAD</option>
+                                            </select>
+                                            <input type="text" id="e_emisor_comprobante_otro" class="form-control form-control-sm mt-1" placeholder="Nombre completo del emisor..." style="display:none;">
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -258,9 +290,97 @@ document.addEventListener('DOMContentLoaded', function() {
                         });
                     });
 
+                    // Cargar usuarios activos para endosatarios
+                    fetch("../../app/clients/get_usuarios_activos.php")
+                        .then(res => res.json())
+                        .then(usuarios => {
+                            let htmlRat = '';
+                            let htmlPen = '';
+                            usuarios.forEach((nombre, idx) => {
+                                htmlRat += '<div class="form-check mb-1"><input class="form-check-input endos-rat-check" type="checkbox" id="rat_' + idx + '" value="' + nombre + '"><label class="form-check-label fw-bold" for="rat_' + idx + '">' + nombre + '</label></div>';
+                                htmlPen += '<div class="form-check mb-1"><input class="form-check-input endos-pen-check" type="checkbox" id="pen_' + idx + '" value="' + nombre + '"><label class="form-check-label fw-bold" for="pen_' + idx + '">' + nombre + '</label></div>';
+                            });
+                            const divRat = document.getElementById('lista_endosatarios_ratifican');
+                            const divPen = document.getElementById('lista_endosatarios_pendientes');
+                            if (divRat) divRat.innerHTML = htmlRat || '<span class="small text-muted">Sin usuarios activos</span>';
+                            if (divPen) divPen.innerHTML = htmlPen || '<span class="small text-muted">Sin usuarios activos</span>';
+                        })
+                        .catch(err => console.error('Error cargando usuarios:', err));
+
+                    // Sincronizar Fecha Pago Inicial Tabla Amort → Fecha inicio de amortizaciones
+                    const fechaFirmaInput = document.getElementById('e_fecha_firma');
+                    const fechaInicioAmort = document.getElementById('e_fecha_inicio_amort');
+                    function sincronizarFechaAmort() {
+                        if (fechaInicioAmort) fechaInicioAmort.value = fechaFirmaInput ? fechaFirmaInput.value : '';
+                    }
+                    if (fechaFirmaInput) {
+                        fechaFirmaInput.addEventListener('input', sincronizarFechaAmort);
+                        fechaFirmaInput.addEventListener('change', sincronizarFechaAmort);
+                    }
+
+                    // Emisores por tipo de comprobante
+                    const emisoresPorTipo = {
+                        'CFE':       ['COMISIÓN FEDERAL DE ELECTRICIDAD'],
+                        'TELMEX':    ['TELÉFONOS DE MÉXICO, SOCIEDAD ANÓNIMA DE CAPITAL VARIABLE'],
+                        'IZZI':      ['IZZI TELECOM, SOCIEDAD ANÓNIMA DE CAPITAL VARIABLE'],
+                        'TOTALPLAY': ['TOTALPLAY TELECOMUNICACIONES, SOCIEDAD ANÓNIMA DE CAPITAL VARIABLE']
+                    };
+
+                    function actualizarEmisor(tipo) {
+                        const selectEmisor = document.getElementById('e_emisor_comprobante');
+                        const inputEmisorOtro = document.getElementById('e_emisor_comprobante_otro');
+                        const inputTipoOtro = document.getElementById('e_tipo_comprobante_otro');
+                        const esOtro = tipo === 'OTRO';
+
+                        // Mostrar/ocultar campo libre de tipo
+                        if (inputTipoOtro) inputTipoOtro.style.display = esOtro ? 'block' : 'none';
+
+                        // Mostrar/ocultar select/input emisor
+                        if (selectEmisor) selectEmisor.style.display = esOtro ? 'none' : 'block';
+                        if (inputEmisorOtro) inputEmisorOtro.style.display = esOtro ? 'block' : 'none';
+
+                        if (!esOtro && selectEmisor && emisoresPorTipo[tipo]) {
+                            let opciones = '';
+                            emisoresPorTipo[tipo].forEach(e => { opciones += `<option value="${e}">${e}</option>`; });
+                            selectEmisor.innerHTML = opciones;
+                        }
+                    }
+
+                    const selectTipoComp = document.getElementById('e_tipo_comprobante');
+                    if (selectTipoComp) {
+                        selectTipoComp.addEventListener('change', function() { actualizarEmisor(this.value); });
+                        // Inicializar con el valor por defecto (CFE)
+                        actualizarEmisor(selectTipoComp.value);
+                    }
+
+
                     // Cargar Estados/Municipios/Juzgados
-                    fetch("../../app/clients/get_estados.php").then(res => res.json()).then(estados => { let opciones = '<option value="">Selecciona</option>'; estados.forEach(estado => { opciones += `<option value="${estado}">${estado}</option>`; }); estadoSelect.innerHTML = opciones; if (preEstado) { estadoSelect.value = preEstado; cargarMunicipios(preEstado); } }).catch(err => console.error("Error cargando estados:", err));
-                    estadoSelect.addEventListener("change", function() { cargarMunicipios(this.value); });
+                    function actualizarTituloJurisdiccion() {
+                        const titleEl = Swal.getTitle();
+                        if (!titleEl || tipoDocKey !== 'escrito_inicial') return;
+                        const txt = estadoSelect.options[estadoSelect.selectedIndex] ? estadoSelect.options[estadoSelect.selectedIndex].text : '';
+                        const upper = txt.toUpperCase();
+                        const esCdmx = (upper.includes('MEXICO') && upper.includes('CIUDAD')) || upper.includes('CDMX');
+                        titleEl.textContent = esCdmx 
+                            ? 'Datos para Escrito Inicial (Expedientes Legal CDMX)' 
+                            : 'Datos para Escrito Inicial (Expedientes Legal EdoMex)';
+                    }
+
+                    fetch("../../app/clients/get_estados.php").then(res => res.json()).then(estados => { 
+                        let opciones = '<option value="">Selecciona</option>'; 
+                        estados.forEach(estado => { opciones += `<option value="${estado}">${estado}</option>`; }); 
+                        estadoSelect.innerHTML = opciones; 
+                        if (preEstado) { 
+                            estadoSelect.value = preEstado; 
+                            cargarMunicipios(preEstado); 
+                        } 
+                        actualizarTituloJurisdiccion();
+                    }).catch(err => console.error("Error cargando estados:", err));
+
+                    estadoSelect.addEventListener("change", function() { 
+                        actualizarTituloJurisdiccion();
+                        cargarMunicipios(this.value); 
+                    });
                     function cargarMunicipios(estado) { municipioSelect.disabled = true; juzgadoSelect.disabled = true; municipioSelect.innerHTML = '<option value="">Cargando...</option>'; juzgadoSelect.innerHTML = '<option value="">Selecciona un municipio</option>'; if (estado) { fetch(`../../app/clients/get_municipios.php?estado=${encodeURIComponent(estado)}`).then(res => res.json()).then(municipios => { municipioSelect.disabled = false; let opciones = '<option value="">Selecciona</option>'; municipios.forEach(m => { opciones += `<option value="${m}">${m}</option>`; }); municipioSelect.innerHTML = opciones; if (preMunicipio && estado === preEstado) { municipioSelect.value = preMunicipio; cargarJuzgados(estado, preMunicipio); } }); } }
                     municipioSelect.addEventListener("change", function() { cargarJuzgados(estadoSelect.value, this.value); });
                     function cargarJuzgados(estado, municipio) { juzgadoSelect.disabled = true; juzgadoSelect.innerHTML = '<option value="">Cargando...</option>'; if (municipio) { fetch(`../../app/clients/get_juzgados.php?estado=${encodeURIComponent(estado)}&municipio=${encodeURIComponent(municipio)}`).then(res => res.json()).then(juzgados => { juzgadoSelect.disabled = false; let opciones = '<option value="">Selecciona</option>'; juzgados.forEach(j => { opciones += `<option value="${j.id}" data-principal="${j.principal || ''}">${j.nombre}</option>`; }); juzgadoSelect.innerHTML = opciones; if (preIdJuzgado && municipio === preMunicipio) { juzgadoSelect.value = preIdJuzgado; } }); } }
@@ -388,8 +508,15 @@ document.addEventListener('DOMContentLoaded', function() {
                     let tipoDom = document.getElementById('e_tipo_domicilio').value;
                     let domicilioEmbargo = tipoDom === 'otro' ? document.getElementById('e_domicilio_embargo').value : domicilioDemandado;
 
+                    const selectEstado = document.getElementById('e_estado');
+                    const textoEstado = selectEstado && selectEstado.options[selectEstado.selectedIndex] ? selectEstado.options[selectEstado.selectedIndex].text : '';
+                    const upperEstado = textoEstado.toUpperCase();
+                    const jurisdiccion = (upperEstado.includes('MEXICO') && upperEstado.includes('CIUDAD')) || upperEstado.includes('CDMX') ? 'cdmx' : 'edomex';
+
                     return {
                         tipo_documento: tipoDocKey,
+                        jurisdiccion: jurisdiccion,
+                        estado: textoEstado,
                         id_cuenta: idCuenta,
                         expediente_cu: expedienteCu,
                         juzgado: textoJuzgado,
@@ -397,6 +524,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         demandado: demandado,
                         rfc_demandado: document.getElementById('e_rfc_demandado').value,
                         curp_demandado: document.getElementById('e_curp_demandado').value,
+                        nss_demandado: document.getElementById('e_nss_demandado').value,
                         domicilio_demandado: domicilioDemandado,
                         domicilio_embargo: domicilioEmbargo,
                         titular_original: document.getElementById('e_titular_original').value,
@@ -432,8 +560,24 @@ document.addEventListener('DOMContentLoaded', function() {
                         fecha_inicio_amort: document.getElementById('e_fecha_inicio_amort') ? document.getElementById('e_fecha_inicio_amort').value : '',
                         periodicidad_amort: document.getElementById('e_periodicidad_amort') ? document.getElementById('e_periodicidad_amort').value : '',
                         fecha_cheque: document.getElementById('e_fecha_cheque') ? document.getElementById('e_fecha_cheque').value : '',
-                        tipo_comprobante: document.getElementById('e_tipo_comprobante') ? document.getElementById('e_tipo_comprobante').value : '',
-                        emisor_comprobante: document.getElementById('e_emisor_comprobante') ? document.getElementById('e_emisor_comprobante').value : ''
+                        tipo_comprobante: (function() {
+                            const sel = document.getElementById('e_tipo_comprobante');
+                            if (!sel) return '';
+                            return sel.value === 'OTRO'
+                                ? (document.getElementById('e_tipo_comprobante_otro') ? document.getElementById('e_tipo_comprobante_otro').value : '')
+                                : sel.value;
+                        })(),
+                        emisor_comprobante: (function() {
+                            const sel = document.getElementById('e_tipo_comprobante');
+                            if (!sel) return '';
+                            return sel.value === 'OTRO'
+                                ? (document.getElementById('e_emisor_comprobante_otro') ? document.getElementById('e_emisor_comprobante_otro').value : '')
+                                : (document.getElementById('e_emisor_comprobante') ? document.getElementById('e_emisor_comprobante').value : '');
+                        })(),
+
+                        // Endosatarios (concatenados con Y/O)
+                        endosatarios_ratifican: Array.from(document.querySelectorAll('.endos-rat-check:checked')).map(cb => cb.value).join(' Y/O '),
+                        endosatarios_pendientes: Array.from(document.querySelectorAll('.endos-pen-check:checked')).map(cb => cb.value).join(' Y/O ')
                     };
                 }
             }).then((result) => {
@@ -456,6 +600,9 @@ document.addEventListener('DOMContentLoaded', function() {
                             const a = document.createElement('a'); a.style.display = 'none'; a.href = url; 
                             
                             let docPrefix = tipoDocKey.toUpperCase();
+                            if (tipoDocKey === 'escrito_inicial') {
+                                docPrefix = (result.value.jurisdiccion === 'cdmx') ? 'ESCRITO_INICIAL_CDMX' : 'ESCRITO_INICIAL_EDOMEX';
+                            }
                             a.download = `${docPrefix}_${result.value.demandado.replace(/ /g, '_')}.docx`; 
                             
                             document.body.appendChild(a); a.click(); window.URL.revokeObjectURL(url);

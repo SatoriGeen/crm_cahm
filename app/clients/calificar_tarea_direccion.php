@@ -89,17 +89,27 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["id_tarea"]) && $_POST
     $comentario_sql = mysqli_real_escape_string($conexion, $comentario);
 
     mysqli_query($conexion, "CALL SP_GESTION('$id_usuario', '$id_cuenta', '$accion_gestion', '$resultado_gestion', '$DateAndTime', '$comentario_sql')");
-    // 5. REDIRECCIÓN FORZADA AL EXPEDIENTE CORRECTO
-    // Evitamos el cruce de expedientes ignorando el historial del navegador
-    // y usando el dato real de la base de datos consultado arriba.
+    if (mysqli_more_results($conexion)) {
+        mysqli_next_result($conexion);
+    }
 
+    // --- REDIRECCIÓN FORZADA AL EXPEDIENTE CORRECTO CON FALLBACK ANTIPANTALLA EN BLANCO ---
     if (!empty($tarea['expediente_cu'])) {
         $expediente = urlencode($tarea['expediente_cu']);
-        header("Location: ../../views/clients/datos_personales.php?expediente=" . $expediente . "&buscar=Buscar&mensaje=calificada_dir");
+        $url_destino = "../../views/clients/datos_personales.php?expediente=" . $expediente . "&buscar=Buscar&mensaje=calificada_dir";
     } else {
-        // Fallback en caso de que la tarea no tenga expediente
-        header("Location: ../../views/users/home.php?mensaje=calificada_dir");
+        $url_destino = "../../views/users/home.php?mensaje=calificada_dir";
     }
+
+    if (!headers_sent()) {
+        header("Location: " . $url_destino);
+    }
+    echo "<!DOCTYPE html><html><head><meta charset='utf-8'>";
+    echo "<meta http-equiv='refresh' content='0;url=" . htmlspecialchars($url_destino, ENT_QUOTES, "UTF-8") . "'>";
+    echo "<script>window.location.href = " . json_encode($url_destino) . ";</script>";
+    echo "</head><body>";
+    echo "<p>Tarea calificada. Redirigiendo... Si no carga automáticamente, <a href='" . htmlspecialchars($url_destino, ENT_QUOTES, "UTF-8") . "'>haz clic aquí</a>.</p>";
+    echo "</body></html>";
     exit();
 } else {
     echo "Solicitud no válida.";

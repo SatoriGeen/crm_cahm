@@ -17,15 +17,32 @@ if (!$datos) {
 $tipoDoc = $datos['tipo_documento'] ?? '';
 $rutaPlantilla = '';
 
+$jurisdiccion = $datos['jurisdiccion'] ?? '';
+if (empty($jurisdiccion) && !empty($datos['estado'])) {
+    $textoEst = strtoupper($datos['estado']);
+    $jurisdiccion = ((strpos($textoEst, 'MEXICO') !== false && strpos($textoEst, 'CIUDAD') !== false) || strpos($textoEst, 'CDMX') !== false) ? 'cdmx' : 'edomex';
+}
+if ($jurisdiccion !== 'cdmx') {
+    $jurisdiccion = 'edomex';
+}
+
 switch($tipoDoc) {
     case 'escrito_inicial':
-        $rutaPlantilla = '../../plantillas/plantilla_escrito_inicial.docx';
+        if ($jurisdiccion === 'cdmx') {
+            $rutaPlantilla = '../../plantillas/plantilla_escrito_inicial_cdmx.docx';
+        } else {
+            $rutaPlantilla = '../../plantillas/plantilla_escrito_inicial.docx';
+        }
         break;
     case 'demanda':
         $rutaPlantilla = '../../plantillas/plantilla_demanda.docx';
         break;
     case 'demanda_segac':
-        $rutaPlantilla = '../../plantillas/plantilla_demanda_segac.docx';
+        if ($jurisdiccion === 'cdmx') {
+            $rutaPlantilla = '../../plantillas/plantilla_demanda_segac_cdmx.docx';
+        } else {
+            $rutaPlantilla = '../../plantillas/plantilla_demanda_segac.docx';
+        }
         break;
     case 'promocion':
         $rutaPlantilla = '../../plantillas/plantilla_promocion.docx';
@@ -73,7 +90,8 @@ $varsComunes = [
     'expediente_cu', 'juzgado', 'demandado', 'domicilio_demandado', 
     'domicilio_embargo', 'titular_original', 'primer_endosante',
     'meses', 'años_meses', 'expediente_interno', 'tipo_expediente', 
-    'actor', 'expediente', 'promovente', 'caracter', 'peticion'
+    'actor', 'expediente', 'promovente', 'caracter', 'peticion',
+    'endosatarios_ratifican', 'endosatarios_pendientes'
 ];
 
 foreach ($varsComunes as $var) {
@@ -116,16 +134,53 @@ if (!empty($datos['municipio'])) {
     $templateProcessor->setValue('municipio', '');
 }
 
-// RFC y CURP (textos dinamicos)
+// RFC, CURP y NSS (textos dinamicos y directos)
 $texto_rfc = !empty($datos['rfc_demandado']) ? ', con Registro Federal de Contribuyentes (RFC): ' . trim($datos['rfc_demandado']) : '';
 $texto_curp = !empty($datos['curp_demandado']) ? ', con Clave Unica de Registro de Poblacion (CURP): ' . trim($datos['curp_demandado']) : '';
+$texto_nss = !empty($datos['nss_demandado']) ? ', con Número de Seguridad Social (NSS): ' . trim($datos['nss_demandado']) : '';
+
 $templateProcessor->setValue('texto_rfc', $texto_rfc);
 $templateProcessor->setValue('texto_curp', $texto_curp);
+$templateProcessor->setValue('texto_nss', $texto_nss);
 
-// Estado (plain text — usado en Pagaré y cualquier doc futuro)
-if (!empty($datos['estado'])) {
-    $templateProcessor->setValue('estado', $datos['estado']);
+$nssLimpio = !empty($datos['nss_demandado']) ? trim($datos['nss_demandado']) : '';
+$templateProcessor->setValue('nss_demandado', $nssLimpio);
+$templateProcessor->setValue('nss', $nssLimpio);
+$templateProcessor->setValue('rfc_demandado', !empty($datos['rfc_demandado']) ? trim($datos['rfc_demandado']) : '');
+$templateProcessor->setValue('curp_demandado', !empty($datos['curp_demandado']) ? trim($datos['curp_demandado']) : '');
+
+// Estado y variables de jurisdiccion (CDMX vs Estado de Mexico)
+$estadoRaw = $datos['estado'] ?? '';
+$esCdmx = ($jurisdiccion === 'cdmx') || 
+          (strpos(strtoupper($estadoRaw), 'CIUDAD') !== false) || 
+          (strpos(strtoupper($estadoRaw), 'CDMX') !== false);
+
+if ($esCdmx) {
+    $estadoFormateado = 'Ciudad de México';
+    $estadoMayus = 'CIUDAD DE MÉXICO';
+    $tipoMunicipio = 'Alcaldía';
+    $tipoMunicipioMayus = 'ALCALDÍA';
+    $artTipoMunicipio = 'la Alcaldía';
+} elseif (!empty($estadoRaw) && strpos(strtoupper($estadoRaw), 'MEXICO') === false && strpos(strtoupper($estadoRaw), 'EDOMEX') === false) {
+    $estadoFormateado = mb_convert_case(mb_strtolower($estadoRaw, 'UTF-8'), MB_CASE_TITLE, 'UTF-8');
+    $estadoMayus = mb_strtoupper($estadoRaw, 'UTF-8');
+    $tipoMunicipio = 'Municipio';
+    $tipoMunicipioMayus = 'MUNICIPIO';
+    $artTipoMunicipio = 'el Municipio';
+} else {
+    $estadoFormateado = 'Estado de México';
+    $estadoMayus = 'ESTADO DE MÉXICO';
+    $tipoMunicipio = 'Municipio';
+    $tipoMunicipioMayus = 'MUNICIPIO';
+    $artTipoMunicipio = 'el Municipio';
 }
+
+$templateProcessor->setValue('estado', $estadoFormateado);
+$templateProcessor->setValue('estado_mayus', $estadoMayus);
+$templateProcessor->setValue('ESTADO', $estadoMayus);
+$templateProcessor->setValue('tipo_municipio', $tipoMunicipio);
+$templateProcessor->setValue('tipo_municipio_mayus', $tipoMunicipioMayus);
+$templateProcessor->setValue('art_tipo_municipio', $artTipoMunicipio);
 
 // Variables de configuración de periodo (exclusivas de pagare_cb)
 if (isset($datos['dias_pago'])) {
@@ -318,8 +373,13 @@ $templateProcessor->setValue('texto_docs_gestiones', $textDocsGestiones);
 // Limpiar nombre para el archivo final
 $nombreDemandado = !empty($datos['demandado']) ? $datos['demandado'] : 'Documento';
 $nombreLimpio = str_replace(' ', '_', $nombreDemandado);
-$prefix = strtoupper($tipoDoc);
-$nombreArchivoFinal = $prefix . '_' . $nombreLimpio . '.docx';
+if ($tipoDoc === 'escrito_inicial') {
+    $prefijo = ($jurisdiccion === 'cdmx') ? 'ESCRITO_INICIAL_CDMX_' : 'ESCRITO_INICIAL_EDOMEX_';
+    $nombreArchivoFinal = $prefijo . $nombreLimpio . '.docx';
+} else {
+    $prefix = strtoupper($tipoDoc);
+    $nombreArchivoFinal = $prefix . '_' . $nombreLimpio . '.docx';
+}
 
 $rutaTemporal = tempnam(sys_get_temp_dir(), 'word') . '.docx';
 $templateProcessor->saveAs($rutaTemporal);

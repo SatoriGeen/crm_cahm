@@ -52,6 +52,8 @@ $templateProcessor->setValue('juzgado', $datos['juzgado']);
 $templateProcessor->setValue('demandado', $datos['demandado']);
 $templateProcessor->setValue('domicilio_dem', $datos['domicilio_dem']);
 $templateProcessor->setValue('promovente', $datos['promovente']);
+$templateProcessor->setValue('endosatarios_ratifican', $datos['endosatarios_ratifican'] ?? '');
+$templateProcessor->setValue('endosatarios_pendientes', $datos['endosatarios_pendientes'] ?? '');
 $templateProcessor->setValue('meses', $datos['meses']);
 
 // Fechas

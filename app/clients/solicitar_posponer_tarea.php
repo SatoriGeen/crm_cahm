@@ -71,11 +71,27 @@ if (mysqli_stmt_affected_rows($stmt) > 0) {
     $coment = mysqli_real_escape_string($conexion, "Nueva solicitud para posponer Tarea ID $id_tarea | Fecha solicitada: $nueva_fecha | Motivo: $motivo");
     mysqli_query($conexion, "CALL SP_GESTION('$id_usuario', '$id_cuenta', '12', '52', '$DateAndTime', '$coment')");
 
-    // Redirección si se guardó con éxito
-    header("Location: " . $url_base . $caracter_union . "mensaje=solicitud_enviada");
+    if (mysqli_more_results($conexion)) {
+        mysqli_next_result($conexion);
+    }
+
+    $url_final = $url_base . $caracter_union . "mensaje=solicitud_enviada";
+    if (!headers_sent()) {
+        header("Location: " . $url_final);
+    }
+    echo "<!DOCTYPE html><html><head><meta charset='utf-8'>";
+    echo "<meta http-equiv='refresh' content='0;url=" . htmlspecialchars($url_final, ENT_QUOTES, "UTF-8") . "'>";
+    echo "<script>window.location.href = " . json_encode($url_final) . ";</script>";
+    echo "</head><body><p>Solicitud enviada. Redirigiendo... <a href='" . htmlspecialchars($url_final, ENT_QUOTES, "UTF-8") . "'>Clic aquí</a>.</p></body></html>";
     exit();
 } else {
-    // Redirección si hubo un error en la BD
-    header("Location: " . $url_base . $caracter_union . "mensaje=error_solicitud");
+    $url_final = $url_base . $caracter_union . "mensaje=error_solicitud";
+    if (!headers_sent()) {
+        header("Location: " . $url_final);
+    }
+    echo "<!DOCTYPE html><html><head><meta charset='utf-8'>";
+    echo "<meta http-equiv='refresh' content='0;url=" . htmlspecialchars($url_final, ENT_QUOTES, "UTF-8") . "'>";
+    echo "<script>window.location.href = " . json_encode($url_final) . ";</script>";
+    echo "</head><body><p>Error en solicitud. Redirigiendo... <a href='" . htmlspecialchars($url_final, ENT_QUOTES, "UTF-8") . "'>Clic aquí</a>.</p></body></html>";
     exit();
 }

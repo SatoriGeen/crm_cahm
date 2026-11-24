@@ -62,6 +62,17 @@ include("../inc/navbar.php");
       <a href="../../app/clients/excel_descargar_direcciones_dem.php" class="btn btn-success mb-2">Direcciones</a>
       <a href="../../app/clients/excel_descargar_cons.php" class="btn btn-success mb-2">Consultas</a>
     </div>
+  <?php elseif ((int)$_SESSION['rol'] === 9): ?>
+    <div class="mb-3 mt-2">
+      <h5 class="mb-3">Seguimiento de Pagos</h5>
+      <a href="../../app/clients/excel_pagos_esperados.php" class="btn btn-primary mb-2"><i class="bi bi-calendar-event"></i> Pagos pendientes por validar</a>
+      <a href="../../app/clients/excel_pagos_tareas.php" class="btn btn-warning mb-2"><i class="bi bi-list-check"></i> Pagos incumplidos y pendientes</a>
+    </div>
+  <?php elseif ((int)$_SESSION['rol'] === 3): ?>
+    <div class="mb-3 mt-2">
+      <h5 class="mb-3">Direcciones</h5>
+      <a href="../../app/clients/excel_descargar_direcciones_dem.php" class="btn btn-success mb-2"><i class="bi bi-geo-alt"></i> Direcciones</a>
+    </div>
   <?php endif; ?>
 
 

@@ -178,13 +178,13 @@ include("../inc/navbar.php");
             Operaciones
         </button>
         <ul class="dropdown-menu">
-            <?php if (in_array((int)$_SESSION['rol'], [1, 7, 8])     ) { ?>
+            <?php if (in_array((int)$_SESSION['rol'], [1, 7, 8, 9])     ) { ?>
                 <li><button class="dropdown-item" type="button" data-bs-toggle="offcanvas" data-bs-target="#registro">Registrar Pago</button></li>
             <?php } ?>
             
             <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#tareas">Registrar tarea</button></li>
             
-            <?php if (in_array((int)$_SESSION['rol'], [1, 7, 8])    ) { ?>
+            <?php if (in_array((int)$_SESSION['rol'], [1, 3, 7, 8])    ) { ?>
                 <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#tareas_registradas" data-expediente="<?php echo $expediente; ?>">Tareas registradas</button></li>
             <?php } ?>
         </ul>
@@ -205,6 +205,7 @@ include("../inc/navbar.php");
                     data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>"
                     data-rfc="<?php echo htmlspecialchars($datos['rfc_cu'] ?? ''); ?>"
                     data-curp="<?php echo htmlspecialchars($datos['curp_cu'] ?? ''); ?>" 
+                    data-nss="<?php echo htmlspecialchars($datos['nss_cu'] ?? ''); ?>" 
                     data-estado="<?php echo htmlspecialchars($est_juz); ?>" 
                     data-municipio="<?php echo htmlspecialchars($mun_juz); ?>" 
                     data-id-juzgado="<?php echo htmlspecialchars($id_juz_fk); ?>">
@@ -216,6 +217,7 @@ include("../inc/navbar.php");
                     data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>"
                     data-rfc="<?php echo htmlspecialchars($datos['rfc_cu'] ?? ''); ?>"
                     data-curp="<?php echo htmlspecialchars($datos['curp_cu'] ?? ''); ?>" 
+                    data-nss="<?php echo htmlspecialchars($datos['nss_cu'] ?? ''); ?>" 
                     data-estado="<?php echo htmlspecialchars($est_juz); ?>" 
                     data-municipio="<?php echo htmlspecialchars($mun_juz); ?>" 
                     data-id-juzgado="<?php echo htmlspecialchars($id_juz_fk); ?>" 
@@ -234,6 +236,7 @@ include("../inc/navbar.php");
                     data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>"
                     data-rfc="<?php echo htmlspecialchars($datos['rfc_cu'] ?? ''); ?>"
                     data-curp="<?php echo htmlspecialchars($datos['curp_cu'] ?? ''); ?>" 
+                    data-nss="<?php echo htmlspecialchars($datos['nss_cu'] ?? ''); ?>" 
                     data-estado="<?php echo htmlspecialchars($est_juz); ?>" 
                     data-municipio="<?php echo htmlspecialchars($mun_juz); ?>" 
                     data-id-juzgado="<?php echo htmlspecialchars($id_juz_fk); ?>" 
@@ -251,6 +254,7 @@ include("../inc/navbar.php");
                     data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>"
                     data-rfc="<?php echo htmlspecialchars($datos['rfc_cu'] ?? ''); ?>"
                     data-curp="<?php echo htmlspecialchars($datos['curp_cu'] ?? ''); ?>" 
+                    data-nss="<?php echo htmlspecialchars($datos['nss_cu'] ?? ''); ?>" 
                     data-estado="<?php echo htmlspecialchars($est_juz); ?>" 
                     data-municipio="<?php echo htmlspecialchars($mun_juz); ?>" 
                     data-id-juzgado="<?php echo htmlspecialchars($id_juz_fk); ?>" 
@@ -267,7 +271,8 @@ include("../inc/navbar.php");
                     data-expediente="<?php echo htmlspecialchars($expediente); ?>"
                     data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>"
                     data-rfc="<?php echo htmlspecialchars($datos['rfc_cu'] ?? ''); ?>"
-                    data-curp="<?php echo htmlspecialchars($datos['curp_cu'] ?? ''); ?>"
+                    data-curp="<?php echo htmlspecialchars($datos['curp_cu'] ?? ''); ?>" 
+                    data-nss="<?php echo htmlspecialchars($datos['nss_cu'] ?? ''); ?>"
                     data-estado="<?php echo htmlspecialchars($est_juz); ?>"
                     data-municipio="<?php echo htmlspecialchars($mun_juz); ?>"
                     data-principal="<?php echo htmlspecialchars($pre_valor_pagare); ?>"
@@ -283,7 +288,8 @@ include("../inc/navbar.php");
                     data-expediente="<?php echo htmlspecialchars($expediente); ?>"
                     data-demandado="<?php echo htmlspecialchars($datos['nombre_cu']); ?>"
                     data-rfc="<?php echo htmlspecialchars($datos['rfc_cu'] ?? ''); ?>"
-                    data-curp="<?php echo htmlspecialchars($datos['curp_cu'] ?? ''); ?>"
+                    data-curp="<?php echo htmlspecialchars($datos['curp_cu'] ?? ''); ?>" 
+                    data-nss="<?php echo htmlspecialchars($datos['nss_cu'] ?? ''); ?>"
                     data-estado="<?php echo htmlspecialchars($est_juz); ?>"
                     data-municipio="<?php echo htmlspecialchars($mun_juz); ?>"
                     data-principal="<?php echo htmlspecialchars($pre_valor_pagare); ?>"
@@ -393,7 +399,7 @@ include("../inc/navbar.php");
                     </a>
                 </li>
 
-                <?php if (in_array((int)$_SESSION['rol'], [1, 7, 8])     ) { ?>
+                <?php if (in_array((int)$_SESSION['rol'], [1, 7, 8, 9])     ) { ?>
 
                     <li class="nav-item" role="presentation">
                         <a class="nav-link" data-bs-toggle="tab" href="#pagseg" aria-selected="false" role="tab" tabindex="-1">Pagos registrados segac</a>
@@ -1436,6 +1442,7 @@ include("../inc/navbar.php");
 
 
                 <!-- INICIO PROCESO PARA DEMANDAS -->
+                <?php if (in_array((int)$_SESSION['rol'], [1, 7, 8])) { ?>
                 <div class="tab-pane fade" id="demandas" role="tabpanel">
                         <div class="table-responsive">
 <table class="table table-sm" id="ges-tab">
@@ -1824,6 +1831,7 @@ include("../inc/navbar.php");
                         </table>
                     </div>
                 </div>
+                <?php } ?>
 
 
                 <!-- FIN PROCESO PARA DEMANDA -->

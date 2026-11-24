@@ -20,7 +20,7 @@ db_verificar_conexion();
 $stmt_tareas = $conexion->prepare("
   SELECT
     t.id_tarea, t.expediente_cu, t.descripcion_tarea, t.estatus_tarea, t.prioridad_tarea,
-    t.tipo_tarea, t.juzgado_tarea, t.expediente_juzgado, t.numero_exhorto, t.fecha_tarea,
+    t.tipo_tarea, t.subtipo_tarea, t.juzgado_tarea, t.expediente_juzgado, t.numero_exhorto, t.fecha_tarea,
     t.usuario_asignado_a_tarea, t.comentarios_tarea, t.id_juzgado_fk,
     t.secretaria, t.fecha_ultima_publicacion,
     t.usuario_ingreso, CONCAT(ui.nom_u, ' ', ui.apellidop_u, ' ', ui.apellidom_u) AS nombre_usuario_ingreso,
@@ -271,7 +271,7 @@ include("../inc/navbar.php");
                 <div class="card-body">
                     <div class="d-flex flex-wrap justify-content-md-end mb-3 gap-2">
                         <button type="button" class="btn btn-ver-tareas" data-bs-toggle="modal" data-bs-target="#modalSolicitudesPosponer">Mis solicitudes</button>
-                        <a href="../../app/clients/descargar_tareas.php" class="btn btn-success"><i class="bi bi-download"></i> Descargar Excel</a>
+                        <button type="button" id="btn-descargar-tareas" class="btn btn-success" onclick="descargarConFiltros()"><i class="bi bi-download"></i> Descargar Excel</button>
                     </div>
 
                     <form id="filtros-tareas" class="row g-3">
@@ -295,6 +295,31 @@ include("../inc/navbar.php");
                                 <option value="Presencial">Presencial</option>
                                 <option value="Remota/En línea">Remota/En línea</option>
                                 <option value="Confirmar Direc">Confirmar Dirección</option>
+                                <option value="Seguimiento de Pago">Seguimiento de Pago</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label for="filtroSubtipo" class="form-label">Sub-tipo de tarea</label>
+                            <select id="filtroSubtipo" class="form-select">
+                                <option value="">Todos</option>
+                                <optgroup label="&#9472;&#9472; Presencial &#9472;&#9472;">
+                                    <option value="Diligencia">Diligencia</option>
+                                    <option value="Audiencia">Audiencia</option>
+                                    <option value="Turnar cédula">Turnar cédula</option>
+                                    <option value="Sacar cita presencial">Sacar cita presencial</option>
+                                </optgroup>
+                                <optgroup label="&#9472;&#9472; Remota/En línea &#9472;&#9472;">
+                                    <option value="Sacar cita desde portal">Sacar cita desde portal</option>
+                                    <option value="Consulta de expediente">Consulta de expediente</option>
+                                    <option value="Envío de documentos">Envío de documentos</option>
+                                    <option value="Seguimiento virtual">Seguimiento virtual</option>
+                                </optgroup>
+                                <optgroup label="&#9472;&#9472; Seguimiento de Pago &#9472;&#9472;">
+                                    <option value="Llamada de cobranza">Llamada de cobranza</option>
+                                    <option value="Acuerdo de pago">Acuerdo de pago</option>
+                                    <option value="Recordatorio">Recordatorio</option>
+                                </optgroup>
+                                <option value="Otro">Otro</option>
                             </select>
                         </div>
                         <div class="col-12 col-md-3">
@@ -377,6 +402,7 @@ include("../inc/navbar.php");
                                     <th>Prioridad</th>
                                     <th>Descripción</th>
                                     <th>Tipo</th>
+                                    <th>Sub-tipo</th>
                                     <th>Juzgado <button type="button" class="btn btn-sm btn-outline-light ms-1 border-0 p-0" onclick="ordenarTareas('numero')" title="Ordenar por No. de Juzgado">⇅</button></th>
                                     <th>Secretaría</th>
                                     <th>Exp. Juzgado / Exhorto</th>
@@ -439,12 +465,20 @@ include("../inc/navbar.php");
                                             data-juzgado="<?php echo htmlspecialchars(strtolower($t['juzgado_tarea'])); ?>"
                                             data-numjz="<?php echo htmlspecialchars(strtolower($t['num_juzgado'] ?? '')); ?>"
                                             data-pisojz="<?php echo htmlspecialchars(strtolower($t['num_piso'] ?? '')); ?>"
-                                            data-tipodir="<?php echo htmlspecialchars(strtolower($t['tipo_dir'] ?? '')); ?>">
+                                            data-tipodir="<?php echo htmlspecialchars(strtolower($t['tipo_dir'] ?? '')); ?>"
+                                            data-subtipo="<?php echo htmlspecialchars(strtolower($t['subtipo_tarea'] ?? '')); ?>">
 
                                             <td class="text-center fw-bold"><?php echo htmlspecialchars($t['id_tarea']); ?></td>
                                             <td class="text-center"><span class="badge <?php echo $clase_prioridad; ?>"><?php echo htmlspecialchars($prioridad); ?></span></td>
                                             <td style="min-width: 250px;"><?php echo htmlspecialchars($t['descripcion_tarea']); ?></td>
                                             <td><?php echo htmlspecialchars($t['tipo_tarea']); ?></td>
+                                            <td>
+                                                <?php if (!empty($t['subtipo_tarea'])): ?>
+                                                    <span class="badge bg-info text-dark"><?php echo htmlspecialchars($t['subtipo_tarea']); ?></span>
+                                                <?php else: ?>
+                                                    <span class="text-muted small">-</span>
+                                                <?php endif; ?>
+                                            </td>
 
                                             <td style="min-width: 220px; text-align: left;">
                                                 <div class="mb-1 text-primary fw-bold">
@@ -844,6 +878,7 @@ include("../inc/navbar.php");
                 const exhorto = limpiarTexto(document.getElementById('filtroExhorto')?.value);
                 const fechaFiltro = document.getElementById('filtroFecha')?.value || "";
                 const tipo = limpiarTexto(document.getElementById('filtroTipo')?.value);
+                const subtipo = limpiarTexto(document.getElementById('filtroSubtipo')?.value);
                 const tipoDir = limpiarTexto(document.getElementById('filtroTipoDir')?.value);
 
                 const fEstado = limpiarTexto(document.getElementById('filtroEstadoJz')?.value);
@@ -874,6 +909,7 @@ include("../inc/navbar.php");
                     const exhortoBD = limpiarTexto(fila.getAttribute("data-exhorto"));
                     const fechaTarea = (fila.getAttribute("data-fecha") || "").trim().substring(0, 10);
                     const tipoTarea = limpiarTexto(fila.getAttribute("data-tipo"));
+                    const subtipoTarea = limpiarTexto(fila.getAttribute("data-subtipo"));
                     const tipoDirTarea = limpiarTexto(fila.getAttribute("data-tipodir"));
                     const estadoBD = fila.getAttribute("data-status");
                     const prioridadBD = limpiarTexto(fila.getAttribute("data-prioridad"));
@@ -890,6 +926,7 @@ include("../inc/navbar.php");
                     const cExh = exhorto === "" || exhortoBD.includes(exhorto);
                     const cFec = fechaFiltro === "" || fechaTarea === fechaFiltro;
                     const cTip = tipo === "" || tipoTarea.includes(tipo);
+                    const cSub = subtipo === "" || subtipoTarea.includes(subtipo);
                     const cTDi = tipoDir === "" || tipoDirTarea.includes(tipoDir);
                     const cPrio = prioridadFiltro === "" || prioridadBD === prioridadFiltro;
 
@@ -906,7 +943,7 @@ include("../inc/navbar.php");
                     else if (filtroEstatus === "hecha") cEstatus = (estadoBD === "hecha");
 
                     // Si cumple los filtros, la metemos a la lista de "Aprobadas"
-                    if (cExp && cExh && cFec && cTip && cTDi && cEst && cMun && cNom && cNum && cPis && cEstatus && cPrio) {
+                    if (cExp && cExh && cFec && cTip && cSub && cTDi && cEst && cMun && cNom && cNum && cPis && cEstatus && cPrio) {
                         filasFiltradasGlobal.push(fila);
                         contador++;
                     }
@@ -1025,6 +1062,42 @@ include("../inc/navbar.php");
 
             // Ejecutar el filtro para mostrar todas las tareas de nuevo
             aplicarFiltros();
+        }
+
+        // FUNCIÓN DE DESCARGA CON FILTROS APLICADOS
+        function descargarConFiltros() {
+            const params = new URLSearchParams();
+
+            const expediente = document.getElementById('filtroExpediente')?.value || '';
+            const exhorto    = document.getElementById('filtroExhorto')?.value || '';
+            const fecha      = document.getElementById('filtroFecha')?.value || '';
+            const prioridad  = document.getElementById('filtroPrioridad')?.value || '';
+            const tipo       = document.getElementById('filtroTipo')?.value || '';
+            const tipoDir    = document.getElementById('filtroTipoDir')?.value || '';
+            const estadoJz   = document.getElementById('filtroEstadoJz')?.value || '';
+            const municipioJz= document.getElementById('filtroMunicipioJz')?.value || '';
+            const nombreJz   = document.getElementById('filtroNombreJz')?.value || '';
+            const numJz      = document.getElementById('filtroNumJz')?.value || '';
+            const pisoJz     = document.getElementById('filtroPisoJz')?.value || '';
+
+            if (expediente)  params.set('expediente', expediente);
+            if (exhorto)     params.set('exhorto', exhorto);
+            if (fecha)       params.set('fecha', fecha);
+            if (prioridad)   params.set('prioridad', prioridad);
+            if (tipo)        params.set('tipo', tipo);
+            const subtipo2   = document.getElementById('filtroSubtipo')?.value || '';
+            if (subtipo2)    params.set('subtipo', subtipo2);
+            if (tipoDir)     params.set('tipo_dir', tipoDir);
+            if (estadoJz)    params.set('estado_jz', estadoJz);
+            if (municipioJz) params.set('municipio_jz', municipioJz);
+            if (nombreJz)    params.set('nombre_jz', nombreJz);
+            if (numJz)       params.set('num_jz', numJz);
+            if (pisoJz)      params.set('piso_jz', pisoJz);
+            // Pasar también el filtro de estatus activo (pestañas)
+            if (filtroEstatus && filtroEstatus !== 'todas') params.set('estatus', filtroEstatus);
+
+            const url = '../../app/clients/descargar_tareas.php?' + params.toString();
+            window.location.href = url;
         }
 
         // Inicializar

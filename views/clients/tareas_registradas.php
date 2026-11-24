@@ -36,6 +36,11 @@ require_once("../../config/conexion.php");
                                     <option value="Confirmar Direc">Confirmar Dirección</option>
                                 </select>
                             </div>
+                            <div class="col-md-2">
+                                <select class="form-select form-select-sm filtro" id="filtroSubtipoModal" data-campo="subtipo_tarea">
+                                    <option value="">Sub-tipo...</option>
+                                </select>
+                            </div>
                             <div class="col-md-2"><input type="date" class="form-control form-control-sm filtro" data-campo="fecha_tarea"></div>
                             <div class="col-md-2">
                                 <select class="form-select form-select-sm filtro" data-campo="prioridad_tarea">
@@ -305,6 +310,27 @@ require_once("../../config/conexion.php");
                 ajaxPiso.innerHTML = '<option value="">Piso...</option>';
                 pisos.forEach(p => ajaxPiso.innerHTML += `<option value="${p}">${p}</option>`);
             });
+        }
+    });
+
+    // Cargar subtipos al cambiar tipo_tarea
+    document.querySelector('#tareas_registradas .filtro[data-campo="tipo_tarea"]').addEventListener('change', function() {
+        var tipo = this.value;
+        var sel = document.getElementById('filtroSubtipoModal');
+        sel.innerHTML = '<option value="">Sub-tipo...</option>';
+        if (tipo) {
+            fetch('../../app/clients/get_subtipos_tarea.php?tipo=' + encodeURIComponent(tipo))
+                .then(r => r.json())
+                .then(data => {
+                    let items = Array.isArray(data) ? data : (data[tipo] || []);
+                    items.forEach(function(st) {
+                        const val = (typeof st === 'object' && st !== null) ? (st.nombre_subtipo || st.nombre) : st;
+                        if (val) {
+                            sel.innerHTML += '<option value="' + val + '">' + val + '</option>';
+                        }
+                    });
+                })
+                .catch(err => console.error('Error cargando subtipos en modal:', err));
         }
     });
 

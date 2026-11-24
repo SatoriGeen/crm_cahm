@@ -11,6 +11,7 @@ $usuario_ingreso = $_SESSION['usuario'] ?? '';
 $descripcion = isset($_POST['descripcion_tarea']) ? mysqli_real_escape_string($conexion, $_POST['descripcion_tarea']) : '';
 $fecha_tarea = isset($_POST['fecha_tarea']) ? mysqli_real_escape_string($conexion, $_POST['fecha_tarea']) : '';
 $tipo_tarea = isset($_POST['tipo_tarea']) ? mysqli_real_escape_string($conexion, $_POST['tipo_tarea']) : '';
+$subtipo_tarea = isset($_POST['subtipo_tarea']) ? mysqli_real_escape_string($conexion, trim($_POST['subtipo_tarea'])) : '';
 
 // ... tus variables POST existentes ...
 
@@ -74,6 +75,7 @@ $insert_query = "INSERT INTO TAREAS (
     descripcion_tarea,
     estatus_tarea,
     tipo_tarea,
+    subtipo_tarea,
     prioridad_tarea,
     juzgado_tarea,    
     id_juzgado_fk,    
@@ -93,6 +95,7 @@ $insert_query = "INSERT INTO TAREAS (
     '$descripcion',
     '$estatus_tarea',
     '$tipo_tarea',
+    '$subtipo_tarea',
     '$prioridad_tarea',
     '$nombre_juzgado', 
     $id_juzgado_fk,    
@@ -152,6 +155,7 @@ $comentario_gestion = "Nueva Tarea registrada | " .
     "Prioridad: " . (!empty($prioridad_tarea) ? $prioridad_tarea : "Normal") . " | " .
     "Fecha: " . (!empty($fecha_tarea) ? $fecha_tarea : "N/A") . " | " .
     "Tipo: " . (!empty($tipo_tarea) ? $tipo_tarea : "N/A") . " | " .
+    "Sub-tipo: " . (!empty($subtipo_tarea) ? $subtipo_tarea : "N/A") . " | " .
     "Juzgado: " . (!empty($nombre_juzgado) ? $nombre_juzgado : "N/A") . " | " .
     "Exp: " . (!empty($expediente_juzgado) ? $expediente_juzgado : "N/A") . " | " .
     "Exhorto: " . (!empty($numero_exhorto) ? $numero_exhorto : "N/A") . " | " .

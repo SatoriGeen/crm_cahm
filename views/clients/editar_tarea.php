@@ -1,11 +1,18 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once("../../config/conexion.php");
-session_start();
 
-$usuario = $_SESSION['usuario'];
-$query = mysqli_query($conexion, "SELECT * FROM USUARIOS WHERE usuario='$usuario'");
-$us = mysqli_fetch_assoc($query);
-$u = $us['id_usuario'];
+if (!isset($_SESSION['usuario'])) {
+    header("Location: ../../index.php");
+    exit();
+}
+
+$usuario = mysqli_real_escape_string($conexion, $_SESSION['usuario']);
+$query = mysqli_query($conexion, "SELECT * FROM USUARIOS WHERE usuario='$usuario' LIMIT 1");
+$us = ($query && mysqli_num_rows($query) > 0) ? mysqli_fetch_assoc($query) : null;
+$u = $us['id_usuario'] ?? ($_SESSION['id_usuario'] ?? 0);
 
 $date = date('Y-m-d H:i:s');
 $Object = new DateTime();
@@ -104,6 +111,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // 1. Escapar las variables principales para la consulta
     $descripcion = mysqli_real_escape_string($conexion, $_POST['descripcion_tarea']);
     $tipo = mysqli_real_escape_string($conexion, $_POST['tipo_tarea']);
+    $subtipo_tarea = isset($_POST['subtipo_tarea']) ? mysqli_real_escape_string($conexion, trim($_POST['subtipo_tarea'])) : '';
     $id_juzgado_nuevo = isset($_POST['juzgado_tarea_id']) && is_numeric($_POST['juzgado_tarea_id']) ? $_POST['juzgado_tarea_id'] : 'NULL';
     $nombre_juzgado_nuevo = mysqli_real_escape_string($conexion, $_POST['nombre_juzgado_texto']);
     $exp_juzgado = mysqli_real_escape_string($conexion, $_POST['expediente_juzgado']);
@@ -139,6 +147,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Tarea Principal
     if ($tarea['descripcion_tarea'] != $_POST['descripcion_tarea']) $cambios[] = "Desc: '{$tarea['descripcion_tarea']}' -> '{$_POST['descripcion_tarea']}'";
     if ($tarea['tipo_tarea'] != $_POST['tipo_tarea']) $cambios[] = "Tipo: '{$tarea['tipo_tarea']}' -> '{$_POST['tipo_tarea']}'";
+    if (($tarea['subtipo_tarea'] ?? '') != $subtipo_tarea) $cambios[] = "Sub-tipo: '" . ($tarea['subtipo_tarea'] ?? '') . "' -> '$subtipo_tarea'";
     if (($tarea['prioridad_tarea'] ?? 'Normal') != $prioridad_tarea) $cambios[] = "Prioridad: '" . ($tarea['prioridad_tarea'] ?? 'Normal') . "' -> '$prioridad_tarea'";
     if ($tarea['juzgado_tarea'] != $_POST['nombre_juzgado_texto']) $cambios[] = "Juzgado: '{$tarea['juzgado_tarea']}' -> '{$_POST['nombre_juzgado_texto']}'";
     if ($tarea['expediente_juzgado'] != $_POST['expediente_juzgado']) $cambios[] = "Expediente: '{$tarea['expediente_juzgado']}' -> '{$_POST['expediente_juzgado']}'";
@@ -176,7 +185,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // 4. ACTUALIZAR TAREA PRINCIPAL (NUEVO CAMPO AGREGADO A LA CONSULTA)
     $fecha_pub_val = !empty($fecha_ultima_publicacion) ? "'$fecha_ultima_publicacion'" : "NULL";
     $sql_update = "UPDATE TAREAS SET 
-        descripcion_tarea = '$descripcion', tipo_tarea = '$tipo',
+        descripcion_tarea = '$descripcion', tipo_tarea = '$tipo', subtipo_tarea = '$subtipo_tarea',
         prioridad_tarea = '$prioridad_tarea',
         juzgado_tarea = '$nombre_juzgado_nuevo', id_juzgado_fk = $id_juzgado_nuevo, 
         expediente_juzgado = '$exp_juzgado', 
@@ -211,14 +220,26 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if ($update) {
         $accion = 12;
         $resultado = 53;
+        $id_cuenta_val = !empty($id_cuenta) ? $id_cuenta : 0;
 
         // El SP_GESTION AHORA INSERTA LA CADENA DINÁMICA DE CAMBIOS
-        mysqli_query($conexion, "CALL SP_GESTION('$u', '$id_cuenta', '$accion', '$resultado', '$DateAndTime', '" . mysqli_real_escape_string($conexion, $comentario) . "')");
+        $comentario_sql = mysqli_real_escape_string($conexion, $comentario);
+        mysqli_query($conexion, "CALL SP_GESTION('$u', '$id_cuenta_val', '$accion', '$resultado', '$DateAndTime', '$comentario_sql')");
+        if (mysqli_more_results($conexion)) {
+            mysqli_next_result($conexion);
+        }
 
-        // --- REDIRECCIÓN FORZADA AL EXPEDIENTE CORRECTO ---
-        // Ya no confiamos en de dónde venía el usuario, lo mandamos exactamente 
-        // al expediente_cu al que pertenece esta tarea.
-        header("Location: ../../views/clients/datos_personales.php?expediente=" . urlencode($tarea['expediente_cu']) . "&buscar=Buscar&mensaje=editada");
+        // --- REDIRECCIÓN FORZADA AL EXPEDIENTE CORRECTO CON FALLBACK ANTIPANTALLA EN BLANCO ---
+        $url_destino = "../../views/clients/datos_personales.php?expediente=" . urlencode($tarea['expediente_cu']) . "&buscar=Buscar&mensaje=editada";
+        if (!headers_sent()) {
+            header("Location: " . $url_destino);
+        }
+        echo "<!DOCTYPE html><html><head><meta charset='utf-8'>";
+        echo "<meta http-equiv='refresh' content='0;url=" . htmlspecialchars($url_destino, ENT_QUOTES, "UTF-8") . "'>";
+        echo "<script>window.location.href = " . json_encode($url_destino) . ";</script>";
+        echo "</head><body>";
+        echo "<p>Tarea actualizada. Redirigiendo... Si no carga automáticamente, <a href='" . htmlspecialchars($url_destino, ENT_QUOTES, "UTF-8") . "'>haz clic aquí</a>.</p>";
+        echo "</body></html>";
         exit();
     } else {
         $error = "Error al actualizar la tarea: " . mysqli_error($conexion);
@@ -303,6 +324,47 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             <option value="Confirmar Dirección" <?php if ($tarea['tipo_tarea'] == 'Confirmar Dirección') echo 'selected'; ?>>Confirmar Dirección</option>
                             <option value="Seguimiento de Pago" <?php if ($tarea['tipo_tarea'] == 'Seguimiento de Pago') echo 'selected'; ?>>Seguimiento de Pago</option>
                         </select>
+
+                        <?php
+                        $subtipos_por_tipo = [
+                            'Presencial'          => [],
+                            'Remota/En línea'     => [],
+                            'Seguimiento de Pago' => [],
+                        ];
+                        $res_st_db = mysqli_query($conexion, "SELECT tipo_padre, nombre_subtipo FROM CATALOGO_SUBTIPOS_TAREA WHERE activo = 1 ORDER BY nombre_subtipo ASC");
+                        if ($res_st_db) {
+                            while ($r_st = mysqli_fetch_assoc($res_st_db)) {
+                                $subtipos_por_tipo[$r_st['tipo_padre']][] = $r_st['nombre_subtipo'];
+                            }
+                        }
+                        foreach ($subtipos_por_tipo as $tp => $arr) {
+                            if (!in_array('Otro', $subtipos_por_tipo[$tp])) $subtipos_por_tipo[$tp][] = 'Otro';
+                        }
+                        $tipo_actual   = $tarea['tipo_tarea'] ?? '';
+                        $subtipo_actual = $tarea['subtipo_tarea'] ?? '';
+                        $tiene_subtipos = array_key_exists($tipo_actual, $subtipos_por_tipo);
+                        $subtipo_es_otro = $tiene_subtipos && !in_array($subtipo_actual, $subtipos_por_tipo[$tipo_actual]) && $subtipo_actual !== '';
+                        ?>
+                        <!-- Sub-tipo dinámico -->
+                        <div id="divSubtipo" class="mt-3" style="display:<?= $tiene_subtipos ? 'block' : 'none' ?>;">
+                            <label class="form-label">Sub-tipo de tarea</label>
+                            <select name="subtipo_tarea" id="subtipo_tarea_select" class="form-select"
+                                    <?= $tiene_subtipos ? 'required' : '' ?>>
+                                <option value="">Selecciona sub-tipo...</option>
+                                <?php if ($tiene_subtipos): foreach ($subtipos_por_tipo[$tipo_actual] as $st): ?>
+                                    <option value="<?= htmlspecialchars($st) ?>"
+                                        <?= (!$subtipo_es_otro && $subtipo_actual === $st) ? 'selected' : '' ?>>
+                                        <?= htmlspecialchars($st) ?>
+                                    </option>
+                                <?php endforeach; endif; ?>
+                            </select>
+                            <input type="text" id="subtipo_otro_input" class="form-control mt-2"
+                                   placeholder="Especifica el sub-tipo..."
+                                   style="display:<?= $subtipo_es_otro ? 'block' : 'none' ?>;"
+                                   value="<?= $subtipo_es_otro ? htmlspecialchars($subtipo_actual) : '' ?>"
+                                   <?= $subtipo_es_otro ? 'name="subtipo_tarea" required' : '' ?>
+                                   autocomplete="off">
+                        </div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label mt-2">Prioridad</label>
@@ -445,8 +507,70 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     reqFields.forEach(f => f.removeAttribute('required'));
                 }
             }
-            selectTipo.addEventListener('change', toggleDir);
+            selectTipo.addEventListener('change', function() {
+                toggleDir();
+                toggleSubtipo(this.value);
+            });
             toggleDir(); // Validar al cargar
+
+            // --- LÓGICA DE SUB-TIPO ---
+            const divSubtipo       = document.getElementById('divSubtipo');
+            const selectSubtipo    = document.getElementById('subtipo_tarea_select');
+            const inputSubtipoOtro = document.getElementById('subtipo_otro_input');
+
+            let subtiposMap = {"Presencial":["Diligencia","Audiencia","Turnar cédula","Sacar cita presencial","Otro"],"Remota\/En línea":["Sacar cita desde portal","Consulta de expediente","Envío de documentos","Seguimiento virtual","Otro"],"Seguimiento de Pago":["Llamada de cobranza","Acuerdo de pago","Recordatorio","Otro"]};
+            fetch('../../app/clients/get_subtipos_tarea.php')
+                .then(res => res.json())
+                .then(data => { if (data && Object.keys(data).length > 0) subtiposMap = data; })
+                .catch(err => console.log('Usando catalogo inicial:', err));
+
+            function toggleSubtipo(tipo) {
+                if (subtiposMap[tipo]) {
+                    const valorActual = selectSubtipo ? (selectSubtipo.value || inputSubtipoOtro.value || '') : '';
+                    selectSubtipo.innerHTML = '<option value="">Selecciona sub-tipo...</option>';
+                    subtiposMap[tipo].forEach(function(st) {
+                        const opt = document.createElement('option');
+                        opt.value = st;
+                        opt.textContent = st;
+                        if (st === valorActual) opt.selected = true;
+                        selectSubtipo.appendChild(opt);
+                    });
+                    divSubtipo.style.display = 'block';
+                    selectSubtipo.setAttribute('required', 'required');
+                    selectSubtipo.setAttribute('name', 'subtipo_tarea');
+                    inputSubtipoOtro.style.display = 'none';
+                    inputSubtipoOtro.removeAttribute('required');
+                    inputSubtipoOtro.removeAttribute('name');
+                } else {
+                    divSubtipo.style.display = 'none';
+                    if (selectSubtipo) {
+                        selectSubtipo.removeAttribute('required');
+                        selectSubtipo.removeAttribute('name');
+                    }
+                    inputSubtipoOtro.style.display = 'none';
+                    inputSubtipoOtro.removeAttribute('required');
+                    inputSubtipoOtro.removeAttribute('name');
+                }
+            }
+
+            function toggleInputSubtipoOtro() {
+                if (selectSubtipo && selectSubtipo.value === 'Otro') {
+                    inputSubtipoOtro.style.display = 'block';
+                    inputSubtipoOtro.setAttribute('required', 'required');
+                    inputSubtipoOtro.setAttribute('name', 'subtipo_tarea');
+                    selectSubtipo.removeAttribute('name');
+                } else {
+                    inputSubtipoOtro.style.display = 'none';
+                    inputSubtipoOtro.removeAttribute('required');
+                    inputSubtipoOtro.removeAttribute('name');
+                    if (selectSubtipo) selectSubtipo.setAttribute('name', 'subtipo_tarea');
+                }
+            }
+
+            if (selectSubtipo) selectSubtipo.addEventListener('change', toggleInputSubtipoOtro);
+            // Ejecutar al cargar para reflejar el valor actual
+            toggleInputSubtipoOtro();
+            // --- FIN SUB-TIPO ---
 
             // --- CARGA DE JUZGADOS ---
             const estadoSelect = document.getElementById("select-estado");
