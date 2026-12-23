@@ -407,7 +407,7 @@ include("../inc/navbar.php");
 
                 <?php } ?>
 
-                <?php if (in_array((int)$_SESSION['rol'], [1, 7, 8])      ) { ?>
+                <?php if (in_array((int)$_SESSION['rol'], [1, 3, 7, 8])) { ?>
 
                     <li class="nav-item" role="presentation">
                         <a class="nav-link" data-bs-toggle="tab" href="#demandas" aria-selected="false" role="tab" tabindex="-1">Proceso para demandas</a>
@@ -1442,7 +1442,7 @@ include("../inc/navbar.php");
 
 
                 <!-- INICIO PROCESO PARA DEMANDAS -->
-                <?php if (in_array((int)$_SESSION['rol'], [1, 7, 8])) { ?>
+                <?php if (in_array((int)$_SESSION['rol'], [1, 3, 7, 8])) { ?>
                 <div class="tab-pane fade" id="demandas" role="tabpanel">
                         <div class="table-responsive">
 <table class="table table-sm" id="ges-tab">
@@ -1509,12 +1509,12 @@ include("../inc/navbar.php");
                                 </div>
 
                                 <div class="mt-3 col-auto">
-                                    <?php if (in_array((int)$_SESSION['rol'], [1, 7]) ) { ?>
+                                    <?php if (in_array((int)$_SESSION['rol'], [1, 7])) { ?>
                                         <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoUno<?php echo $demandamOne['ID_DEMANDA'] ?? ''; ?>">
                                             Actualizar Proceso 1
                                         </button>
+                                        <?php include('act_dem_one.php'); ?>
                                     <?php } ?>
-                                    <?php include('act_dem_one.php'); ?>
                                 </div>
 
                                 <div class="row mt-3">
@@ -1631,12 +1631,12 @@ include("../inc/navbar.php");
                                 <hr>
 
                                 <div class="col-auto">
-                                    <?php if (in_array((int)$_SESSION['rol'], [1, 7]) ) { ?>
+                                    <?php if (in_array((int)$_SESSION['rol'], [1, 7])) { ?>
                                         <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoDos<?php echo $demandamTwo['ID_DEMANDA'] ?? ''; ?>">
                                             Actualizar Proceso 2
                                         </button>
+                                        <?php include('act_dem_two.php'); ?>
                                     <?php } ?>
-                                    <?php include('act_dem_two.php'); ?>
                                 </div>
 
 
@@ -1753,14 +1753,12 @@ include("../inc/navbar.php");
                                 <?php } ?>
 
                                 <div class="col-auto">
-                                    <?php if (in_array((int)$_SESSION['rol'], [1, 7]) ) { ?>
+                                    <?php if (in_array((int)$_SESSION['rol'], [1, 7])) { ?>
                                         <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoCuatro<?php echo $demandamThree['ID_DEMANDA'] ?? ''; ?>">
                                             Actualizar Proceso 4
                                         </button>
+                                        <?php include('act_dem_three.php'); ?>
                                     <?php } ?>
-                                    <?php
-                                    include('act_dem_three.php');
-                                    ?>
                                 </div>
 
                                 <!-- Datos de demandamThree -->
@@ -1792,14 +1790,12 @@ include("../inc/navbar.php");
                                 <hr>
 
                                 <div class="col-auto">
-                                    <?php if (in_array((int)$_SESSION['rol'], [1, 7]) ) { ?>
+                                    <?php if (in_array((int)$_SESSION['rol'], [1, 7])) { ?>
                                         <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#actualizarProcesoCinco<?php echo $demandamFour['ID_DEMANDA'] ?? ''; ?>">
                                             Actualizar Proceso 5
                                         </button>
+                                        <?php include('act_dem_four.php'); ?>
                                     <?php } ?>
-                                    <?php
-                                    include('act_dem_four.php');
-                                    ?>
                                 </div>
 
                                 <!-- Datos de demandamFour -->
